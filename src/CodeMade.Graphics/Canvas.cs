@@ -44,22 +44,28 @@ public class Canvas
     }
 
     /// <summary>
-    /// Draws the canvas and all its layers to the specified canvas with scaling.
+    /// Draws the canvas and all its layers, creating and returning a bitmap with the rendered content.
     /// </summary>
-    /// <param name="canvas">The SkiaSharp canvas to draw on.</param>
     /// <param name="finalImageWidth">The final image width to render at.</param>
-    /// <param name="finalImageHeight">The final image height to render at. If not specified, it will be calculated to maintain aspect ratio.</param>
-    public void Draw(SKCanvas canvas, int finalImageWidth, int? finalImageHeight = null)
+    /// <returns>An SKBitmap containing the rendered image.</returns>
+    public SKBitmap Draw(int finalImageWidth)
     {
         if (Width <= 0 || Height <= 0)
             throw new InvalidOperationException("Canvas Width and Height must be greater than zero.");
 
-        // Calculate the final image height if not provided (maintain aspect ratio)
-        var actualFinalImageHeight = finalImageHeight ?? (int)(finalImageWidth * (double)Height / Width);
+        // Calculate the final image height (maintain aspect ratio)
+        var finalImageHeight = (int)(finalImageWidth * (double)Height / Width);
+
+        // Create bitmap and canvas
+        var bitmap = new SKBitmap(finalImageWidth, finalImageHeight);
+        using var canvas = new SKCanvas(bitmap);
+        
+        // Clear the canvas with transparent background
+        canvas.Clear(SKColors.Transparent);
 
         // Calculate scale factors
         var scaleX = (float)finalImageWidth / Width;
-        var scaleY = (float)actualFinalImageHeight / Height;
+        var scaleY = (float)finalImageHeight / Height;
 
         canvas.Save();
 
@@ -73,25 +79,6 @@ public class Canvas
         }
 
         canvas.Restore();
-    }
-
-    /// <summary>
-    /// Creates an SKBitmap with the rendered canvas content.
-    /// </summary>
-    /// <param name="finalImageWidth">The final image width to render at.</param>
-    /// <param name="finalImageHeight">The final image height to render at. If not specified, it will be calculated to maintain aspect ratio.</param>
-    /// <returns>An SKBitmap containing the rendered image.</returns>
-    public SKBitmap CreateBitmap(int finalImageWidth, int? finalImageHeight = null)
-    {
-        var actualFinalImageHeight = finalImageHeight ?? (int)(finalImageWidth * (double)Height / Width);
-        
-        var bitmap = new SKBitmap(finalImageWidth, actualFinalImageHeight);
-        using var canvas = new SKCanvas(bitmap);
-        
-        // Clear the canvas with transparent background
-        canvas.Clear(SKColors.Transparent);
-        
-        Draw(canvas, finalImageWidth, finalImageHeight);
         
         return bitmap;
     }
