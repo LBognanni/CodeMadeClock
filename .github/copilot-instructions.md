@@ -11,6 +11,15 @@
 - Use `IReadOnlyList<T>` for read-only collections.
 - Use XML documentation comments for public methods and classes.
 
+# Testing Guidelines
+- Use NUnit for unit tests.
+- Keep tests simple and focused on a single behavior.
+- Only create tests that exercise the public API of the classes.
+- Examples of redundant tests:
+  - Testing trivial getters and setters.
+  - Testing that a class implements an interface.
+  - Testing methods that are already covered by other tests.
+
 # Running Commands
  - Use `dotnet` commands to run tests, build, and publish.
  - Use `dotnet test` to run tests. You don't need to build the project first, as `dotnet test` will handle that.
