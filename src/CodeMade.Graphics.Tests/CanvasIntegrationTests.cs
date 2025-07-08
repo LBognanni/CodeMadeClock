@@ -76,4 +76,59 @@ public class CanvasIntegrationTests
         Assert.That(bitmap3.Width, Is.EqualTo(200));
         Assert.That(bitmap3.Height, Is.EqualTo(200));
     }
+
+    [Test]
+    public void Canvas_WithSolidLayer_ShouldRenderSuccessfully()
+    {
+        // Arrange - Create a canvas with a solid layer
+        var canvas = new Canvas(100, 100);
+        
+        // Create a solid layer with red background
+        var solidLayer = new SolidLayer("red")
+        {
+            Offset = new Vertex(10, 10),
+            Rotate = 0
+        };
+        
+        canvas.Layers.Add(solidLayer);
+
+        // Act - Render to a bitmap
+        using var bitmap = canvas.Draw(200);
+
+        // Assert
+        Assert.That(bitmap, Is.Not.Null);
+        Assert.That(bitmap.Width, Is.EqualTo(200));
+        Assert.That(bitmap.Height, Is.EqualTo(200));
+    }
+
+    [Test]
+    public void Canvas_WithMultipleSolidLayers_ShouldRenderSuccessfully()
+    {
+        // Arrange - Create a canvas with multiple solid layers
+        var canvas = new Canvas(100, 100);
+        
+        // Create multiple solid layers with different colors
+        var redLayer = new SolidLayer("red");
+        var blueLayer = new SolidLayer("#0000ff")
+        {
+            Offset = new Vertex(25, 25)
+        };
+        var greenLayer = new SolidLayer("#0f0")
+        {
+            Offset = new Vertex(50, 50),
+            Rotate = 45
+        };
+        
+        canvas.Layers.Add(redLayer);
+        canvas.Layers.Add(blueLayer);
+        canvas.Layers.Add(greenLayer);
+
+        // Act - Render to a bitmap
+        using var bitmap = canvas.Draw(300);
+
+        // Assert
+        Assert.That(bitmap, Is.Not.Null);
+        Assert.That(bitmap.Width, Is.EqualTo(300));
+        Assert.That(bitmap.Height, Is.EqualTo(300));
+    }
 }
