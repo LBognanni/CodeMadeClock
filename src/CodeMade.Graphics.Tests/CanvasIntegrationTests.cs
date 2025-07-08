@@ -29,7 +29,7 @@ public class CanvasIntegrationTests
         canvas.Layers.Add(layer2);
 
         // Act - Render to a bitmap
-        using var bitmap = canvas.CreateBitmap(400, 400);
+        using var bitmap = canvas.Draw(400);
 
         // Assert
         Assert.That(bitmap, Is.Not.Null);
@@ -48,7 +48,7 @@ public class CanvasIntegrationTests
         var canvas = new Canvas(200, 100);
 
         // Act - Create bitmap with width only (should maintain aspect ratio)
-        using var bitmap = canvas.CreateBitmap(600);
+        using var bitmap = canvas.Draw(600);
 
         // Assert - Height should be calculated to maintain 2:1 ratio
         Assert.That(bitmap.Width, Is.EqualTo(600));
@@ -64,15 +64,15 @@ public class CanvasIntegrationTests
         canvas.Layers.Add(layer);
 
         // Act & Assert - Test different scaling factors
-        using var bitmap1 = canvas.CreateBitmap(100);
+        using var bitmap1 = canvas.Draw(100);
         Assert.That(bitmap1.Width, Is.EqualTo(100));
         Assert.That(bitmap1.Height, Is.EqualTo(100));
 
-        using var bitmap2 = canvas.CreateBitmap(25);
+        using var bitmap2 = canvas.Draw(25);
         Assert.That(bitmap2.Width, Is.EqualTo(25));
         Assert.That(bitmap2.Height, Is.EqualTo(25));
 
-        using var bitmap3 = canvas.CreateBitmap(200);
+        using var bitmap3 = canvas.Draw(200);
         Assert.That(bitmap3.Width, Is.EqualTo(200));
         Assert.That(bitmap3.Height, Is.EqualTo(200));
     }

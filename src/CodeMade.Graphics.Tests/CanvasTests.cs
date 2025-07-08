@@ -73,11 +73,9 @@ public class CanvasTests
     {
         // Arrange
         var canvas = new Canvas(0, 100);
-        using var surface = SKSurface.Create(new SKImageInfo(200, 200));
-        var skCanvas = surface.Canvas;
 
         // Act & Assert
-        Assert.Throws<InvalidOperationException>(() => canvas.Draw(skCanvas, 200));
+        Assert.Throws<InvalidOperationException>(() => canvas.Draw(200));
     }
 
     [Test]
@@ -85,11 +83,9 @@ public class CanvasTests
     {
         // Arrange
         var canvas = new Canvas(100, 0);
-        using var surface = SKSurface.Create(new SKImageInfo(200, 200));
-        var skCanvas = surface.Canvas;
 
         // Act & Assert
-        Assert.Throws<InvalidOperationException>(() => canvas.Draw(skCanvas, 200));
+        Assert.Throws<InvalidOperationException>(() => canvas.Draw(200));
     }
 
     [Test]
@@ -103,15 +99,17 @@ public class CanvasTests
         canvas.Layers.Add(mockLayer1.Object);
         canvas.Layers.Add(mockLayer2.Object);
 
-        using var surface = SKSurface.Create(new SKImageInfo(200, 200));
-        var skCanvas = surface.Canvas;
-
         // Act
-        canvas.Draw(skCanvas, 200);
+        using var bitmap = canvas.Draw(200);
 
         // Assert
         mockLayer1.Verify(l => l.Draw(It.IsAny<SKCanvas>()), Times.Once);
         mockLayer2.Verify(l => l.Draw(It.IsAny<SKCanvas>()), Times.Once);
+        
+        // Verify bitmap was created
+        Assert.That(bitmap, Is.Not.Null);
+        Assert.That(bitmap.Width, Is.EqualTo(200));
+        Assert.That(bitmap.Height, Is.EqualTo(200));
     }
 
     [Test]
@@ -119,36 +117,24 @@ public class CanvasTests
     {
         // Arrange
         var canvas = new Canvas(100, 50); // 2:1 aspect ratio
-        using var surface = SKSurface.Create(new SKImageInfo(400, 400));
-        var skCanvas = surface.Canvas;
 
-        // Act & Assert (should not throw)
-        Assert.DoesNotThrow(() => canvas.Draw(skCanvas, 200));
-        
-        // The method should internally calculate height as 100 (200 * 50/100)
-        // We can't directly test this without additional instrumentation, but we ensure it doesn't throw
+        // Act
+        using var bitmap = canvas.Draw(200);
+
+        // Assert
+        Assert.That(bitmap, Is.Not.Null);
+        Assert.That(bitmap.Width, Is.EqualTo(200));
+        Assert.That(bitmap.Height, Is.EqualTo(100)); // 200 * (50/100) = 100
     }
 
     [Test]
-    public void Canvas_Draw_WithExplicitHeight_ShouldUseProvidedHeight()
-    {
-        // Arrange
-        var canvas = new Canvas(100, 100);
-        using var surface = SKSurface.Create(new SKImageInfo(400, 600));
-        var skCanvas = surface.Canvas;
-
-        // Act & Assert (should not throw)
-        Assert.DoesNotThrow(() => canvas.Draw(skCanvas, 200, 300));
-    }
-
-    [Test]
-    public void Canvas_CreateBitmap_ShouldReturnValidBitmap()
+    public void Canvas_Draw_ShouldReturnValidBitmap()
     {
         // Arrange
         var canvas = new Canvas(100, 100);
 
         // Act
-        using var bitmap = canvas.CreateBitmap(200);
+        using var bitmap = canvas.Draw(200);
 
         // Assert
         Assert.That(bitmap, Is.Not.Null);
@@ -157,28 +143,13 @@ public class CanvasTests
     }
 
     [Test]
-    public void Canvas_CreateBitmap_WithExplicitHeight_ShouldUseProvidedDimensions()
-    {
-        // Arrange
-        var canvas = new Canvas(100, 100);
-
-        // Act
-        using var bitmap = canvas.CreateBitmap(200, 150);
-
-        // Assert
-        Assert.That(bitmap, Is.Not.Null);
-        Assert.That(bitmap.Width, Is.EqualTo(200));
-        Assert.That(bitmap.Height, Is.EqualTo(150));
-    }
-
-    [Test]
-    public void Canvas_CreateBitmap_WithMaintainAspectRatio_ShouldCalculateCorrectHeight()
+    public void Canvas_Draw_WithDifferentAspectRatio_ShouldCalculateCorrectHeight()
     {
         // Arrange
         var canvas = new Canvas(200, 100); // 2:1 aspect ratio
 
         // Act
-        using var bitmap = canvas.CreateBitmap(400);
+        using var bitmap = canvas.Draw(400);
 
         // Assert
         Assert.That(bitmap, Is.Not.Null);
@@ -195,7 +166,7 @@ public class CanvasTests
         canvas.Layers.Add(layer);
 
         // Act & Assert (should not throw)
-        using var bitmap = canvas.CreateBitmap(200);
+        using var bitmap = canvas.Draw(200);
         Assert.That(bitmap, Is.Not.Null);
         Assert.That(bitmap.Width, Is.EqualTo(200));
         Assert.That(bitmap.Height, Is.EqualTo(200));
