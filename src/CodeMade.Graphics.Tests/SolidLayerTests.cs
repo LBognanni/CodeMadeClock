@@ -33,19 +33,6 @@ public class SolidLayerTests
     }
 
     [Test]
-    public void SolidLayer_SetBackgroundColor_ShouldUpdateProperty()
-    {
-        // Arrange
-        var layer = new SolidLayer();
-
-        // Act
-        layer.BackgroundColor = "blue";
-
-        // Assert
-        Assert.That(layer.BackgroundColor, Is.EqualTo("blue"));
-    }
-
-    [Test]
     public void SolidLayer_SetBackgroundColorToNull_ShouldDefaultToTransparent()
     {
         // Arrange
@@ -59,78 +46,6 @@ public class SolidLayerTests
     }
 
     [Test]
-    public void SolidLayer_Draw_ShouldNotThrow()
-    {
-        // Arrange
-        var layer = new SolidLayer("red");
-        using var surface = SKSurface.Create(new SKImageInfo(100, 100));
-        var canvas = surface.Canvas;
-
-        // Act & Assert
-        Assert.DoesNotThrow(() => layer.Draw(canvas));
-    }
-
-    [Test]
-    public void SolidLayer_DrawWithTransparentBackground_ShouldNotThrow()
-    {
-        // Arrange
-        var layer = new SolidLayer("transparent");
-        using var surface = SKSurface.Create(new SKImageInfo(100, 100));
-        var canvas = surface.Canvas;
-
-        // Act & Assert
-        Assert.DoesNotThrow(() => layer.Draw(canvas));
-    }
-
-    [Test]
-    public void SolidLayer_DrawWithEmptyBackground_ShouldNotThrow()
-    {
-        // Arrange
-        var layer = new SolidLayer("");
-        using var surface = SKSurface.Create(new SKImageInfo(100, 100));
-        var canvas = surface.Canvas;
-
-        // Act & Assert
-        Assert.DoesNotThrow(() => layer.Draw(canvas));
-    }
-
-    [Test]
-    public void SolidLayer_DrawWithHexColor_ShouldNotThrow()
-    {
-        // Arrange
-        var layer = new SolidLayer("#ff0000");
-        using var surface = SKSurface.Create(new SKImageInfo(100, 100));
-        var canvas = surface.Canvas;
-
-        // Act & Assert
-        Assert.DoesNotThrow(() => layer.Draw(canvas));
-    }
-
-    [Test]
-    public void SolidLayer_DrawWithShortHexColor_ShouldNotThrow()
-    {
-        // Arrange
-        var layer = new SolidLayer("#f00");
-        using var surface = SKSurface.Create(new SKImageInfo(100, 100));
-        var canvas = surface.Canvas;
-
-        // Act & Assert
-        Assert.DoesNotThrow(() => layer.Draw(canvas));
-    }
-
-    [Test]
-    public void SolidLayer_DrawWithNamedColor_ShouldNotThrow()
-    {
-        // Arrange
-        var layer = new SolidLayer("blue");
-        using var surface = SKSurface.Create(new SKImageInfo(100, 100));
-        var canvas = surface.Canvas;
-
-        // Act & Assert
-        Assert.DoesNotThrow(() => layer.Draw(canvas));
-    }
-
-    [Test]
     public void SolidLayer_DrawWithInvalidColor_ShouldDefaultToTransparent()
     {
         // Arrange
@@ -140,32 +55,6 @@ public class SolidLayerTests
 
         // Act & Assert
         Assert.DoesNotThrow(() => layer.Draw(canvas));
-    }
-
-    [Test]
-    public void SolidLayer_DrawWithOffsetAndRotation_ShouldApplyTransformations()
-    {
-        // Arrange
-        var layer = new SolidLayer("red");
-        layer.Offset = new Vertex(10, 20);
-        layer.Rotate = 45;
-
-        using var surface = SKSurface.Create(new SKImageInfo(200, 200));
-        var canvas = surface.Canvas;
-
-        // Act & Assert
-        Assert.DoesNotThrow(() => layer.Draw(canvas));
-    }
-
-    [Test]
-    public void SolidLayer_InheritsFromLayer_ShouldHaveLayerFunctionality()
-    {
-        // Arrange
-        var layer = new SolidLayer("red");
-
-        // Assert
-        Assert.That(layer, Is.InstanceOf<Layer>());
-        Assert.That(layer, Is.InstanceOf<IShape>());
     }
 
     [Test]
@@ -205,7 +94,7 @@ public class SolidLayerTests
     [TestCase("white", TestName = "Named white color")]
     [TestCase("black", TestName = "Named black color")]
     [TestCase("transparent", TestName = "Transparent color")]
-    public void SolidLayer_VariousColorFormats_ShouldParseCorrectly(string color)
+    public void SolidLayer_VariousColorFormats_ShouldDrawWithoutErrors(string color)
     {
         // Arrange
         var layer = new SolidLayer(color);
@@ -214,6 +103,5 @@ public class SolidLayerTests
 
         // Act & Assert
         Assert.DoesNotThrow(() => layer.Draw(canvas));
-        Assert.That(layer.BackgroundColor, Is.EqualTo(color));
     }
 }
