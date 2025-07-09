@@ -12,7 +12,7 @@ public static class ColorParser
     /// </summary>
     /// <param name="colorString">The color string to parse.</param>
     /// <returns>The parsed SKColor.</returns>
-    public static SKColor ParseColor(string colorString)
+    public static SKColor ParseColor(string? colorString)
     {
         if (string.IsNullOrEmpty(colorString))
             return SKColors.Transparent;
