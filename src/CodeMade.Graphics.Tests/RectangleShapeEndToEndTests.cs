@@ -208,4 +208,121 @@ public class RectangleShapeEndToEndTests
         
         return bitmap.VerifySnapshot();
     }
+
+    [Test]
+    public Task RectangleShape_LinearGradients_ShouldRenderCorrectly()
+    {
+        // Arrange
+        const int canvasWidth = 400;
+        const int canvasHeight = 300;
+        
+        var canvas = new Canvas(canvasWidth, canvasHeight);
+        
+        // Create white background
+        var backgroundLayer = new SolidLayer
+        {
+            BackgroundColor = "white"
+        };
+        canvas.Layers.Add(backgroundLayer);
+        
+        var shapesLayer = new Layer();
+        
+        // Horizontal gradient (0 degrees)
+        var horizontalGradient = new RectangleShape(20, 20, 80, 50)
+        {
+            Color = "0-red-blue", // Horizontal red to blue
+            Smooth = true
+        };
+        
+        // Vertical gradient (90 degrees)
+        var verticalGradient = new RectangleShape(120, 20, 80, 50)
+        {
+            Color = "90-green-yellow", // Vertical green to yellow
+            Smooth = true
+        };
+        
+        // Diagonal gradient (45 degrees)
+        var diagonalGradient = new RectangleShape(220, 20, 80, 50)
+        {
+            Color = "45-purple-cyan", // 45-degree purple to cyan
+            Smooth = true
+        };
+        
+        // Multi-color gradient (135 degrees)
+        var multiColorGradient = new RectangleShape(320, 20, 60, 50)
+        {
+            Color = "135-red-green-blue", // 135-degree multi-color
+            Smooth = true
+        };
+        
+        // Gradient with hex colors (180 degrees)
+        var hexGradient = new RectangleShape(20, 100, 80, 50)
+        {
+            Color = "180-#ff0000-#0000ff", // 180-degree red to blue using hex
+            Smooth = true
+        };
+        
+        // Rounded rectangle with gradient (270 degrees)
+        var roundedGradient = new RectangleShape(120, 100, 80, 50)
+        {
+            Color = "270-orange-pink", // 270-degree orange to pink
+            CornerRadius = 15,
+            Smooth = true
+        };
+        
+        // Complex multi-color gradient (30 degrees)
+        var complexGradient = new RectangleShape(220, 100, 80, 50)
+        {
+            Color = "30-#ff0000-#00ff00-#0000ff-#ffff00", // Multi-color hex gradient
+            Smooth = true
+        };
+        
+        // Subtle gradient with transparency (315 degrees)
+        var transparentGradient = new RectangleShape(320, 100, 60, 50)
+        {
+            Color = "315-#ffffff-#00000080", // White to semi-transparent black
+            Smooth = true
+        };
+        
+        // Large gradient rectangle covering bottom area (60 degrees)
+        var largeGradient = new RectangleShape(20, 180, 360, 80)
+        {
+            Color = "60-magenta-lime-navy", // Large gradient spanning width
+            CornerRadius = 10,
+            Smooth = true
+        };
+        
+        shapesLayer.Shapes.Add(horizontalGradient);
+        shapesLayer.Shapes.Add(verticalGradient);
+        shapesLayer.Shapes.Add(diagonalGradient);
+        shapesLayer.Shapes.Add(multiColorGradient);
+        shapesLayer.Shapes.Add(hexGradient);
+        shapesLayer.Shapes.Add(roundedGradient);
+        shapesLayer.Shapes.Add(complexGradient);
+        shapesLayer.Shapes.Add(transparentGradient);
+        shapesLayer.Shapes.Add(largeGradient);
+        
+        canvas.Layers.Add(shapesLayer);
+        
+        // Act
+        using var bitmap = canvas.Draw(canvasWidth);
+        
+        // Assert
+        Assert.That(bitmap, Is.Not.Null);
+        Assert.That(bitmap.Width, Is.EqualTo(canvasWidth));
+        Assert.That(bitmap.Height, Is.EqualTo(canvasHeight));
+        
+        // Verify that gradients are actually rendered (not solid colors)
+        // Check horizontal gradient - left should be different from right
+        var leftPixel = bitmap.GetPixel(30, 45);
+        var rightPixel = bitmap.GetPixel(90, 45);
+        Assert.That(leftPixel, Is.Not.EqualTo(rightPixel), "Horizontal gradient should have different colors on left and right");
+        
+        // Check vertical gradient - top should be different from bottom
+        var topPixel = bitmap.GetPixel(160, 30);
+        var bottomPixel = bitmap.GetPixel(160, 60);
+        Assert.That(topPixel, Is.Not.EqualTo(bottomPixel), "Vertical gradient should have different colors on top and bottom");
+        
+        return bitmap.VerifySnapshot();
+    }
 }
