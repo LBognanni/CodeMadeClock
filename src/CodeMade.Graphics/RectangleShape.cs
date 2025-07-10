@@ -74,15 +74,11 @@ public class RectangleShape : IShape
         if (Width <= 0 || Height <= 0)
             return;
 
-        var color = ColorParser.ParseColor(Color);
         var rect = new SKRect((float)Left, (float)Top, (float)(Left + Width), (float)(Top + Height));
 
-        using var paint = new SKPaint
-        {
-            Color = color,
-            Style = SKPaintStyle.Fill,
-            IsAntialias = Smooth || CornerRadius > 0
-        };
+        using var paint = ColorParser.ParseColor(Color, rect);
+        paint.Style = SKPaintStyle.Fill;
+        paint.IsAntialias = Smooth || CornerRadius > 0;
 
         if (CornerRadius > 0)
         {

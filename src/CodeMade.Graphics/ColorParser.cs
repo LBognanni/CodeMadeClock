@@ -1,18 +1,52 @@
 using SkiaSharp;
+using System;
+using System.Globalization;
 
 namespace CodeMade.Graphics;
 
 /// <summary>
-/// Provides static methods for parsing color strings into SKColor objects.
+/// Provides static methods for parsing color strings into SKPaint objects.
 /// </summary>
 public static class ColorParser
 {
     /// <summary>
-    /// Parses a color string into an SKColor.
+    /// Parses a color string into an SKPaint with appropriate color or gradient.
+    /// </summary>
+    /// <param name="colorString">The color string to parse.</param>
+    /// <param name="bounds">The bounds of the shape for gradient calculations.</param>
+    /// <returns>The parsed SKPaint.</returns>
+    public static SKPaint ParseColor(string? colorString, SKRect bounds)
+    {
+        var paint = new SKPaint
+        {
+            Style = SKPaintStyle.Fill,
+            IsAntialias = true
+        };
+
+        if (string.IsNullOrEmpty(colorString))
+        {
+            paint.Color = SKColors.Transparent;
+            return paint;
+        }
+
+        // Handle linear gradients (angle-color1-color2[...-colorN])
+        if (IsLinearGradient(colorString))
+        {
+            paint.Shader = CreateLinearGradient(colorString, bounds);
+            return paint;
+        }
+
+        // Handle solid colors
+        paint.Color = ParseSolidColor(colorString);
+        return paint;
+    }
+
+    /// <summary>
+    /// Parses a color string into an SKColor (for backward compatibility).
     /// </summary>
     /// <param name="colorString">The color string to parse.</param>
     /// <returns>The parsed SKColor.</returns>
-    public static SKColor ParseColor(string? colorString)
+    public static SKColor ParseSolidColor(string? colorString)
     {
         if (string.IsNullOrEmpty(colorString))
             return SKColors.Transparent;
@@ -25,6 +59,74 @@ public static class ColorParser
 
         // Handle named colors
         return ParseNamedColor(colorString);
+    }
+
+    /// <summary>
+    /// Checks if the color string represents a linear gradient.
+    /// </summary>
+    /// <param name="colorString">The color string to check.</param>
+    /// <returns>True if it's a linear gradient format.</returns>
+    private static bool IsLinearGradient(string colorString)
+    {
+        // Linear gradient format: angle-color1-color2[...-colorN]
+        var parts = colorString.Split('-');
+        if (parts.Length < 3) return false;
+
+        // First part should be a valid angle
+        return float.TryParse(parts[0], out _);
+    }
+
+    /// <summary>
+    /// Creates a linear gradient shader from the color string.
+    /// </summary>
+    /// <param name="colorString">The linear gradient color string.</param>
+    /// <param name="bounds">The bounds for gradient positioning.</param>
+    /// <returns>The linear gradient shader.</returns>
+    private static SKShader CreateLinearGradient(string colorString, SKRect bounds)
+    {
+        var parts = colorString.Split('-');
+        var angle = float.Parse(parts[0]);
+        
+        // Parse colors
+        var colors = new SKColor[parts.Length - 1];
+        for (var i = 1; i < parts.Length; i++)
+        {
+            colors[i - 1] = ParseSolidColor(parts[i]);
+        }
+
+        // Calculate start and end points based on angle
+        var (startPoint, endPoint) = CalculateGradientPoints(angle, bounds);
+
+        return SKShader.CreateLinearGradient(
+            startPoint,
+            endPoint,
+            colors,
+            null, // Use equal distribution
+            SKShaderTileMode.Clamp);
+    }
+
+    /// <summary>
+    /// Calculates the start and end points for a linear gradient based on angle and bounds.
+    /// </summary>
+    /// <param name="angle">The angle in degrees.</param>
+    /// <param name="bounds">The bounds of the shape.</param>
+    /// <returns>The start and end points.</returns>
+    private static (SKPoint start, SKPoint end) CalculateGradientPoints(float angle, SKRect bounds)
+    {
+        var radians = angle * Math.PI / 180.0;
+        var centerX = bounds.MidX;
+        var centerY = bounds.MidY;
+        
+        // Calculate the maximum distance from center to edge
+        var maxDistance = Math.Max(bounds.Width, bounds.Height) / 2;
+        
+        var dx = (float)(Math.Cos(radians) * maxDistance);
+        var dy = (float)(Math.Sin(radians) * maxDistance);
+        
+        var startPoint = new SKPoint(centerX - dx, centerY - dy);
+        var endPoint = new SKPoint(centerX + dx, centerY + dy);
+        
+        return (startPoint, endPoint);
     }
 
     /// <summary>
@@ -53,7 +155,7 @@ public static class ColorParser
             hex += "ff"; // Add full alpha
         }
 
-        if (hex.Length == 8 && uint.TryParse(hex, System.Globalization.NumberStyles.HexNumber, null, out var colorValue))
+        if (hex.Length == 8 && uint.TryParse(hex, NumberStyles.HexNumber, null, out var colorValue))
         {
             var r = (byte)((colorValue >> 24) & 0xFF);
             var g = (byte)((colorValue >> 16) & 0xFF);
