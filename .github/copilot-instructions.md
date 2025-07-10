@@ -16,14 +16,11 @@
 - Keep tests simple and focused on a single behavior.
 - Only create tests that exercise the public API of the classes.
 - You can snapshot test SKBitmap images using the `.VerifySnapshot()` method of `SKBitmap`.
+- Prefer using the integrated test runner rather than running tests from the command line.
 - Examples of redundant tests:
   - Testing trivial getters and setters.
   - Testing that a class implements an interface.
   - Testing methods that are already covered by other tests.
-
-# Running Commands
- - Use `dotnet` commands to run tests, build, and publish.
- - Use `dotnet test` to run tests. You don't need to build the project first, as `dotnet test` will handle that.
 
 # General Guidelines
 - Keep methods short and focused on a single task.
@@ -31,3 +28,4 @@
 - Avoid long refactoring sessions; make small, incremental changes. You can propose larger refactorings, but confirmation is needed before proceeding.
 - Use meaningful names for variables, methods, and classes.
 - When creating new functions, ensure the functionality is not already provided by existing methods.
+- Do not generate a summary of the change
