@@ -43,6 +43,13 @@ public static class ColorParser
             return paint;
         }
 
+        // Handle conical gradients (c[-(cx,cy)][-angle]-color1-color2[...-colorN])
+        if (IsConicalGradient(colorString))
+        {
+            paint.Shader = CreateConicalGradient(colorString, bounds);
+            return paint;
+        }
+
         // Handle solid colors
         paint.Color = ParseSolidColor(colorString);
         return paint;
@@ -174,6 +181,123 @@ public static class ColorParser
             colors,
             null, // Use equal distribution
             SKShaderTileMode.Clamp);
+    }
+
+    /// <summary>
+    /// Checks if the color string represents a conical gradient.
+    /// </summary>
+    /// <param name="colorString">The color string to check.</param>
+    /// <returns>True if it's a conical gradient format.</returns>
+    private static bool IsConicalGradient(string colorString)
+    {
+        // Conical gradient format: c[-(cx,cy)][-angle]-color1-color2[...-colorN]
+        if (!colorString.StartsWith("c"))
+            return false;
+            
+        // Must have at least c-color1-color2 format
+        var parts = colorString.Split('-');
+        return parts.Length >= 3;
+    }
+
+    /// <summary>
+    /// Creates a conical gradient shader from the color string.
+    /// </summary>
+    /// <param name="colorString">The conical gradient color string.</param>
+    /// <param name="bounds">The bounds for gradient positioning.</param>
+    /// <returns>The conical gradient shader.</returns>
+    private static SKShader CreateConicalGradient(string colorString, SKRect bounds)
+    {
+        // Remove the 'c' prefix
+        var gradientString = colorString.Substring(1);
+        
+        // Default values
+        var cx = 0.5f;
+        var cy = 0.5f;
+        var angle = 0f;
+        string colorsPart;
+
+        // Parse the format: [-(cx,cy)][-angle]-color1-color2[...-colorN]
+        if (gradientString.StartsWith("-(") || gradientString.StartsWith("("))
+        {
+            // Has coordinates specified
+            var startIndex = gradientString.StartsWith("-(") ? 2 : 1;
+            var endIndex = gradientString.IndexOf(")", startIndex);
+            if (endIndex == -1)
+                throw new ArgumentException("Invalid conical gradient coordinates format");
+
+            var coordinatesPart = gradientString.Substring(startIndex, endIndex - startIndex);
+            var coordParts = coordinatesPart.Split(',');
+            if (coordParts.Length != 2)
+                throw new ArgumentException("Invalid conical gradient coordinates format");
+
+            if (!float.TryParse(coordParts[0], out cx) || !float.TryParse(coordParts[1], out cy))
+                throw new ArgumentException("Invalid conical gradient coordinates");
+
+            // Remove coordinates part and continue parsing
+            gradientString = gradientString.Substring(endIndex + 1);
+        }
+
+        // Check if there's an angle specified
+        if (gradientString.StartsWith("-") && gradientString.Length > 1)
+        {
+            var nextDashIndex = gradientString.IndexOf("-", 1);
+            if (nextDashIndex > 1)
+            {
+                var angleString = gradientString.Substring(1, nextDashIndex - 1);
+                if (float.TryParse(angleString, out angle))
+                {
+                    // Remove angle part
+                    gradientString = gradientString.Substring(nextDashIndex);
+                }
+            }
+        }
+
+        // Remove leading dash if present
+        if (gradientString.StartsWith("-"))
+        {
+            colorsPart = gradientString.Substring(1);
+        }
+        else
+        {
+            colorsPart = gradientString;
+        }
+
+        // Parse colors
+        var colorParts = colorsPart.Split('-');
+        if (colorParts.Length < 2)
+            throw new ArgumentException("Conical gradient must have at least 2 colors");
+
+        var colors = new SKColor[colorParts.Length];
+        for (var i = 0; i < colorParts.Length; i++)
+        {
+            colors[i] = ParseSolidColor(colorParts[i]);
+        }
+
+        // Calculate center point
+        var centerX = bounds.Left + cx * bounds.Width;
+        var centerY = bounds.Top + cy * bounds.Height;
+        var center = new SKPoint(centerX, centerY);
+
+        // Convert angle to radians for matrix transformation
+        var startAngleRadians = angle * Math.PI / 180.0f;
+        
+        // Create rotation matrix if angle is specified
+        if (angle != 0)
+        {
+            var matrix = SKMatrix.CreateRotation((float)startAngleRadians, centerX, centerY);
+            return SKShader.CreateSweepGradient(
+                center,
+                colors,
+                null, // Use equal distribution
+                matrix);
+        }
+        else
+        {
+            return SKShader.CreateSweepGradient(
+                center,
+                colors,
+                null); // Use equal distribution
+        }
     }
 
     /// <summary>

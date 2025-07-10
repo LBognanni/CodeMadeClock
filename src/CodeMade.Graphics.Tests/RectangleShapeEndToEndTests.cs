@@ -456,4 +456,145 @@ public class RectangleShapeEndToEndTests
         
         return bitmap.VerifySnapshot();
     }
+
+    [Test]
+    public Task RectangleShape_ConicalGradients_ShouldRenderCorrectly()
+    {
+        // Arrange
+        const int canvasWidth = 400;
+        const int canvasHeight = 300;
+        
+        var canvas = new Canvas(canvasWidth, canvasHeight);
+        
+        // Create white background
+        var backgroundLayer = new SolidLayer
+        {
+            BackgroundColor = "white"
+        };
+        canvas.Layers.Add(backgroundLayer);
+        
+        var shapesLayer = new Layer();
+        
+        // Basic conical gradient from center
+        var basicConical = new RectangleShape(20, 20, 80, 50)
+        {
+            Color = "c-red-green-blue", // Basic conical red to green to blue
+            Smooth = true
+        };
+        
+        // Conical gradient with smooth transition (repeated first color)
+        var smoothConical = new RectangleShape(120, 20, 80, 50)
+        {
+            Color = "c-red-green-blue-red", // Smooth transition conical
+            Smooth = true
+        };
+        
+        // Conical gradient with custom center position
+        var customCenterConical = new RectangleShape(220, 20, 80, 50)
+        {
+            Color = "c-(0.75,0.25)-purple-cyan", // Off-center conical purple to cyan
+            Smooth = true
+        };
+        
+        // Conical gradient with starting angle
+        var angledConical = new RectangleShape(320, 20, 60, 50)
+        {
+            Color = "c-45-orange-pink", // 45-degree start angle orange to pink
+            Smooth = true
+        };
+        
+        // Conical gradient with center and angle
+        var centerAngledConical = new RectangleShape(20, 100, 80, 50)
+        {
+            Color = "c-(0.5,0.5)-90-#ff0000-#00ff00", // Center with 90-degree start angle
+            Smooth = true
+        };
+        
+        // Rounded rectangle with conical gradient
+        var roundedConical = new RectangleShape(120, 100, 80, 50)
+        {
+            Color = "c-lime-navy-magenta", // Multi-color conical on rounded rectangle
+            CornerRadius = 15,
+            Smooth = true
+        };
+        
+        // Conical gradient with transparency
+        var transparentConical = new RectangleShape(220, 100, 80, 50)
+        {
+            Color = "c-#ffffff-#00000080", // White to semi-transparent black conical
+            Smooth = true
+        };
+        
+        // Complex conical with off-center and angle
+        var complexConical = new RectangleShape(320, 100, 60, 50)
+        {
+            Color = "c-(0.2,0.8)-135-yellow-blue", // Off-center with 135-degree start
+            Smooth = true
+        };
+        
+        // Large conical gradient spanning width
+        var largeConical = new RectangleShape(20, 180, 180, 80)
+        {
+            Color = "c-(0.3,0.5)-red-orange-yellow-green-blue-purple", // Multi-color spanning conical
+            CornerRadius = 10,
+            Smooth = true
+        };
+        
+        // Complex conical with hex colors and positioning
+        var hexConical = new RectangleShape(220, 180, 160, 80)
+        {
+            Color = "c-(0.7,0.3)-270-#ff0000-#ffff00-#00ff00-#00ffff-#0000ff-#ff00ff-#ff0000", // Complex hex conical with smooth transition
+            CornerRadius = 5,
+            Smooth = true
+        };
+        
+        shapesLayer.Shapes.Add(basicConical);
+        shapesLayer.Shapes.Add(smoothConical);
+        shapesLayer.Shapes.Add(customCenterConical);
+        shapesLayer.Shapes.Add(angledConical);
+        shapesLayer.Shapes.Add(centerAngledConical);
+        shapesLayer.Shapes.Add(roundedConical);
+        shapesLayer.Shapes.Add(transparentConical);
+        shapesLayer.Shapes.Add(complexConical);
+        shapesLayer.Shapes.Add(largeConical);
+        shapesLayer.Shapes.Add(hexConical);
+        
+        canvas.Layers.Add(shapesLayer);
+        
+        // Act
+        using var bitmap = canvas.Draw(canvasWidth);
+        
+        // Assert
+        Assert.That(bitmap, Is.Not.Null);
+        Assert.That(bitmap.Width, Is.EqualTo(canvasWidth));
+        Assert.That(bitmap.Height, Is.EqualTo(canvasHeight));
+        
+        // Verify that conical gradients are actually rendered (not solid colors)
+        // Check basic conical - different angles should have different colors
+        var centerPixel = bitmap.GetPixel(60, 45); // Center of first rectangle
+        var topPixel = bitmap.GetPixel(60, 25); // Top of first rectangle
+        var rightPixel = bitmap.GetPixel(90, 45); // Right of first rectangle
+        var bottomPixel = bitmap.GetPixel(60, 65); // Bottom of first rectangle
+        
+        // In a conical gradient, pixels at different angles from center should have different colors
+        Assert.That(topPixel, Is.Not.EqualTo(rightPixel), "Conical gradient should have different colors at different angles (top vs right)");
+        Assert.That(rightPixel, Is.Not.EqualTo(bottomPixel), "Conical gradient should have different colors at different angles (right vs bottom)");
+        
+        // Check angled conical - verify the starting angle affects the gradient
+        var angledCenter = bitmap.GetPixel(350, 45); // Center of angled conical
+        var angledTop = bitmap.GetPixel(350, 25); // Top of angled conical
+        var angledRight = bitmap.GetPixel(370, 45); // Right of angled conical
+        
+        Assert.That(angledTop, Is.Not.EqualTo(angledRight), "Angled conical gradient should have different colors at different positions");
+        
+        // Check custom center conical - off-center should create asymmetric gradient
+        var customCenter = bitmap.GetPixel(260, 45); // Expected center area
+        var customLeft = bitmap.GetPixel(230, 45); // Left side
+        var customRight = bitmap.GetPixel(290, 45); // Right side
+        
+        // Due to off-center positioning, left and right should be noticeably different
+        Assert.That(customLeft, Is.Not.EqualTo(customRight), "Off-center conical gradient should create asymmetric coloring");
+        
+        return bitmap.VerifySnapshot();
+    }
 }

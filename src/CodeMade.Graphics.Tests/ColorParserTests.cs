@@ -351,4 +351,115 @@ public class ColorParserTests
             using var result = ColorParser.ParseColor("(0.5)-red-blue", _bounds);
         });
     }
+
+    [Test]
+    public void ParseColor_WithConicalGradient_BasicFormat_ShouldReturnPaintWithShader()
+    {
+        // Act
+        using var result = ColorParser.ParseColor("c-red-green-blue", _bounds);
+
+        // Assert
+        Assert.That(result.Shader, Is.Not.Null);
+    }
+
+    [Test]
+    public void ParseColor_WithConicalGradient_WithSmoothTransition_ShouldReturnPaintWithShader()
+    {
+        // Act
+        using var result = ColorParser.ParseColor("c-red-green-blue-red", _bounds);
+
+        // Assert
+        Assert.That(result.Shader, Is.Not.Null);
+    }
+
+    [Test]
+    public void ParseColor_WithConicalGradient_WithCenter_ShouldReturnPaintWithShader()
+    {
+        // Act
+        using var result = ColorParser.ParseColor("c-(.75,.25)-#fff-#000", _bounds);
+
+        // Assert
+        Assert.That(result.Shader, Is.Not.Null);
+    }
+
+    [Test]
+    public void ParseColor_WithConicalGradient_WithCenterAndAngle_ShouldReturnPaintWithShader()
+    {
+        // Act
+        using var result = ColorParser.ParseColor("c-(.5,.5)-45-#fff-#000", _bounds);
+
+        // Assert
+        Assert.That(result.Shader, Is.Not.Null);
+    }
+
+    [Test]
+    public void ParseColor_WithConicalGradient_WithAngleOnly_ShouldReturnPaintWithShader()
+    {
+        // Act
+        using var result = ColorParser.ParseColor("c-90-red-blue", _bounds);
+
+        // Assert
+        Assert.That(result.Shader, Is.Not.Null);
+    }
+
+    [Test]
+    public void ParseColor_WithConicalGradient_AlternativeFormat_ShouldReturnPaintWithShader()
+    {
+        // Act
+        using var result = ColorParser.ParseColor("c(.5,.5)-red-blue", _bounds);
+
+        // Assert
+        Assert.That(result.Shader, Is.Not.Null);
+    }
+
+    [Test]
+    public void ParseColor_WithInvalidConicalGradient_InvalidCoordinates_ShouldThrowException()
+    {
+        // Act & Assert
+        Assert.Throws<ArgumentException>(() => 
+        {
+            using var result = ColorParser.ParseColor("c-(abc,0.5)-red-blue", _bounds);
+        });
+    }
+
+    [Test]
+    public void ParseColor_WithInvalidConicalGradient_MissingClosingParen_ShouldThrowException()
+    {
+        // Act & Assert
+        Assert.Throws<ArgumentException>(() => 
+        {
+            using var result = ColorParser.ParseColor("c-(0.5,0.5-red-blue", _bounds);
+        });
+    }
+
+    [Test]
+    public void ParseColor_WithInvalidConicalGradient_TooManyCoordinates_ShouldThrowException()
+    {
+        // Act & Assert
+        Assert.Throws<ArgumentException>(() => 
+        {
+            using var result = ColorParser.ParseColor("c-(0.5,0.5,0.3)-red-blue", _bounds);
+        });
+    }
+
+    [Test]
+    public void ParseColor_WithInvalidConicalGradient_JustC_ShouldReturnSolidColor()
+    {
+        // Act
+        using var result = ColorParser.ParseColor("c", _bounds);
+
+        // Assert
+        Assert.That(result.Shader, Is.Null);
+        Assert.That(result.Color, Is.Not.EqualTo(SKColors.Empty));
+    }
+
+    [Test]
+    public void ParseColor_WithInvalidConicalGradient_TooFewColorsWithAngle_ShouldThrowException()
+    {
+        // Act & Assert
+        Assert.Throws<ArgumentException>(() => 
+        {
+            using var result = ColorParser.ParseColor("c-90-red", _bounds);
+        });
+    }
 }
