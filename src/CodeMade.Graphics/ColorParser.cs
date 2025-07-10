@@ -36,6 +36,13 @@ public static class ColorParser
             return paint;
         }
 
+        // Handle radial gradients ((cx,cy[,sz])-color1-color2[...-colorN])
+        if (IsRadialGradient(colorString))
+        {
+            paint.Shader = CreateRadialGradient(colorString, bounds);
+            return paint;
+        }
+
         // Handle solid colors
         paint.Color = ParseSolidColor(colorString);
         return paint;
@@ -100,6 +107,70 @@ public static class ColorParser
         return SKShader.CreateLinearGradient(
             startPoint,
             endPoint,
+            colors,
+            null, // Use equal distribution
+            SKShaderTileMode.Clamp);
+    }
+
+    /// <summary>
+    /// Checks if the color string represents a radial gradient.
+    /// </summary>
+    /// <param name="colorString">The color string to check.</param>
+    /// <returns>True if it's a radial gradient format.</returns>
+    private static bool IsRadialGradient(string colorString)
+    {
+        // Radial gradient format: (cx,cy[,sz])-color1-color2[...-colorN]
+        return colorString.StartsWith("(") && colorString.Contains(")-");
+    }
+
+    /// <summary>
+    /// Creates a radial gradient shader from the color string.
+    /// </summary>
+    /// <param name="colorString">The radial gradient color string.</param>
+    /// <param name="bounds">The bounds for gradient positioning.</param>
+    /// <returns>The radial gradient shader.</returns>
+    private static SKShader CreateRadialGradient(string colorString, SKRect bounds)
+    {
+        // Split at the first occurrence of ")-"
+        var splitIndex = colorString.IndexOf(")-");
+        if (splitIndex == -1)
+            throw new ArgumentException("Invalid radial gradient format");
+
+        var coordinatesPart = colorString.Substring(1, splitIndex - 1); // Remove opening '('
+        var colorsPart = colorString.Substring(splitIndex + 2); // Skip ")-"
+
+        // Parse coordinates and size
+        var coordParts = coordinatesPart.Split(',');
+        if (coordParts.Length < 2 || coordParts.Length > 3)
+            throw new ArgumentException("Invalid radial gradient coordinates format");
+
+        if (!float.TryParse(coordParts[0], out var cx) || !float.TryParse(coordParts[1], out var cy))
+            throw new ArgumentException("Invalid radial gradient coordinates");
+
+        var sz = 1.0f; // Default size
+        if (coordParts.Length == 3 && !float.TryParse(coordParts[2], out sz))
+            throw new ArgumentException("Invalid radial gradient size");
+
+        // Parse colors
+        var colorParts = colorsPart.Split('-');
+        var colors = new SKColor[colorParts.Length];
+        for (var i = 0; i < colorParts.Length; i++)
+        {
+            colors[i] = ParseSolidColor(colorParts[i]);
+        }
+
+        // Calculate center point and radius
+        var centerX = bounds.Left + cx * bounds.Width;
+        var centerY = bounds.Top + cy * bounds.Height;
+        var center = new SKPoint(centerX, centerY);
+        
+        // Calculate radius based on size factor and bounds
+        var maxDimension = Math.Max(bounds.Width, bounds.Height);
+        var radius = sz * maxDimension / 2;
+
+        return SKShader.CreateRadialGradient(
+            center,
+            radius,
             colors,
             null, // Use equal distribution
             SKShaderTileMode.Clamp);

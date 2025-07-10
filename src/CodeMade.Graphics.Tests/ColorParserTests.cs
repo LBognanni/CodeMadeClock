@@ -290,4 +290,65 @@ public class ColorParserTests
         Assert.That(ColorParser.ParseSolidColor(null), Is.EqualTo(SKColors.Transparent));
         Assert.That(ColorParser.ParseSolidColor(""), Is.EqualTo(SKColors.Transparent));
     }
+
+    [Test]
+    public void ParseColor_WithRadialGradient_CenterPosition_ShouldReturnPaintWithShader()
+    {
+        // Act
+        using var result = ColorParser.ParseColor("(0.5,0.5)-red-green-blue", _bounds);
+
+        // Assert
+        Assert.That(result.Shader, Is.Not.Null);
+    }
+
+    [Test]
+    public void ParseColor_WithRadialGradient_WithSize_ShouldReturnPaintWithShader()
+    {
+        // Act
+        using var result = ColorParser.ParseColor("(0.5,0,2)-#fff-#000", _bounds);
+
+        // Assert
+        Assert.That(result.Shader, Is.Not.Null);
+    }
+
+    [Test]
+    public void ParseColor_WithRadialGradient_TwoColors_ShouldReturnPaintWithShader()
+    {
+        // Act
+        using var result = ColorParser.ParseColor("(0.75,0.25)-white-black", _bounds);
+
+        // Assert
+        Assert.That(result.Shader, Is.Not.Null);
+    }
+
+    [Test]
+    public void ParseColor_WithInvalidRadialGradient_MissingClosingParen_ShouldReturnSolidColor()
+    {
+        // Act
+        using var result = ColorParser.ParseColor("(0.5,0.5-red-blue", _bounds);
+
+        // Assert
+        Assert.That(result.Shader, Is.Null);
+        Assert.That(result.Color, Is.Not.EqualTo(SKColors.Empty));
+    }
+
+    [Test]
+    public void ParseColor_WithInvalidRadialGradient_InvalidCoordinates_ShouldThrowException()
+    {
+        // Act & Assert
+        Assert.Throws<ArgumentException>(() => 
+        {
+            using var result = ColorParser.ParseColor("(abc,0.5)-red-blue", _bounds);
+        });
+    }
+
+    [Test]
+    public void ParseColor_WithInvalidRadialGradient_TooFewCoordinates_ShouldThrowException()
+    {
+        // Act & Assert
+        Assert.Throws<ArgumentException>(() => 
+        {
+            using var result = ColorParser.ParseColor("(0.5)-red-blue", _bounds);
+        });
+    }
 }
