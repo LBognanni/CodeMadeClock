@@ -16,6 +16,7 @@
     <PackageReference Include="NUnit" Version="4.3.2" />
     <PackageReference Include="NUnit.Analyzers" Version="4.9.2" />
     <PackageReference Include="NUnit3TestAdapter" Version="4.5.0" />
+    <PackageReference Include="Verify.ImageMagick" Version="3.7.0" />
     <PackageReference Include="Verify.NUnit" Version="30.4.0" />
   </ItemGroup>
 
