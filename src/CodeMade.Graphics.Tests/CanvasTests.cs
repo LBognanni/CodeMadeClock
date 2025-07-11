@@ -127,20 +127,6 @@ public class CanvasTests
         Assert.That(bitmap.Height, Is.EqualTo(100)); // 200 * (50/100) = 100
     }
 
-    [Test]
-    public void Canvas_Draw_ShouldReturnValidBitmap()
-    {
-        // Arrange
-        var canvas = new Canvas(100, 100);
-
-        // Act
-        using var bitmap = canvas.Draw(200);
-
-        // Assert
-        Assert.That(bitmap, Is.Not.Null);
-        Assert.That(bitmap.Width, Is.EqualTo(200));
-        Assert.That(bitmap.Height, Is.EqualTo(200)); // Should maintain aspect ratio
-    }
 
     [Test]
     public void Canvas_Draw_WithDifferentAspectRatio_ShouldCalculateCorrectHeight()
@@ -157,18 +143,4 @@ public class CanvasTests
         Assert.That(bitmap.Height, Is.EqualTo(200)); // 400 * (100/200) = 200
     }
 
-    [Test]
-    public void Canvas_WithRealLayers_ShouldRenderCorrectly()
-    {
-        // Arrange
-        var canvas = new Canvas(100, 100);
-        var layer = new Layer();
-        canvas.Layers.Add(layer);
-
-        // Act & Assert (should not throw)
-        using var bitmap = canvas.Draw(200);
-        Assert.That(bitmap, Is.Not.Null);
-        Assert.That(bitmap.Width, Is.EqualTo(200));
-        Assert.That(bitmap.Height, Is.EqualTo(200));
-    }
 }

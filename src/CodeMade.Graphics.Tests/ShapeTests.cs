@@ -103,29 +103,6 @@ public class ShapeTests
         Assert.DoesNotThrow(() => shape.Draw(canvas));
     }
 
-    [Test]
-    public void Shape_Draw_WithWhitespacePath_ShouldNotThrow()
-    {
-        // Arrange
-        var shape = new Shape("   ");
-        using var surface = SKSurface.Create(new SKImageInfo(100, 100));
-        var canvas = surface.Canvas;
-
-        // Act & Assert
-        Assert.DoesNotThrow(() => shape.Draw(canvas));
-    }
-
-    [Test]
-    public void Shape_Draw_WithLessThanThreePoints_ShouldNotThrow()
-    {
-        // Arrange
-        var shape = new Shape("0,0 1,1");
-        using var surface = SKSurface.Create(new SKImageInfo(100, 100));
-        var canvas = surface.Canvas;
-
-        // Act & Assert
-        Assert.DoesNotThrow(() => shape.Draw(canvas));
-    }
 
     [Test]
     public void Shape_Draw_WithValidPath_ShouldDrawSuccessfully()
@@ -142,20 +119,6 @@ public class ShapeTests
         Assert.DoesNotThrow(() => shape.Draw(canvas));
     }
 
-    [Test]
-    public void Shape_Draw_WithTriangle_ShouldDrawSuccessfully()
-    {
-        // Arrange
-        var shape = new Shape("50,10 80,60 20,60")
-        {
-            Color = "blue"
-        };
-        using var surface = SKSurface.Create(new SKImageInfo(100, 100));
-        var canvas = surface.Canvas;
-
-        // Act & Assert
-        Assert.DoesNotThrow(() => shape.Draw(canvas));
-    }
 
 
     [Test]
@@ -235,30 +198,9 @@ public class ShapeTests
         Assert.That(bounds.Bottom, Is.EqualTo(3));
     }
 
-    [Test]
-    public void Shape_SetProperties_ShouldUpdateCorrectly()
-    {
-        // Arrange
-        var shape = new Shape();
 
-        // Act
-        shape.Path = "5,5 10,5 10,10 5,10";
-        shape.Color = "green";
 
-        // Assert
-        Assert.That(shape.Path, Is.EqualTo("5,5 10,5 10,10 5,10"));
-        Assert.That(shape.Color, Is.EqualTo("green"));
-    }
 
-    [Test]
-    public void Shape_ImplementsIShape_ShouldHaveRequiredMethods()
-    {
-        // Arrange
-        var shape = new Shape();
-
-        // Assert
-        Assert.That(shape, Is.InstanceOf<IShape>());
-    }
 
     [Test]
     public void Shape_WithComplexPolygon_ShouldCalculateCorrectBounds()

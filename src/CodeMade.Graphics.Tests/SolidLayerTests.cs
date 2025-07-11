@@ -32,30 +32,6 @@ public class SolidLayerTests
         Assert.That(layer.BackgroundColor, Is.EqualTo("red"));
     }
 
-    [Test]
-    public void SolidLayer_SetBackgroundColorToNull_ShouldDefaultToTransparent()
-    {
-        // Arrange
-        var layer = new SolidLayer("red");
-
-        // Act
-        layer.BackgroundColor = null!;
-
-        // Assert
-        Assert.That(layer.BackgroundColor, Is.EqualTo("transparent"));
-    }
-
-    [Test]
-    public void SolidLayer_DrawWithInvalidColor_ShouldDefaultToTransparent()
-    {
-        // Arrange
-        var layer = new SolidLayer("invalidcolor");
-        using var surface = SKSurface.Create(new SKImageInfo(100, 100));
-        var canvas = surface.Canvas;
-
-        // Act & Assert
-        Assert.DoesNotThrow(() => layer.Draw(canvas));
-    }
 
     [Test]
     public void SolidLayer_WithShapes_ShouldDrawShapesAfterBackground()

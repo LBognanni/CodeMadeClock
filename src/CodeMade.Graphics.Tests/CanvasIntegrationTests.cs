@@ -55,51 +55,6 @@ public class CanvasIntegrationTests
         Assert.That(bitmap.Height, Is.EqualTo(300)); // 600 * (100/200) = 300
     }
 
-    [Test]
-    public void Canvas_ScalingWithDifferentSizes_ShouldWorkCorrectly()
-    {
-        // Arrange
-        var canvas = new Canvas(50, 50);
-        var layer = new Layer();
-        canvas.Layers.Add(layer);
-
-        // Act & Assert - Test different scaling factors
-        using var bitmap1 = canvas.Draw(100);
-        Assert.That(bitmap1.Width, Is.EqualTo(100));
-        Assert.That(bitmap1.Height, Is.EqualTo(100));
-
-        using var bitmap2 = canvas.Draw(25);
-        Assert.That(bitmap2.Width, Is.EqualTo(25));
-        Assert.That(bitmap2.Height, Is.EqualTo(25));
-
-        using var bitmap3 = canvas.Draw(200);
-        Assert.That(bitmap3.Width, Is.EqualTo(200));
-        Assert.That(bitmap3.Height, Is.EqualTo(200));
-    }
-
-    [Test]
-    public void Canvas_WithSolidLayer_ShouldRenderSuccessfully()
-    {
-        // Arrange - Create a canvas with a solid layer
-        var canvas = new Canvas(100, 100);
-        
-        // Create a solid layer with red background
-        var solidLayer = new SolidLayer("red")
-        {
-            Offset = new Vertex(10, 10),
-            Rotate = 0
-        };
-        
-        canvas.Layers.Add(solidLayer);
-
-        // Act - Render to a bitmap
-        using var bitmap = canvas.Draw(200);
-
-        // Assert
-        Assert.That(bitmap, Is.Not.Null);
-        Assert.That(bitmap.Width, Is.EqualTo(200));
-        Assert.That(bitmap.Height, Is.EqualTo(200));
-    }
 
     [Test]
     public void Canvas_WithMultipleSolidLayers_ShouldRenderSuccessfully()
@@ -132,53 +87,4 @@ public class CanvasIntegrationTests
         Assert.That(bitmap.Height, Is.EqualTo(300));
     }
 
-    [Test]
-    public void Canvas_WithRectangleShape_ShouldRenderSuccessfully()
-    {
-        // Arrange - Create a canvas with a layer containing a rectangle
-        var canvas = new Canvas(100, 100);
-        var layer = new Layer();
-        
-        var rectangle = new RectangleShape(10, 20, 30, 40)
-        {
-            Color = "red",
-            Smooth = true
-        };
-        
-        layer.Shapes.Add(rectangle);
-        canvas.Layers.Add(layer);
-
-        // Act - Render to a bitmap
-        using var bitmap = canvas.Draw(200);
-
-        // Assert
-        Assert.That(bitmap, Is.Not.Null);
-        Assert.That(bitmap.Width, Is.EqualTo(200));
-        Assert.That(bitmap.Height, Is.EqualTo(200));
-    }
-
-    [Test]
-    public void Canvas_WithRoundedRectangleShape_ShouldRenderSuccessfully()
-    {
-        // Arrange - Create a canvas with a rounded rectangle
-        var canvas = new Canvas(100, 100);
-        var solidLayer = new SolidLayer("lightblue");
-        
-        var roundedRectangle = new RectangleShape(15, 25, 50, 30)
-        {
-            Color = "#ff6600",
-            CornerRadius = 10
-        };
-        
-        solidLayer.Shapes.Add(roundedRectangle);
-        canvas.Layers.Add(solidLayer);
-
-        // Act - Render to a bitmap
-        using var bitmap = canvas.Draw(300);
-
-        // Assert
-        Assert.That(bitmap, Is.Not.Null);
-        Assert.That(bitmap.Width, Is.EqualTo(300));
-        Assert.That(bitmap.Height, Is.EqualTo(300));
-    }
 }

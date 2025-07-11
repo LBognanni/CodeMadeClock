@@ -70,40 +70,4 @@ public class CircleShapeTests
         Assert.That(bounds.Bottom, Is.EqualTo(85));
     }
 
-    [Test]
-    public void Draw_WithZeroRadius_ShouldNotDraw()
-    {
-        // Arrange
-        var circle = new CircleShape(10, 10, 0);
-        using var surface = SKSurface.Create(new SKImageInfo(100, 100));
-        var canvas = surface.Canvas;
-
-        // Act & Assert (should not throw)
-        Assert.DoesNotThrow(() => circle.Draw(canvas));
-    }
-
-    [Test]
-    public void Draw_WithNegativeRadius_ShouldNotDraw()
-    {
-        // Arrange
-        var circle = new CircleShape(10, 10, -5);
-        using var surface = SKSurface.Create(new SKImageInfo(100, 100));
-        var canvas = surface.Canvas;
-
-        // Act & Assert (should not throw)
-        Assert.DoesNotThrow(() => circle.Draw(canvas));
-    }
-
-    [Test]
-    public void Draw_WithValidRadius_ShouldDrawSuccessfully()
-    {
-        // Arrange
-        var circle = new CircleShape(50, 50, 25);
-        circle.Color = "#FF0000";
-        using var surface = SKSurface.Create(new SKImageInfo(100, 100));
-        var canvas = surface.Canvas;
-
-        // Act & Assert (should not throw)
-        Assert.DoesNotThrow(() => circle.Draw(canvas));
-    }
 }

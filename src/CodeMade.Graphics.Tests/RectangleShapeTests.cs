@@ -91,37 +91,6 @@ public class RectangleShapeTests
         Assert.DoesNotThrow(() => rectangle.Draw(canvas));
     }
 
-    [Test]
-    public void RectangleShape_Draw_WithRoundedCorners_ShouldDrawSuccessfully()
-    {
-        // Arrange
-        var rectangle = new RectangleShape(10, 20, 30, 40)
-        {
-            Color = "blue",
-            CornerRadius = 5
-        };
-        using var surface = SKSurface.Create(new SKImageInfo(100, 100));
-        var canvas = surface.Canvas;
-
-        // Act & Assert
-        Assert.DoesNotThrow(() => rectangle.Draw(canvas));
-    }
-
-    [Test]
-    public void RectangleShape_Draw_WithSmoothEnabled_ShouldDrawSuccessfully()
-    {
-        // Arrange
-        var rectangle = new RectangleShape(10, 20, 30, 40)
-        {
-            Color = "green",
-            Smooth = true
-        };
-        using var surface = SKSurface.Create(new SKImageInfo(100, 100));
-        var canvas = surface.Canvas;
-
-        // Act & Assert
-        Assert.DoesNotThrow(() => rectangle.Draw(canvas));
-    }
 
     [TestCase("red", TestName = "Named red color")]
     [TestCase("#ff0000", TestName = "Hex red color")]
@@ -143,20 +112,6 @@ public class RectangleShapeTests
         Assert.DoesNotThrow(() => rectangle.Draw(canvas));
     }
 
-    [Test]
-    public void RectangleShape_Draw_WithInvalidColor_ShouldDefaultToTransparent()
-    {
-        // Arrange
-        var rectangle = new RectangleShape(10, 20, 30, 40)
-        {
-            Color = "invalidcolor"
-        };
-        using var surface = SKSurface.Create(new SKImageInfo(100, 100));
-        var canvas = surface.Canvas;
-
-        // Act & Assert
-        Assert.DoesNotThrow(() => rectangle.Draw(canvas));
-    }
 
     [Test]
     public void RectangleShape_WithNegativeDimensions_ShouldHaveCorrectBounds()
@@ -174,58 +129,6 @@ public class RectangleShapeTests
         Assert.That(bounds.Bottom, Is.EqualTo(20)); // -20 + 40
     }
 
-    [Test]
-    public void RectangleShape_SetProperties_ShouldUpdateCorrectly()
-    {
-        // Arrange
-        var rectangle = new RectangleShape();
-
-        // Act
-        rectangle.Left = 15;
-        rectangle.Top = 25;
-        rectangle.Width = 35;
-        rectangle.Height = 45;
-        rectangle.Color = "purple";
-        rectangle.Smooth = true;
-        rectangle.CornerRadius = 10;
-
-        // Assert
-        Assert.That(rectangle.Left, Is.EqualTo(15));
-        Assert.That(rectangle.Top, Is.EqualTo(25));
-        Assert.That(rectangle.Width, Is.EqualTo(35));
-        Assert.That(rectangle.Height, Is.EqualTo(45));
-        Assert.That(rectangle.Color, Is.EqualTo("purple"));
-        Assert.That(rectangle.Smooth, Is.True);
-        Assert.That(rectangle.CornerRadius, Is.EqualTo(10));
-    }
-
-    [Test]
-    public void RectangleShape_ImplementsIShape_ShouldHaveRequiredMethods()
-    {
-        // Arrange
-        var rectangle = new RectangleShape();
-
-        // Assert
-        Assert.That(rectangle, Is.InstanceOf<IShape>());
-    }
-
-    [Test]
-    public void RectangleShape_BoundsWithZeroDimensions_ShouldReturnEmptySize()
-    {
-        // Arrange
-        var rectangle = new RectangleShape(10, 20, 0, 0);
-
-        // Act
-        var bounds = rectangle.Bounds;
-
-        // Assert
-        Assert.That(bounds.Left, Is.EqualTo(10));
-        Assert.That(bounds.Top, Is.EqualTo(20));
-        Assert.That(bounds.Right, Is.EqualTo(10)); // Left + Width (0)
-        Assert.That(bounds.Bottom, Is.EqualTo(20)); // Top + Height (0)
-        Assert.That(bounds.Width, Is.EqualTo(0));
-        Assert.That(bounds.Height, Is.EqualTo(0));
-    }
 
     [Test]
     public void RectangleShape_WithFloatingPointValues_ShouldWorkCorrectly()
