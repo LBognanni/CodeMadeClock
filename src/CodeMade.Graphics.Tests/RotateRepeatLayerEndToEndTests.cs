@@ -21,11 +21,11 @@ public class RotateRepeatLayerEndToEndTests
         canvas.Layers.Add(new SolidLayer("white"));
 
         // Create a small rectangle that will be repeated as hour marks
-    var tickMark = new RectangleShape();
+        var tickMark = new RectangleShape();
         tickMark.Color = "black";
-        tickMark.Left = 48;
-        tickMark.Top = 10;
-        tickMark.Width = 4;
+        tickMark.Left = -10;
+        tickMark.Top = -45;
+        tickMark.Width = 20;
         tickMark.Height = 10;
 
         // Create the rotate repeat layer for 12 hour marks
@@ -57,17 +57,18 @@ public class RotateRepeatLayerEndToEndTests
         // Create a rectangle
         var shape = new RectangleShape();
         shape.Color = "red";
-        shape.Left = 45;
-        shape.Top = 10;
+        shape.Left = -5;
+        shape.Top = -30;
         shape.Width = 10;
         shape.Height = 20;
+        shape.Smooth = true;
 
         // Create the rotate repeat layer with start angle
         var layer = new RotateRepeatLayer();
         layer.Shapes.Add(shape);
-        layer.RepeatCount = 4;
-        layer.RepeatRotate = 90;
-        layer.Start = 45; // Start at 45 degrees
+        layer.RepeatCount = 10;
+        layer.RepeatRotate = 36;
+        layer.Start = 0;
         layer.Offset = new Vertex(50, 50);
 
         canvas.Layers.Add(layer);
@@ -92,8 +93,8 @@ public class RotateRepeatLayerEndToEndTests
         // Create a triangle-like shape
         var shape = new RectangleShape();
         shape.Color = "blue";
-        shape.Left = 47;
-        shape.Top = 20;
+        shape.Left = -3;
+        shape.Top = -30;
         shape.Width = 6;
         shape.Height = 15;
 
@@ -103,7 +104,7 @@ public class RotateRepeatLayerEndToEndTests
         layer.RepeatCount = 6;
         layer.RepeatRotate = 60;
         layer.Rotate = 30; // Base rotation of 30 degrees
-        layer.Offset = new Vertex(50, 50);
+        layer.Offset = new Vertex(0, 50);
 
         canvas.Layers.Add(layer);
 
@@ -127,7 +128,7 @@ public class RotateRepeatLayerEndToEndTests
         // Create multiple shapes
         var rect = new RectangleShape();
         rect.Color = "red";
-        rect.Left = 45;
+        rect.Left = -10;
         rect.Top = 10;
         rect.Width = 10;
         rect.Height = 5;
@@ -135,12 +136,13 @@ public class RotateRepeatLayerEndToEndTests
         var circle = new CircleShape();
         circle.Color = "blue";
         circle.Position = new Vertex(50, 20);
-        circle.Radius = 2;
+        circle.Radius = 20;
 
         // Create the rotate repeat layer
         var layer = new RotateRepeatLayer();
         layer.Shapes.Add(rect);
         layer.Shapes.Add(circle);
+
         layer.RepeatCount = 8;
         layer.RepeatRotate = 45;
         layer.Offset = new Vertex(50, 50);
