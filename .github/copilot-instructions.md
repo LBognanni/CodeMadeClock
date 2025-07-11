@@ -15,7 +15,7 @@
 - Use NUnit for unit tests.
 - Keep tests simple and focused on a single behavior.
 - Only create tests that exercise the public API of the classes.
-- You can snapshot test SKBitmap images using the `.VerifySnapshot()` method of `SKBitmap`.
+- You can snapshot test SKBitmap images awaiting the `.VerifySnapshot()` method of `SKBitmap`.
 - Prefer using the integrated test runner rather than running tests from the command line.
 - Examples of redundant tests:
   - Testing trivial getters and setters.
