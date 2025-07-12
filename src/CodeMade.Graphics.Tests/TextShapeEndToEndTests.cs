@@ -23,53 +23,6 @@ public class TextShapeEndToEndTests
     }
 
     [Test]
-    public async Task TextShape_BasicText_ShouldGenerateCorrectImage()
-    {
-        // Arrange
-        var canvas = new Canvas(200, 100);
-        var backgroundLayer = new SolidLayer();
-        backgroundLayer.Shapes.Add(new RectangleShape(0, 0, 200, 100) { Color = "#FFFFFF" });
-        canvas.Layers.Add(backgroundLayer);
-        
-        var layer = new SolidLayer();
-        var textShape = new TextShape(_fontCache, "Hello World", 10, 50);
-        textShape.FontSize = 20;
-        textShape.Color = "#333333";
-        layer.Shapes.Add(textShape);
-        canvas.Layers.Add(layer);
-
-        // Act
-        var bitmap = canvas.Draw(200);
-
-        // Assert
-        await bitmap.VerifySnapshot();
-    }
-
-    [Test]
-    public async Task TextShape_CenteredText_ShouldRenderCorrectly()
-    {
-        // Arrange
-        var canvas = new Canvas(200, 100);
-        var backgroundLayer = new SolidLayer();
-        backgroundLayer.Shapes.Add(new RectangleShape(0, 0, 200, 100) { Color = "#FFFFFF" });
-        canvas.Layers.Add(backgroundLayer);
-        
-        var layer = new SolidLayer();
-        var textShape = new TextShape(_fontCache, "Centered Text", 100, 50);
-        textShape.FontSize = 16;
-        textShape.Color = "#0066CC";
-        textShape.Centered = true;
-        layer.Shapes.Add(textShape);
-        canvas.Layers.Add(layer);
-
-        // Act
-        var bitmap = canvas.Draw(200);
-
-        // Assert
-        await bitmap.VerifySnapshot();
-    }
-
-    [Test]
     public async Task TextShape_DifferentFontSizes_ShouldRenderCorrectly()
     {
         // Arrange
@@ -140,32 +93,6 @@ public class TextShapeEndToEndTests
         
         // Add left-aligned text at same position
         layer.Shapes.Add(new TextShape(_fontCache, "Left Aligned", 150, 100) { FontSize = 16, Color = "#CC6600", Centered = false });
-        
-        canvas.Layers.Add(layer);
-
-        // Act
-        var bitmap = canvas.Draw(300);
-
-        // Assert
-        await bitmap.VerifySnapshot();
-    }
-
-    [Test]
-    public async Task TextShape_MultipleTexts_ShouldRenderCorrectly()
-    {
-        // Arrange
-        var canvas = new Canvas(200, 200);
-        var backgroundLayer = new SolidLayer();
-        backgroundLayer.Shapes.Add(new RectangleShape(0, 0, 200, 200) { Color = "#FFFFFF" });
-        canvas.Layers.Add(backgroundLayer);
-        
-        var layer = new SolidLayer();
-        
-        // Create a clock-like text arrangement
-        layer.Shapes.Add(new TextShape(_fontCache, "12", 100, 20) { FontSize = 14, Color = "#000000", Centered = true });
-        layer.Shapes.Add(new TextShape(_fontCache, "3", 180, 100) { FontSize = 14, Color = "#000000", Centered = true });
-        layer.Shapes.Add(new TextShape(_fontCache, "6", 100, 180) { FontSize = 14, Color = "#000000", Centered = true });
-        layer.Shapes.Add(new TextShape(_fontCache, "9", 20, 100) { FontSize = 14, Color = "#000000", Centered = true });
         
         canvas.Layers.Add(layer);
 

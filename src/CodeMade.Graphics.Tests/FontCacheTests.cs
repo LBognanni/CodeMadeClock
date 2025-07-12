@@ -1,4 +1,5 @@
 using System.IO;
+using System.Runtime.InteropServices;
 using NUnit.Framework;
 using SkiaSharp;
 
@@ -151,5 +152,81 @@ public class FontCacheTests
         // Act & Assert
         Assert.DoesNotThrow(() => _fontCache.Dispose());
         Assert.DoesNotThrow(() => _fontCache.Dispose());
+    }
+
+    [Test]
+    public void GetTypeface_WithWindowsFonts_OnLinux_ReturnsMappedFonts()
+    {
+        // This test verifies that Windows font names are properly mapped to Linux equivalents
+        if (!RuntimeInformation.IsOSPlatform(OSPlatform.Linux))
+        {
+            Assert.Ignore("This test only runs on Linux to verify font mapping");
+            return;
+        }
+
+        // Test common Windows fonts that should be mapped to Linux equivalents
+        var windowsToExpectedLinux = new[]
+        {
+            ("Arial", new[] { "Liberation Sans", "DejaVu Sans" }),
+            ("Times New Roman", new[] { "Liberation Serif", "DejaVu Serif" }),
+            ("Courier New", new[] { "Liberation Mono", "DejaVu Sans Mono" })
+        };
+
+        foreach (var (windowsFont, expectedLinuxFonts) in windowsToExpectedLinux)
+        {
+            // Act
+            var typeface = _fontCache.GetTypeface(windowsFont);
+
+            // Assert
+            Assert.That(typeface, Is.Not.Null, $"Should return a valid typeface for {windowsFont}");
+            
+            // The font family name should be one of the expected Linux fonts, not the original Windows font
+            var actualFontName = typeface.FamilyName;
+            var isExpectedLinuxFont = expectedLinuxFonts.Any(expected => 
+                actualFontName.Equals(expected, StringComparison.OrdinalIgnoreCase));
+            
+            Assert.That(isExpectedLinuxFont, Is.True, 
+                $"Expected {windowsFont} to map to one of [{string.Join(", ", expectedLinuxFonts)}], but got '{actualFontName}'");
+        }
+    }
+
+    [Test]
+    public void GetTypeface_WithGenericFontFamilies_OnNonLinux_ReturnsAppropriateFont()
+    {
+        if (RuntimeInformation.IsOSPlatform(OSPlatform.Linux))
+        {
+            Assert.Ignore("This test only runs on non-Linux platforms to verify generic family mapping");
+            return;
+        }
+
+        // Test generic font families
+        var expectedMappings = new Dictionary<string, string[]>
+        {
+            ["serif"] = RuntimeInformation.IsOSPlatform(OSPlatform.Windows) 
+                ? new[] { "Times New Roman" } 
+                : new[] { "Times" },
+            ["sans-serif"] = RuntimeInformation.IsOSPlatform(OSPlatform.Windows) 
+                ? new[] { "Arial" } 
+                : new[] { "Helvetica" },
+            ["monospace"] = RuntimeInformation.IsOSPlatform(OSPlatform.Windows) 
+                ? new[] { "Courier New" } 
+                : new[] { "Courier" }
+        };
+
+        foreach (var (genericFont, expectedFonts) in expectedMappings)
+        {
+            // Act
+            var typeface = _fontCache.GetTypeface(genericFont);
+
+            // Assert
+            Assert.That(typeface, Is.Not.Null, $"Should return a valid typeface for {genericFont}");
+            
+            var actualFontName = typeface.FamilyName;
+            var isExpectedFont = expectedFonts.Any(expected => 
+                actualFontName.Equals(expected, StringComparison.OrdinalIgnoreCase));
+            
+            Assert.That(isExpectedFont, Is.True, 
+                $"Expected {genericFont} to map to one of [{string.Join(", ", expectedFonts)}], but got '{actualFontName}'");
+        }
     }
 }
