@@ -10,6 +10,7 @@ public static class TestInitialize
     public static void Init()
     {
         Verifier.UseProjectRelativeDirectory("snapshots");
+        VerifierSettings.DisableRequireUniquePrefix();
         VerifyImageMagick.Initialize();
         VerifyImageMagick.RegisterComparer(0.05, ErrorMetric.Fuzz,  "png");
     }

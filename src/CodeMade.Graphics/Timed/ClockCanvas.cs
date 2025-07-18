@@ -81,9 +81,11 @@ public class ClockCanvas : Canvas
 
     private Layer MergeLayers(int width, Canvas newCanvas, IEnumerable<Layer> layerList)
     {
-        var height = newCanvas.Height;
+        var s = newCanvas.GetScaleFactor(width);
+        var height = (int)(newCanvas.Height * s);
         using var bitmap = new SKBitmap(width, height);
         using var canvas = new SKCanvas(bitmap);
+        canvas.Scale(s);
         foreach (var layer in layerList)
         {
             layer.Draw(canvas);
