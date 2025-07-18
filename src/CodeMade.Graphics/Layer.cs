@@ -1,3 +1,4 @@
+using Newtonsoft.Json;
 using SkiaSharp;
 
 namespace CodeMade.Graphics;
@@ -8,6 +9,11 @@ namespace CodeMade.Graphics;
 /// </summary>
 public class Layer : IShape
 {
+    private static int _counter = 0;
+
+    [JsonIgnore]
+    public int Id { get; private set; } = Interlocked.Increment(ref _counter);
+    
     /// <summary>
     /// A list of all the shapes contained in this layer.
     /// </summary>
@@ -29,8 +35,49 @@ public class Layer : IShape
     /// <param name="canvas">The canvas to draw on.</param>
     public virtual void Draw(SKCanvas canvas)
     {
-        canvas.Save();
+        BeforeTransform(canvas);
 
+        ApplyTransform(canvas);
+
+        BeforeRenderShapes(canvas);
+
+        RenderShapes(canvas);
+
+        AfterRenderShapes(canvas);
+
+        ResetTransform(canvas);
+
+        AfterResetTransform(canvas);
+    }
+
+    protected virtual void AfterResetTransform(SKCanvas canvas)
+    {
+    }
+
+    protected virtual void ResetTransform(SKCanvas canvas)
+    {
+        canvas.Restore();
+    }
+
+    protected virtual void AfterRenderShapes(SKCanvas canvas)
+    {
+    }
+
+    protected virtual void RenderShapes(SKCanvas canvas)
+    {
+        // Draw all shapes in this layer
+        foreach (var shape in Shapes)
+        {
+            shape.Draw(canvas);
+        }
+    }
+
+    protected virtual void BeforeRenderShapes(SKCanvas canvas)
+    {
+    }
+
+    protected virtual void ApplyTransform(SKCanvas canvas)
+    {
         // Apply offset transformation
         canvas.Translate((float)Offset.X, (float)Offset.Y);
 
@@ -39,14 +86,11 @@ public class Layer : IShape
         {
             canvas.RotateDegrees((float)Rotate);
         }
+    }
 
-        // Draw all shapes in this layer
-        foreach (var shape in Shapes)
-        {
-            shape.Draw(canvas);
-        }
-
-        canvas.Restore();
+    protected virtual void BeforeTransform(SKCanvas canvas)
+    {
+        canvas.Save();
     }
 
     /// <summary>
@@ -80,4 +124,12 @@ public class Layer : IShape
             return bounds;
         }
     }
+
+    public virtual Layer Copy() 
+        => new Layer
+        {
+            Offset = Offset,
+            Rotate = Rotate,
+            Id = Id
+        };
 }

@@ -23,7 +23,7 @@ public class Canvas
     /// <summary>
     /// A collection of layers that make up the image.
     /// </summary>
-    public IList<Layer> Layers { get; set; } = new List<Layer>();
+    public List<Layer> Layers { get; set; } = new List<Layer>();
 
     /// <summary>
     /// Initializes a new instance of the Canvas class.
@@ -48,7 +48,7 @@ public class Canvas
     /// </summary>
     /// <param name="finalImageWidth">The final image width to render at.</param>
     /// <returns>An SKBitmap containing the rendered image.</returns>
-    public SKBitmap Draw(int finalImageWidth)
+    public virtual SKBitmap Draw(int finalImageWidth)
     {
         if (Width <= 0 || Height <= 0)
             throw new InvalidOperationException("Canvas Width and Height must be greater than zero.");

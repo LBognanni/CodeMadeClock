@@ -19,7 +19,7 @@ public class TextShape : IShape
     /// Name of the font. It should be a font that is installed in the system.
     /// If FontFile is specified, this will be ignored.
     /// </summary>
-    public string FontName { get; set; } = "Arial";
+    public string? FontName { get; set; } = "Arial";
 
     /// <summary>
     /// Location of the text, in canvas units.
@@ -39,7 +39,7 @@ public class TextShape : IShape
     /// <summary>
     /// Alias of FontName.
     /// </summary>
-    public string Font
+    public string? Font
     {
         get => FontName;
         set => FontName = value;
@@ -94,7 +94,7 @@ public class TextShape : IShape
     /// Draws the text on the specified canvas.
     /// </summary>
     /// <param name="canvas">The canvas to draw on.</param>
-    public void Draw(SKCanvas canvas)
+    public virtual void Draw(SKCanvas canvas)
     {
         if (string.IsNullOrEmpty(Text))
             return;
@@ -121,6 +121,11 @@ public class TextShape : IShape
             y += (fontMetrics.Descent - fontMetrics.Ascent) / 2;
         }
 
+        RenderString(canvas, x, y, textAlign, font, paint);
+    }
+
+    protected virtual void RenderString(SKCanvas canvas, float x, float y, SKTextAlign textAlign, SKFont font, SKPaint paint)
+    {
         canvas.DrawText(Text, x, y, textAlign, font, paint);
     }
 
@@ -161,7 +166,7 @@ public class TextShape : IShape
         }
     }
 
-    private SKTypeface? GetTypeface()
+    protected SKTypeface? GetTypeface()
     {
         try
         {
@@ -169,10 +174,13 @@ public class TextShape : IShape
             {
                 return _fontCache.GetTypefaceFromFile(FontFile);
             }
-            else
+
+            if(!string.IsNullOrEmpty(FontName))
             {
                 return _fontCache.GetTypeface(FontName);
             }
+
+            throw new Exception("No font specified");
         }
         catch
         {
