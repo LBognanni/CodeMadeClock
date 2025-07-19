@@ -1,4 +1,5 @@
 using CodeMade.Graphics;
+using Moq;
 using NUnit.Framework;
 using SkiaSharp;
 
@@ -12,7 +13,7 @@ public class TextShapeTests
     [SetUp]
     public void SetUp()
     {
-        _fontCache = new FontCache();
+        _fontCache = new FontCache(Mock.Of<IFileReader>());
     }
 
     [TearDown]

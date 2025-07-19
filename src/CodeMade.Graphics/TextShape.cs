@@ -8,7 +8,7 @@ namespace CodeMade.Graphics;
 /// </summary>
 public class TextShape : IShape
 {
-    private readonly FontCache _fontCache;
+    private readonly IFontCache _fontCache;
 
     /// <summary>
     /// Text to print.
@@ -60,7 +60,7 @@ public class TextShape : IShape
     /// Initializes a new instance of the TextShape class.
     /// </summary>
     /// <param name="fontCache">The font cache to use for loading fonts.</param>
-    public TextShape(FontCache fontCache)
+    public TextShape(IFontCache fontCache)
     {
         _fontCache = fontCache ?? throw new ArgumentNullException(nameof(fontCache));
     }
@@ -71,7 +71,7 @@ public class TextShape : IShape
     /// <param name="fontCache">The font cache to use for loading fonts.</param>
     /// <param name="text">The text to display.</param>
     /// <param name="position">The position of the text.</param>
-    public TextShape(FontCache fontCache, string text, Vertex position) : this(fontCache)
+    public TextShape(IFontCache fontCache, string text, Vertex position) : this(fontCache)
     {
         Text = text;
         Position = position;
@@ -84,7 +84,7 @@ public class TextShape : IShape
     /// <param name="text">The text to display.</param>
     /// <param name="x">X coordinate of the text position.</param>
     /// <param name="y">Y coordinate of the text position.</param>
-    public TextShape(FontCache fontCache, string text, double x, double y) : this(fontCache)
+    public TextShape(IFontCache fontCache, string text, double x, double y) : this(fontCache)
     {
         Text = text;
         Position = new Vertex(x, y);

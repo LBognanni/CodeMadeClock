@@ -33,4 +33,7 @@ public class FileReader : IFileReader
 
     public string Resolve(string fileName) =>
         Path.Combine(_path, fileName);
+
+    public Stream GetFileContents(string fileName) =>
+        File.OpenRead(fileName);
 }

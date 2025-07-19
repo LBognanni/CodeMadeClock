@@ -1,4 +1,5 @@
 using System.IO;
+using Moq;
 using NUnit.Framework;
 using SkiaSharp;
 
@@ -13,7 +14,7 @@ public class FontCacheIntegrationTests
     [SetUp]
     public void SetUp()
     {
-        _fontCache = new FontCache();
+        _fontCache = new FontCache(new FileReader(TestContext.CurrentContext.TestDirectory));
         _testFontPath = CreateTestFont();
     }
 
@@ -49,31 +50,6 @@ public class FontCacheIntegrationTests
         // Assert
         Assert.That(typeface1, Is.SameAs(typeface2));
         Assert.That(_fontCache.CachedFontCount, Is.EqualTo(1));
-    }
-
-    [Test]
-    public void GetTypefaceFromFile_WithRelativeAndAbsolutePaths_ReturnsSameInstance()
-    {
-        // Arrange
-        var relativePath = Path.GetFileName(_testFontPath);
-        var originalDirectory = Directory.GetCurrentDirectory();
-        
-        try
-        {
-            Directory.SetCurrentDirectory(Path.GetDirectoryName(_testFontPath)!);
-
-            // Act
-            var typeface1 = _fontCache.GetTypefaceFromFile(_testFontPath); // Absolute path
-            var typeface2 = _fontCache.GetTypefaceFromFile(relativePath); // Relative path
-
-            // Assert
-            Assert.That(typeface1, Is.SameAs(typeface2));
-            Assert.That(_fontCache.CachedFontCount, Is.EqualTo(1));
-        }
-        finally
-        {
-            Directory.SetCurrentDirectory(originalDirectory);
-        }
     }
 
     [Test]

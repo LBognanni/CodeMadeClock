@@ -7,10 +7,16 @@ namespace CodeMade.Graphics;
 /// A cache for SKTypeface objects that prevents reloading the same fonts multiple times
 /// and manages proper disposal of resources. Includes cross-platform font fallback mapping.
 /// </summary>
-public class FontCache : IDisposable
+public class FontCache : IDisposable, IFontCache
 {
     private readonly Dictionary<string, SKTypeface> _fontCache = new();
     private bool _disposed = false;
+    private IFileReader _fileReader;
+
+    public FontCache(IFileReader fileReader)
+    {
+        _fileReader = fileReader;
+    }
 
     /// <summary>
     /// Mapping of Windows/web-safe font names to Linux font equivalents.
@@ -147,22 +153,15 @@ public class FontCache : IDisposable
         if (string.IsNullOrWhiteSpace(fontFilePath))
             throw new ArgumentException("Font file path cannot be null or empty", nameof(fontFilePath));
 
-        if (!File.Exists(fontFilePath))
-            throw new FileNotFoundException($"Font file not found: {fontFilePath}");
-
-        var cacheKey = $"file:{Path.GetFullPath(fontFilePath)}";
-        
+        var cacheKey = $"file:{fontFilePath}";
         if (_fontCache.TryGetValue(cacheKey, out var cachedTypeface))
         {
             return cachedTypeface;
         }
-
-        using var fontStream = File.OpenRead(fontFilePath);
-        var typeface = SKTypeface.FromStream(fontStream);
         
-        if (typeface == null)
-            throw new InvalidOperationException($"Failed to load font from file: {fontFilePath}");
-
+        using var fontStream = _fileReader.GetFileContents(fontFilePath);
+        var typeface = SKTypeface.FromStream(fontStream) ?? throw new InvalidOperationException($"Failed to load font from file: {fontFilePath}");
+        
         _fontCache[cacheKey] = typeface;
         return typeface;
     }

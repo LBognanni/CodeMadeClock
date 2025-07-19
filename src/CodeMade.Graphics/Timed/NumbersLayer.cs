@@ -98,9 +98,9 @@ public class NumbersLayer : Layer
     public string? FontFile { get; set; }
 
     private Lazy<TextShapeWithRotation[]> _textShapes;
-    private readonly FontCache _fontCache;
+    private readonly IFontCache _fontCache;
 
-    public NumbersLayer(FontCache fontCache)
+    public NumbersLayer(IFontCache fontCache)
     {
         _textShapes = new Lazy<TextShapeWithRotation[]>(TextShapeFactory);
         _fontCache = fontCache;

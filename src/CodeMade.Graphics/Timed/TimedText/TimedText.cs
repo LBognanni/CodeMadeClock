@@ -8,7 +8,7 @@ public abstract class TimedText : TimedLayer
 {
     private TextShape _textShape;
 
-    public TimedText(FontCache fontCache, string text, string fontName, int fontSizePx, Vertex position, string color)
+    public TimedText(IFontCache fontCache, string text, string fontName, int fontSizePx, Vertex position, string color)
     {
         _textShape = new TextShape(fontCache, text, position)
         {
@@ -18,7 +18,7 @@ public abstract class TimedText : TimedLayer
         };
     }
 
-    public TimedText(FontCache fontCache)
+    public TimedText(IFontCache fontCache)
     {
         _textShape = new TextShape(fontCache);
     }

@@ -1,5 +1,6 @@
 using System.Threading.Tasks;
 using CodeMade.Graphics;
+using Moq;
 using NUnit.Framework;
 using SkiaSharp;
 
@@ -13,7 +14,7 @@ public class TextShapeEndToEndTests
     [SetUp]
     public void SetUp()
     {
-        _fontCache = new FontCache();
+        _fontCache = new FontCache(Mock.Of<IFileReader>());
     }
 
     [TearDown]

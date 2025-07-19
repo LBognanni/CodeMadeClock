@@ -16,7 +16,7 @@ public enum RotateTextMode
 
 public class TextShapeWithRotation : TextShape
 {
-    public TextShapeWithRotation(FontCache fontCache, string text, string? fontName, int fontSizePx, Vertex position, string color)
+    public TextShapeWithRotation(IFontCache fontCache, string text, string? fontName, int fontSizePx, Vertex position, string color)
         : base(fontCache, text, position)
     {
         FontName = fontName;

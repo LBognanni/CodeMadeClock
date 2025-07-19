@@ -17,13 +17,13 @@ namespace CodeMade.Graphics.Tests;
 public class ClockCanvasEndToEndTests
 {
   private Mock<ITimer> _mockTimer = null!;
-  private FontCache _fontCache = null!;
+  private IFontCache _fontCache = null!;
 
   [SetUp]
   public void SetUp()
   {
     _mockTimer = new Mock<ITimer>();
-    _fontCache = new FontCache();
+    _fontCache = new FontCache(Mock.Of<IFileReader>());
 
     // Set up a fixed time for consistent testing: 3:15:45 PM
     var fixedTime = Instant.FromUtc(2025, 7, 18, 15, 15, 45);

@@ -12,4 +12,5 @@ public interface IFileReader
     bool PackExists(string pack);
     IFileReader GetPack(string pack);
     string Resolve(string fileName);
+    Stream GetFileContents(string fileName);
 }

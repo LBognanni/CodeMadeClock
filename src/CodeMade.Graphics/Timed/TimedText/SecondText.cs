@@ -24,11 +24,11 @@ namespace CodeMade.Graphics.Timed.TimedText;
 /// </example>
 public class SecondText : TimedText
 {
-    public SecondText(FontCache fontCache) : base(fontCache)
+    public SecondText(IFontCache fontCache) : base(fontCache)
     {
     }
 
-    public SecondText(FontCache fontCache, string text, string fontName, int fontSizePx, Vertex position, string color) : base(fontCache, text, fontName, fontSizePx, position, color)
+    public SecondText(IFontCache fontCache, string text, string fontName, int fontSizePx, Vertex position, string color) : base(fontCache, text, fontName, fontSizePx, position, color)
     {
     }
 
