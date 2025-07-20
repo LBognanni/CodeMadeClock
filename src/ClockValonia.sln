@@ -7,6 +7,10 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "CodeMade.Graphics", "CodeMa
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "CodeMade.Graphics.Tests", "CodeMade.Graphics.Tests\CodeMade.Graphics.Tests.csproj", "{EC3DE164-EFD2-431E-B2DE-537A18902871}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "CodeMade.ClockLib", "CodeMade.ClockLib\CodeMade.ClockLib.csproj", "{231F1572-92C2-4F55-A90C-DC4AEE654C8F}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "CodeMade.ClockLib.Tests", "CodeMade.ClockLib.Tests\CodeMade.ClockLib.Tests.csproj", "{F338F65E-F8A3-482A-A836-40580A285579}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -24,5 +28,13 @@ Global
 		{EC3DE164-EFD2-431E-B2DE-537A18902871}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{EC3DE164-EFD2-431E-B2DE-537A18902871}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{EC3DE164-EFD2-431E-B2DE-537A18902871}.Release|Any CPU.Build.0 = Release|Any CPU
+		{231F1572-92C2-4F55-A90C-DC4AEE654C8F}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{231F1572-92C2-4F55-A90C-DC4AEE654C8F}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{231F1572-92C2-4F55-A90C-DC4AEE654C8F}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{231F1572-92C2-4F55-A90C-DC4AEE654C8F}.Release|Any CPU.Build.0 = Release|Any CPU
+		{F338F65E-F8A3-482A-A836-40580A285579}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{F338F65E-F8A3-482A-A836-40580A285579}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{F338F65E-F8A3-482A-A836-40580A285579}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{F338F65E-F8A3-482A-A836-40580A285579}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 EndGlobal

@@ -1,3 +1,4 @@
+using Newtonsoft.Json;
 using SkiaSharp;
 
 namespace CodeMade.Graphics;
@@ -100,4 +101,51 @@ public class Canvas
             
         return (float)finalImageWidth / Width;
     }
+
+
+    public static Canvas Load(string fileName, params Type[] knownTypes) =>
+        Load(fileName, new FileReader(Path.GetDirectoryName(fileName)), knownTypes);
+
+    public static Canvas Load(string fileName, IFileReader fileReader, params Type[] knownTypes)
+    {
+        string json = "";
+        TryAgain<IOException>(() => json = fileReader.GetString(fileName));
+
+        var canvas = JsonConvert.DeserializeObject<Canvas>(json, GetSerializerSettings(fileReader, knownTypes));
+
+        return canvas!;
+    }
+
+    internal static JsonSerializerSettings GetSerializerSettings(IFileReader fileReader, params Type[]knownTypes)
+    {
+        return new JsonSerializerSettings
+        {
+            TypeNameAssemblyFormatHandling = TypeNameAssemblyFormatHandling.Simple,
+            TypeNameHandling = TypeNameHandling.Auto,
+            SerializationBinder = new KnownTypesBinder(knownTypes),
+            ContractResolver = new FileReaderContractResolver(fileReader)
+        };
+    }
+
+    private static void TryAgain<TException>(Func<string> fn) where TException : Exception
+    {
+        for (int nTries = 1; ; ++nTries)
+        {
+            try
+            {
+                fn();
+            }
+            catch (TException)
+            {
+                if (nTries < 5)
+                {
+                    Thread.Sleep(100);
+                    continue;
+                }
+                throw;
+            }
+            break;
+        }
+    }
+
 }
