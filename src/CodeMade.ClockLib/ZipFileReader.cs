@@ -3,7 +3,7 @@ using SkiaSharp;
 
 namespace CodeMade.ClockLib;
 
-internal class ZipFileReader : IFileReader, IDisposable
+public class ZipFileReader : IFileReader, IDisposable
 {
     private ZipArchive _zipFile;
     private List<string> _filesToDelete;

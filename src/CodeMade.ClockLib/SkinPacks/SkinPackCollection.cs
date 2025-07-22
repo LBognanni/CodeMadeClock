@@ -9,9 +9,9 @@ public class SkinPackCollection
     private readonly IFileWriter _fileWriter;
     private readonly Type[] _knownTypes;
 
-    private IDictionary<string, SkinPack> Packs { get; }
+    internal IDictionary<string, SkinPack> Packs { get; }
 
-    internal SkinPackCollection(IFileReader fileReader, IFileWriter fileWriter, Type[] knownTypes)
+    public SkinPackCollection(IFileReader fileReader, IFileWriter fileWriter, Type[] knownTypes)
     {
         Packs = new Dictionary<string, SkinPack>();
         _fileReader = fileReader;
@@ -29,7 +29,7 @@ public class SkinPackCollection
         }
     }
 
-    public SkinPack Find(string name) => 
+    public SkinPack? Find(string name) => 
         Packs.FirstOrDefault(p => (p.Value?.Name?.Equals(name, StringComparison.OrdinalIgnoreCase) ?? false) || p.Key.Equals(name, StringComparison.OrdinalIgnoreCase)).Value;
 
     public IEnumerable<string> PackNames => Packs.Where(p => !string.IsNullOrEmpty(p.Value?.Name)).Select(p => p.Value.Name!);

@@ -13,10 +13,18 @@ public class SkinPack
     public string? Description { get; set; }
     public Version? Version { get; set; }
 
-    internal SkinPack(params Type[] knownTypes)
+    public SkinPack(params Type[] knownTypes)
     {
         _knownTypes = knownTypes;
         Skins = new List<Skin>();
+    }
+
+    internal SkinPack(string name, string description, Version version, params Skin[] skins)
+    {
+        Name = name;
+        Description = description;
+        Version = version;
+        Skins = skins;
     }
 
     public static SkinPack Load(string path, params Type[] knownTypes) => Load(new FileReader(path), knownTypes);

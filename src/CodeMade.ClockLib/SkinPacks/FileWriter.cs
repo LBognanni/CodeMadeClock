@@ -1,6 +1,6 @@
 ﻿namespace CodeMade.ClockLib.SkinPacks;
 
-class FileWriter : IFileWriter
+public class FileWriter : IFileWriter
 {
     private readonly string _path;
 
@@ -59,7 +59,7 @@ class FileWriter : IFileWriter
         string packPath = Path.Combine(_path, packName);
         if (Directory.Exists(packPath))
         {
-            Directory.Delete(packPath);
+            Directory.Delete(packPath, true);
         }
         else if (File.Exists(packPath))
         {

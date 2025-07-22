@@ -21,6 +21,11 @@
   - Testing trivial getters and setters.
   - Testing that a class implements an interface.
   - Testing methods that are already covered by other tests.
+- Unless explicitly asked, do not write tests that only exercise the constructor of a class.
+- NEVER write tests that only have an `Assert.Pass()` statement.
+- When testing complex behaviour, do write integration tests.
+- Ensure test classes have at least one test method.
+- If testing file system interactions, tests can create and delete files in a temporary directory (use `Path.GetTempPath()`), but ensure that the directory is cleaned up after the test runs.
 
 # General Guidelines
 - Keep methods short and focused on a single task.

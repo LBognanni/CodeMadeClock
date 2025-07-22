@@ -5,6 +5,10 @@
         <ImplicitUsings>enable</ImplicitUsings>
         <Nullable>enable</Nullable>
     </PropertyGroup>
+    
+    <ItemGroup>
+        <InternalsVisibleTo Include="CodeMade.ClockLib.Tests" />
+    </ItemGroup>
 
     <ItemGroup>
       <ProjectReference Include="..\CodeMade.Graphics\CodeMade.Graphics.csproj" />

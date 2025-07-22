@@ -1,6 +1,6 @@
 ﻿namespace CodeMade.ClockLib.SkinPacks;
 
-interface IFileWriter
+public interface IFileWriter
 {
     void Import(string fileOrDirectoryName);
     void Write(string fileName, string contents);

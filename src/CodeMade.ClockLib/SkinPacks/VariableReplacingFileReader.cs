@@ -3,7 +3,7 @@ using SkiaSharp;
 
 namespace CodeMade.ClockLib.SkinPacks;
 
-class VariableReplacingFileReader : IFileReader
+public class VariableReplacingFileReader : IFileReader
 {
     private readonly IFileReader _inner;
     private readonly IDictionary<string, object> _variables;

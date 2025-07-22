@@ -39,7 +39,12 @@ public class LocationFixer : ILocationFixer
     private Point MoveToClosestScreen(Point location, Point clockPt, Size size)
     {
         var screens = _target.Screens.Select(s => (Screen: s, Distance: FindDistanceSquared(s, clockPt)));
-        return MoveToScreen(location, screens.OrderBy(s => s.Distance).First().Screen, size);
+        var closestScreen = screens.OrderBy(s => s.Distance).FirstOrDefault();
+        if (closestScreen.Screen == default)
+        {
+            return location; // No screens available, return original location
+        }
+        return MoveToScreen(location, closestScreen.Screen, size);
     }
 
     private Point MoveToScreen(Point location, Rectangle screen, Size size)

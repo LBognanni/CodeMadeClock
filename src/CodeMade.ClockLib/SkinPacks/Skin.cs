@@ -11,12 +11,12 @@ public class Skin
     }
 
     public string Name { get; }
-    public string Definition { get; set; }
+    public string Definition { get; }
     public string Description { get; }
     public Dictionary<string, object> Variables { get; }
     public Canvas? Canvas { get; private set; }
 
-    internal void Load(IFileReader fileReader, params Type[] knownTypes)
+    public void Load(IFileReader fileReader, params Type[] knownTypes)
     {
         if (!string.IsNullOrEmpty(Definition))
         {
