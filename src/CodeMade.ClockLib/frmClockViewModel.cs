@@ -19,21 +19,16 @@ public class frmClockViewModel : ReactiveObject
     private ClockCanvas? _canvas;
     private ClockCanvas? _renderCanvas;
 
-    private int _width;
-    private int _height;
+    private Size _size;
     private SKBitmap? _image;
     private Point _location;
 
-    public int Width 
+    public Size Size 
     { 
-        get => _width; 
-        set => this.RaiseAndSetIfChanged(ref _width, value); 
+        get => _size; 
+        set => this.RaiseAndSetIfChanged(ref _size, value); 
     }
-    public int Height 
-    { 
-        get => _height; 
-        set => this.RaiseAndSetIfChanged(ref _height, value); 
-    }
+    
     public SKBitmap? Image 
     { 
         get => _image; 
@@ -56,7 +51,7 @@ public class frmClockViewModel : ReactiveObject
         LoadSkin(skinOverride, knownTypes);
         LoadSize();
 
-        this.WhenAnyValue(x => x.Width, x => x.Height)
+        this.WhenAnyValue(x => x.Size)
             .Throttle(TimeSpan.FromMilliseconds(throttleTimeInMs))
             .ObserveOn(scheduler)
             .Subscribe(size =>
@@ -64,13 +59,13 @@ public class frmClockViewModel : ReactiveObject
                 ForceUpdateImage();
             });
 
-        this.WhenAnyValue(x => x.Width, x => x.Height, x => x.Location)
+        this.WhenAnyValue(x => x.Size, x => x.Location)
             .Throttle(TimeSpan.FromMilliseconds(throttleTimeInMs))
             .ObserveOn(scheduler)
             .Subscribe(things =>
             {
-                (int w, int h, Point loc) = things;
-                _settings.Size = new Size(w, h);
+                (Size sz, Point loc) = things;
+                _settings.Size = sz;
                 _settings.Location = loc;
                 _settings.Save();
             });
@@ -93,13 +88,12 @@ public class frmClockViewModel : ReactiveObject
     {
         if (_settings.HasSettings)
         {
-            Width = _settings.Size.Width;
-            Height = _settings.Size.Height;
+            Size = _settings.Size;
             Location = _locationFixer.FixLocation(_settings.Location, _settings.Size);
         }
         else
         {
-            Width = Height = 256;
+            Size= new Size(256, 256);
         }
     }
 
@@ -110,11 +104,11 @@ public class frmClockViewModel : ReactiveObject
             throw new Exception("Bug: Can't update a null canvas.");
         }
         
-        _renderCanvas ??= _canvas.OptimizeFor(Width);
+        _renderCanvas ??= _canvas.OptimizeFor(Size.Width);
         _renderCanvas.Update();
 
         _image?.Dispose();
-        Image = _renderCanvas.Draw(Width);
+        Image = _renderCanvas.Draw(Size.Width);
     }
 
     public void LoadSkin(string? skinOverride, Type[] knownTypes)
@@ -138,8 +132,7 @@ public class frmClockViewModel : ReactiveObject
 
     private void UpdateSize(double multiplier)
     {
-        Width = (int)(Width * multiplier);
-        Height = (int)(Height * multiplier);
+        Size = new Size((int)(Size.Width * multiplier), (int)(Size.Height * multiplier));
     }
 
     public void Bigger() => UpdateSize(1.25);

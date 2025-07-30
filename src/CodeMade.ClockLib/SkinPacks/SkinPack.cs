@@ -25,6 +25,7 @@ public class SkinPack
         Description = description;
         Version = version;
         Skins = skins;
+        _knownTypes = [];
     }
 
     public static SkinPack Load(string path, params Type[] knownTypes) => Load(new FileReader(path), knownTypes);
