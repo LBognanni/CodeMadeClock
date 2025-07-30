@@ -36,40 +36,46 @@ public class ViewModel<TThis> : INotifyPropertyChanged where TThis : ViewModel<T
         WhenAnyChanges(action, propertyName);
     }
 
-    protected void WhenAnyChanges<TRet>(
-        Expression<Func<TThis, TRet>> property1,
-        Expression<Func<TThis, TRet>> property2, Action action)
+    protected void WhenAnyChanges<TRet1, TRet2>(
+        Expression<Func<TThis, TRet1>> property1,
+        Expression<Func<TThis, TRet2>> property2, Action action)
     {
         WhenAnyChanges(action, FindPropertyNames(property1, property2));
     }
 
-    protected void WhenAnyChanges<TRet>(
-        Expression<Func<TThis, TRet>> property1,
-        Expression<Func<TThis, TRet>> property2, 
-        Expression<Func<TThis, TRet>> property3, 
+    protected void WhenAnyChanges<TRet1, TRet2, TRet3>(
+        Expression<Func<TThis, TRet1>> property1,
+        Expression<Func<TThis, TRet2>> property2, 
+        Expression<Func<TThis, TRet3>> property3, 
         Action action)
     {
         WhenAnyChanges(action, FindPropertyNames(property1, property2, property3));
     }
 
-    protected void WhenAnyChanges<TRet>(
-        Expression<Func<TThis, TRet>> property1,
-        Expression<Func<TThis, TRet>> property2, 
-        Expression<Func<TThis, TRet>> property3,
-        Expression<Func<TThis, TRet>> property4, 
+    protected void WhenAnyChanges<TRet1, TRet2, TRet3, TRet4>(
+        Expression<Func<TThis, TRet1>> property1,
+        Expression<Func<TThis, TRet2>> property2, 
+        Expression<Func<TThis, TRet3>> property3,
+        Expression<Func<TThis, TRet4>> property4, 
         Action action)
     {
         WhenAnyChanges(action, FindPropertyNames(property1, property2, property3, property4));
     }
 
-    protected void WhenAnyChanges(Action action, params string[] propertyNames)
+    private void WhenAnyChanges(Action action, params string[] propertyNames)
     {
         _listeners.Add((propertyNames, action));
     }
 
-    private string FindPropertyName<TSender, TRet>(Expression<Func<TSender, TRet>> expression)
+    private string FindPropertyName(LambdaExpression expression)
     {
         var expressionBody = expression.Body;
+    
+        if (expressionBody is UnaryExpression { Operand: MemberExpression memberOperand })
+        {
+            return memberOperand.Member.Name;
+        }
+        
         if (expressionBody.NodeType != ExpressionType.MemberAccess)
         {
             throw new ArgumentException("The expression does not have valid member access", nameof(expression));
@@ -78,7 +84,7 @@ public class ViewModel<TThis> : INotifyPropertyChanged where TThis : ViewModel<T
         return ((MemberExpression)expressionBody).Member.Name;
     }
 
-    private string[] FindPropertyNames<TSender, TRet>(params Expression<Func<TSender, TRet>>[] expressions) =>
+    private string[] FindPropertyNames(params LambdaExpression[] expressions) =>
         expressions.Select(FindPropertyName).ToArray();
 
 }
