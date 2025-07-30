@@ -1,4 +1,5 @@
 using System.Collections.Concurrent;
+using System.Diagnostics;
 
 namespace CodeMade.ClockLib.Reactive.Throttling;
 
@@ -19,8 +20,8 @@ public class ThrottleService : IThrottleService
     public void Throttle(string key, TimeSpan delay, Action action)
     {
         ThrowIfDisposed();
-        if (action == null) throw new ArgumentNullException(nameof(action));
-        if (delay < TimeSpan.Zero) throw new ArgumentOutOfRangeException(nameof(delay));
+        ArgumentNullException.ThrowIfNull(action);
+        ArgumentOutOfRangeException.ThrowIfLessThan(delay, TimeSpan.Zero);
 
         var entry = GetOrCreateEntry(key);
         var cancellationToken = entry.GetCancellationToken();
@@ -32,8 +33,8 @@ public class ThrottleService : IThrottleService
     public void ThrottleOnUIThread(string key, TimeSpan delay, Action action)
     {
         ThrowIfDisposed();
-        if (action == null) throw new ArgumentNullException(nameof(action));
-        if (delay < TimeSpan.Zero) throw new ArgumentOutOfRangeException(nameof(delay));
+        ArgumentNullException.ThrowIfNull(action);
+        ArgumentOutOfRangeException.ThrowIfLessThan(delay, TimeSpan.Zero);
 
         var entry = GetOrCreateEntry(key);
         var cancellationToken = entry.GetCancellationToken();
@@ -45,8 +46,8 @@ public class ThrottleService : IThrottleService
     public void ThrottleAsync(string key, TimeSpan delay, Func<Task> asyncAction)
     {
         ThrowIfDisposed();
-        if (asyncAction == null) throw new ArgumentNullException(nameof(asyncAction));
-        if (delay < TimeSpan.Zero) throw new ArgumentOutOfRangeException(nameof(delay));
+        ArgumentNullException.ThrowIfNull(asyncAction);
+        ArgumentOutOfRangeException.ThrowIfLessThan(delay, TimeSpan.Zero);
 
         var entry = GetOrCreateEntry(key);
         var cancellationToken = entry.GetCancellationToken();
@@ -58,8 +59,8 @@ public class ThrottleService : IThrottleService
     public void ThrottleAsyncOnUIThread(string key, TimeSpan delay, Func<Task> asyncAction)
     {
         ThrowIfDisposed();
-        if (asyncAction == null) throw new ArgumentNullException(nameof(asyncAction));
-        if (delay < TimeSpan.Zero) throw new ArgumentOutOfRangeException(nameof(delay));
+        ArgumentNullException.ThrowIfNull(asyncAction);
+        ArgumentOutOfRangeException.ThrowIfLessThan(delay, TimeSpan.Zero);
 
         var entry = GetOrCreateEntry(key);
         var cancellationToken = entry.GetCancellationToken();
@@ -93,7 +94,7 @@ public class ThrottleService : IThrottleService
         }
         catch (Exception ex)
         {
-            Console.WriteLine($"Throttled action failed: {ex.Message}");
+            Debug.WriteLine($"Throttled action failed: {ex.Message}");
         }
         finally
         {
@@ -126,7 +127,7 @@ public class ThrottleService : IThrottleService
         }
         catch (Exception ex)
         {
-            Console.WriteLine($"Throttled async action failed: {ex.Message}");
+            Debug.WriteLine($"Throttled async action failed: {ex.Message}");
         }
         finally
         {
