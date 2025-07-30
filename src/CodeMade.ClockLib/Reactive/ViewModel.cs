@@ -1,0 +1,84 @@
+using System.ComponentModel;
+using System.Linq.Expressions;
+using System.Runtime.CompilerServices;
+
+namespace CodeMade.ClockLib.Tests;
+
+public class ViewModel<TThis> : INotifyPropertyChanged where TThis : ViewModel<TThis>
+{
+    public event PropertyChangedEventHandler? PropertyChanged;
+    private List<(string[] PropertyNames, Action action)> _listeners = new();
+
+    protected virtual void OnPropertyChanged([CallerMemberName] string? propertyName = null)
+    {
+        foreach (var (properties, action) in _listeners)
+        {
+            if (properties.Contains(propertyName))
+            {
+                action();
+            }
+        }
+
+        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+    }
+
+    protected bool RaiseAndSetIfChanged<T>(ref T field, T value, [CallerMemberName] string? propertyName = null)
+    {
+        if (EqualityComparer<T>.Default.Equals(field, value)) return false;
+        field = value;
+        OnPropertyChanged(propertyName);
+        return true;
+    }
+
+    protected void WhenAnyChanges<TRet>(Expression<Func<TThis, TRet>> property1, Action action)
+    {
+        var propertyName = FindPropertyName(property1);
+        WhenAnyChanges(action, propertyName);
+    }
+
+    protected void WhenAnyChanges<TRet>(
+        Expression<Func<TThis, TRet>> property1,
+        Expression<Func<TThis, TRet>> property2, Action action)
+    {
+        WhenAnyChanges(action, FindPropertyNames(property1, property2));
+    }
+
+    protected void WhenAnyChanges<TRet>(
+        Expression<Func<TThis, TRet>> property1,
+        Expression<Func<TThis, TRet>> property2, 
+        Expression<Func<TThis, TRet>> property3, 
+        Action action)
+    {
+        WhenAnyChanges(action, FindPropertyNames(property1, property2, property3));
+    }
+
+    protected void WhenAnyChanges<TRet>(
+        Expression<Func<TThis, TRet>> property1,
+        Expression<Func<TThis, TRet>> property2, 
+        Expression<Func<TThis, TRet>> property3,
+        Expression<Func<TThis, TRet>> property4, 
+        Action action)
+    {
+        WhenAnyChanges(action, FindPropertyNames(property1, property2, property3, property4));
+    }
+
+    protected void WhenAnyChanges(Action action, params string[] propertyNames)
+    {
+        _listeners.Add((propertyNames, action));
+    }
+
+    private string FindPropertyName<TSender, TRet>(Expression<Func<TSender, TRet>> expression)
+    {
+        var expressionBody = expression.Body;
+        if (expressionBody.NodeType != ExpressionType.MemberAccess)
+        {
+            throw new ArgumentException("The expression does not have valid member access", nameof(expression));
+        }
+
+        return ((MemberExpression)expressionBody).Member.Name;
+    }
+
+    private string[] FindPropertyNames<TSender, TRet>(params Expression<Func<TSender, TRet>>[] expressions) =>
+        expressions.Select(FindPropertyName).ToArray();
+
+}
