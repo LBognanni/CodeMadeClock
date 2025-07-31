@@ -2,9 +2,9 @@ using System.ComponentModel;
 using System.Linq.Expressions;
 using System.Runtime.CompilerServices;
 
-namespace CodeMade.ClockLib.Tests;
+namespace CodeMade.ClockLib.Reactive;
 
-public class ViewModel<TThis> : INotifyPropertyChanged where TThis : ViewModel<TThis>
+public class ViewModel<TThis> : INotifyPropertyChanged where TThis : ViewModel<TThis>, IDisposable
 {
     public event PropertyChangedEventHandler? PropertyChanged;
     private List<(string[] PropertyNames, Action action)> _listeners = new();
@@ -87,4 +87,53 @@ public class ViewModel<TThis> : INotifyPropertyChanged where TThis : ViewModel<T
     private string[] FindPropertyNames(params LambdaExpression[] expressions) =>
         expressions.Select(FindPropertyName).ToArray();
 
+    private readonly List<Timer> _timers = new();
+    public void Every(TimeSpan interval, Action action, IDispatcher? dispatcher = null, ITimeProvider? timeProvider = null)
+    {
+        timeProvider ??= new SystemTimeProvider();
+        dispatcher ??= new DefaultDispatcher();
+        _timers.Add(new Timer(new CancellationTokenSource(interval).Token, interval, action, dispatcher, timeProvider));
+    }
+    
+    public void Dispose() => _timers.ForEach(t => t.Dispose());
+
+    class Timer : IDisposable
+    {
+        private readonly CancellationToken _cancellationToken;
+        private bool _disposed = false;
+
+        public Timer(CancellationToken cancellationToken, TimeSpan time, Action action, IDispatcher dispatcher, ITimeProvider timeProvider)
+        {
+            _cancellationToken = cancellationToken;
+            
+            Task.Run(async () =>
+            {
+                while (!_cancellationToken.IsCancellationRequested)
+                {
+                    try
+                    {
+                        await timeProvider.Delay(time,  _cancellationToken);
+                        if (!_cancellationToken.IsCancellationRequested)
+                        {
+                            await dispatcher.InvokeAsync(action);
+                        }
+                    }
+                    catch (OperationCanceledException)
+                    {
+                        break;
+                    }
+                }
+            }, _cancellationToken);
+        }
+        
+        public void Dispose()
+        {
+            if(!_disposed)
+            {
+                _cancellationToken.ThrowIfCancellationRequested();
+                _disposed = true;
+            }
+        }
+    }
+    
 }

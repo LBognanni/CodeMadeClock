@@ -1,4 +1,4 @@
-namespace CodeMade.ClockLib.Reactive.Throttling;
+namespace CodeMade.ClockLib.Reactive;
 
 public class SystemTimeProvider : ITimeProvider
 {
@@ -6,6 +6,4 @@ public class SystemTimeProvider : ITimeProvider
     {
         return Task.Delay(delay, cancellationToken);
     }
-
-    public DateTimeOffset Now => DateTimeOffset.Now;
 }

@@ -1,6 +1,6 @@
 using Avalonia.Threading;
 
-namespace CodeMade.ClockLib.Reactive.Throttling;
+namespace CodeMade.ClockLib.Reactive;
 
 public class AvaloniaDispatcher : IDispatcher
 {

@@ -1,3 +1,4 @@
+using CodeMade.ClockLib.Reactive;
 using CodeMade.ClockLib.Reactive.Throttling;
 
 namespace CodeMade.ClockLib.Tests.TestResources;
@@ -7,16 +8,14 @@ public class TestThrottleService : IThrottleService
     private readonly ManualTimeProvider _timeProvider;
     private readonly ThrottleService _innerService;
 
-    public TestThrottleService(IDispatcher? uiDispatcher = null)
+    public TestThrottleService(IDispatcher? uiDispatcher = null, ManualTimeProvider? timeProvider = null)
     {
-        _timeProvider = new ManualTimeProvider();
+        _timeProvider = timeProvider ?? new ManualTimeProvider();
         _innerService = new ThrottleService(uiDispatcher ?? new DefaultDispatcher(), _timeProvider);
     }
 
     // Expose time control for tests
     public void AdvanceTime(TimeSpan timeSpan) => _timeProvider.AdvanceTime(timeSpan);
-    public void SetTime(DateTimeOffset time) => _timeProvider.SetTime(time);
-    public DateTimeOffset CurrentTime => _timeProvider.Now;
 
     // Delegate all throttle operations to inner service
     public void Throttle(string key, TimeSpan delay, Action action) => 

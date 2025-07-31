@@ -1,4 +1,4 @@
-namespace CodeMade.ClockLib.Reactive.Throttling;
+namespace CodeMade.ClockLib.Reactive;
 
 public class DefaultDispatcher : IDispatcher
 {

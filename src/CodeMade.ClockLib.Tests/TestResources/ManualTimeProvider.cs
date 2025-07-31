@@ -1,14 +1,16 @@
+using CodeMade.ClockLib.Reactive;
 using CodeMade.ClockLib.Reactive.Throttling;
 
 namespace CodeMade.ClockLib.Tests.TestResources;
 
-public class ManualTimeProvider : ITimeProvider
+public class ManualTimeProvider : ITimeProvider, IDisposable
 {
     private DateTimeOffset _currentTime = DateTimeOffset.Now;
     private readonly List<DelayOperation> _pendingDelays = new();
     private readonly object _lock = new object();
+    private bool _disposed = false;
 
-    public DateTimeOffset Now
+    private DateTimeOffset Now
     {
         get
         {
@@ -28,6 +30,8 @@ public class ManualTimeProvider : ITimeProvider
             return operation.Task;
         }
     }
+    
+    public void AdvanceTime(int milliseconds) => AdvanceTime(TimeSpan.FromMilliseconds(milliseconds));
 
     public void AdvanceTime(TimeSpan timeSpan)
     {
@@ -85,5 +89,20 @@ public class ManualTimeProvider : ITimeProvider
             _cancellationRegistration.Dispose();
             _taskCompletionSource.TrySetResult(true);
         }
+    }
+
+    public void Dispose()
+    {
+        if (!_disposed)
+        {
+            lock (_lock)
+            {
+                foreach (var delay in _pendingDelays.ToArray())
+                {
+                    delay.Complete();
+                }
+                _disposed = true;
+            }
+        }        
     }
 }
