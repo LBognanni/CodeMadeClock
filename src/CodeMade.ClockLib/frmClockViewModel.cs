@@ -1,15 +1,16 @@
 using System.Reactive.Concurrency;
 using System.Reactive.Linq;
 using CodeMade.ClockLib.LocationMoving;
+using CodeMade.ClockLib.Reactive;
+using CodeMade.ClockLib.Reactive.Throttling;
 using CodeMade.ClockLib.SkinPacks;
 using CodeMade.Graphics.Timed;
-using ReactiveUI;
 using SkiaSharp;
 using ITimer = CodeMade.Graphics.Timed.ITimer;
 
 namespace CodeMade.ClockLib;
 
-public class frmClockViewModel : ReactiveObject
+public class frmClockViewModel : ViewModel<frmClockViewModel>, IDisposable
 {
     private readonly ISettings _settings;
     private readonly SkinPackCollection _skinpacks;
@@ -40,42 +41,35 @@ public class frmClockViewModel : ReactiveObject
         set => this.RaiseAndSetIfChanged(ref _location, value); 
     }
 
-    public frmClockViewModel(ISettings settings, SkinPackCollection skinpacks, ITimer timer, ILocationFixer locationFixer, string? skinOverride = null, IScheduler? scheduler = null, int throttleTimeInMs = 500, params Type[] knownTypes)
+    public frmClockViewModel(ISettings settings, SkinPackCollection skinpacks, ITimer timer,
+        ILocationFixer locationFixer, string? skinOverride = null, IThrottleService? scheduler = null,
+        int throttleTimeInMs = 500, ITimeProvider? timeProvider = null, params Type[] knownTypes)
     {
         _settings = settings;
         _skinpacks = skinpacks;
         _timer = timer;
         _location = new Point(0, 0);
         _locationFixer = locationFixer;
-        scheduler ??= RxApp.MainThreadScheduler;
+        scheduler ??= ThrottleServiceProvider.Instance;
         LoadSkin(skinOverride, knownTypes);
         LoadSize();
 
-        this.WhenAnyValue(x => x.Size)
-            .Throttle(TimeSpan.FromMilliseconds(throttleTimeInMs))
-            .ObserveOn(scheduler)
-            .Subscribe(size =>
-            {
-                ForceUpdateImage();
-            });
+        this.WhenAnyChanges(
+            x => x.Size,
+            ((Action)ForceUpdateImage).WithUIThrottling(TimeSpan.FromMilliseconds(throttleTimeInMs), scheduler));
 
-        this.WhenAnyValue(x => x.Size, x => x.Location)
-            .Throttle(TimeSpan.FromMilliseconds(throttleTimeInMs))
-            .ObserveOn(scheduler)
-            .Subscribe(things =>
-            {
-                (Size sz, Point loc) = things;
-                _settings.Size = sz;
-                _settings.Location = loc;
-                _settings.Save();
-            });
 
-        Observable.Interval(TimeSpan.FromMilliseconds(250))
-            .ObserveOn(scheduler)
-            .Subscribe(_ =>
-            {
-                UpdateImage();
-            });
+        this.WhenAnyChanges(x => x.Size, x => x.Location,
+            ((Action)UpdateSettings).WithUIThrottling(TimeSpan.FromMilliseconds(throttleTimeInMs), scheduler));
+
+        this.Every(TimeSpan.FromMilliseconds(250), UpdateImage, timeProvider: timeProvider);
+    }
+
+    private void UpdateSettings()
+    {
+        _settings.Size = this.Size;
+        _settings.Location = this.Location;
+        _settings.Save();
     }
 
     public void ForceUpdateImage()
