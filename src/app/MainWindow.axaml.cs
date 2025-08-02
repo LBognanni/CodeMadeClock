@@ -113,7 +113,7 @@ public partial class MainWindow : Window
         // Update the menu item text to reflect current state
         if (sender is MenuItem menuItem)
         {
-            menuItem.Header = Topmost ? "✓ Always on Top" : "Always on Top";
+            menuItem.IsChecked = Topmost;
         }
     }
 

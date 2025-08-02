@@ -16,7 +16,7 @@
     <Grid x:Name="RootGrid" Background="Transparent">
         <Grid.ContextMenu>
             <ContextMenu>
-                <MenuItem Header="Always on Top" x:Name="TopMostMenuItem" Click="TopMostMenuItem_Click" />
+                <MenuItem Header="Always on Top" x:Name="TopMostMenuItem" ToggleType="CheckBox" IsChecked="False" Click="TopMostMenuItem_Click" />
                 <Separator />
                 <MenuItem Header="Exit" Click="ExitMenuItem_Click" />
             </ContextMenu>
@@ -29,7 +29,7 @@
                 Height="300"
                 HorizontalAlignment="Center"
                 VerticalAlignment="Center">
-            <TextBlock Text="Clock Face" 
+            <TextBlock Text="Error loading Clock Face" 
                        FontSize="24" 
                        FontWeight="Bold"
                        Foreground="White"
