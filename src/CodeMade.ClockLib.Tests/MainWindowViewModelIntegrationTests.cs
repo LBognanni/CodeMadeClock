@@ -8,10 +8,10 @@ using SkiaSharp;
 namespace CodeMade.ClockLib.Tests;
 
 /// <summary>
-/// Integration tests for frmClockViewModel focusing on property reactivity
+/// Integration tests for MainWindowViewModel focusing on property reactivity
 /// </summary>
 [TestFixture]
-public class frmClockViewModelIntegrationTests
+public class MainWindowViewModelIntegrationTests
 {
     private SkinPackCollection _skinPackCollection;
     private string _tempDir;
@@ -82,16 +82,16 @@ public class frmClockViewModelIntegrationTests
         var propertyChanged = false;
         viewModel.PropertyChanged += (_, args) =>
         {
-            if (args.PropertyName == nameof(viewModel.Size))
+            if (args.PropertyName == nameof(viewModel.Width))
                 propertyChanged = true;
         };
 
         // Act
-        viewModel.Size = viewModel.Size with { Width = 400 };
+        viewModel.Width = 400;
 
         // Assert
         Assert.That(propertyChanged, Is.True);
-        Assert.That(viewModel.Size.Width, Is.EqualTo(400));
+        Assert.That(viewModel.Width, Is.EqualTo(400));
     }
 
     [Test]
@@ -102,16 +102,16 @@ public class frmClockViewModelIntegrationTests
         var propertyChanged = false;
         viewModel.PropertyChanged += (_, args) =>
         {
-            if (args.PropertyName == nameof(viewModel.Size))
+            if (args.PropertyName == nameof(viewModel.Height))
                 propertyChanged = true;
         };
 
         // Act
-        viewModel.Size = viewModel.Size with { Height = 300 };
+        viewModel.Height = 300;
 
         // Assert
         Assert.That(propertyChanged, Is.True);
-        Assert.That(viewModel.Size.Height, Is.EqualTo(300));
+        Assert.That(viewModel.Height, Is.EqualTo(300));
     }
 
     [Test]
@@ -167,8 +167,8 @@ public class frmClockViewModelIntegrationTests
         timer.AdvanceTime(500); // Wait for throttling to complete
 
         // Act - Make multiple rapid changes
-        viewModel.Size = new Size(200, 300);
-        viewModel.Size = new Size(250, 300);
+        viewModel.Width = 250;
+        viewModel.Height = 300;
         timer.AdvanceTime(2000); // Wait for throttling to complete
         timer.AdvanceTime(2000); // Wait for throttling to complete
 
@@ -214,8 +214,8 @@ public class frmClockViewModelIntegrationTests
         var (viewModel, _) = BuildClockViewModel(settings);
 
         // Assert
-        Assert.That(viewModel.Size.Width, Is.EqualTo(320));
-        Assert.That(viewModel.Size.Height, Is.EqualTo(240));
+        Assert.That(viewModel.Width, Is.EqualTo(320));
+        Assert.That(viewModel.Height, Is.EqualTo(240));
         //Assert.That(viewModel.Location, Is.EqualTo(fixedLocation));
     }
 
@@ -230,17 +230,17 @@ public class frmClockViewModelIntegrationTests
         var (viewModel, _)  = BuildClockViewModel();
 
         // Assert
-        Assert.That(viewModel.Size.Width, Is.EqualTo(256));
-        Assert.That(viewModel.Size.Height, Is.EqualTo(256));
+        Assert.That(viewModel.Width, Is.EqualTo(256));
+        Assert.That(viewModel.Height, Is.EqualTo(256));
         Assert.That(viewModel.Location, Is.EqualTo(new Point(0, 0)));
     }
 
 
-    private (frmClockViewModel, ManualTimeProvider) BuildClockViewModel(ISettings? settings = null,
+    private (MainWindowViewModel, ManualTimeProvider) BuildClockViewModel(ISettings? settings = null,
         ILocationFixer? fixer = null)
     {
         var timeProvider = new ManualTimeProvider();
-        return (new frmClockViewModel(settings ?? new FakeSettings(), _skinPackCollection, new FakeTimer(),
+        return (new MainWindowViewModel(settings ?? new FakeSettings(), _skinPackCollection, new FakeTimer(),
             fixer ?? new FakeLocationFixer(), scheduler: new TestThrottleService(new DefaultDispatcher(), timeProvider),
             throttleTimeInMs: 1, timeProvider: timeProvider), timeProvider);
     }

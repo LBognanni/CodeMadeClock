@@ -8,7 +8,7 @@ using ITimer = CodeMade.Graphics.Timed.ITimer;
 
 namespace CodeMade.ClockLib;
 
-public class frmClockViewModel : ViewModel<frmClockViewModel>, IDisposable
+public class MainWindowViewModel : ViewModel<MainWindowViewModel>, IDisposable
 {
     private readonly ISettings _settings;
     private readonly SkinPackCollection _skinpacks;
@@ -18,14 +18,21 @@ public class frmClockViewModel : ViewModel<frmClockViewModel>, IDisposable
     private ClockCanvas? _canvas;
     private ClockCanvas? _renderCanvas;
 
-    private Size _size = new Size(256,256);
+    private int _width = 256;
+    private int _height = 256;
     private SKBitmap? _image;
     private Point _location;
 
-    public Size Size 
+    public int Width 
     { 
-        get => _size; 
-        set => this.RaiseAndSetIfChanged(ref _size, value); 
+        get => _width; 
+        set => this.RaiseAndSetIfChanged(ref _width, value); 
+    }
+    
+    public int Height 
+    { 
+        get => _height; 
+        set => this.RaiseAndSetIfChanged(ref _height, value); 
     }
     
     public SKBitmap? Image 
@@ -39,7 +46,7 @@ public class frmClockViewModel : ViewModel<frmClockViewModel>, IDisposable
         set => this.RaiseAndSetIfChanged(ref _location, value); 
     }
 
-    public frmClockViewModel(ISettings settings, SkinPackCollection skinpacks, ITimer timer,
+    public MainWindowViewModel(ISettings settings, SkinPackCollection skinpacks, ITimer timer,
         ILocationFixer locationFixer, string? skinOverride = null, IThrottleService? scheduler = null,
         int throttleTimeInMs = 500, ITimeProvider? timeProvider = null, params Type[] knownTypes)
     {
@@ -53,11 +60,11 @@ public class frmClockViewModel : ViewModel<frmClockViewModel>, IDisposable
         LoadSize();
 
         this.WhenAnyChanges(
-            x => x.Size,
+            x => x.Width, x => x.Height,
             ((Action)ForceUpdateImage).WithUIThrottling(TimeSpan.FromMilliseconds(throttleTimeInMs), scheduler));
 
 
-        this.WhenAnyChanges(x => x.Size, x => x.Location,
+        this.WhenAnyChanges(x => x.Width, x => x.Height, x => x.Location,
             ((Action)UpdateSettings).WithUIThrottling(TimeSpan.FromMilliseconds(throttleTimeInMs), scheduler));
 
         this.Every(TimeSpan.FromMilliseconds(250), UpdateImage, timeProvider: timeProvider);
@@ -65,7 +72,7 @@ public class frmClockViewModel : ViewModel<frmClockViewModel>, IDisposable
 
     private void UpdateSettings()
     {
-        _settings.Size = this.Size;
+        _settings.Size = new Size(_width, _height);
         _settings.Location = this.Location;
         _settings.Save();
     }
@@ -80,12 +87,14 @@ public class frmClockViewModel : ViewModel<frmClockViewModel>, IDisposable
     {
         if (_settings.HasSettings)
         {
-            Size = _settings.Size;
+            Width = _settings.Size.Width;
+            Height = _settings.Size.Height;
             Location = _locationFixer.FixLocation(_settings.Location, _settings.Size);
         }
         else
         {
-            Size= new Size(256, 256);
+            Width = 256;
+            Height = 256;
         }
     }
 
@@ -96,11 +105,11 @@ public class frmClockViewModel : ViewModel<frmClockViewModel>, IDisposable
             throw new Exception("Bug: Can't update a null canvas.");
         }
         
-        _renderCanvas ??= _canvas.OptimizeFor(Size.Width);
+        _renderCanvas ??= _canvas.OptimizeFor(Width);
         _renderCanvas.Update();
 
         _image?.Dispose();
-        Image = _renderCanvas.Draw(Size.Width);
+        Image = _renderCanvas.Draw(Width);
     }
 
     public void LoadSkin(string? skinOverride, Type[] knownTypes)
@@ -124,7 +133,8 @@ public class frmClockViewModel : ViewModel<frmClockViewModel>, IDisposable
 
     private void UpdateSize(double multiplier)
     {
-        Size = new Size((int)(Size.Width * multiplier), (int)(Size.Height * multiplier));
+        Width *= (int)(Width * multiplier);
+        Height *= (int)(Height * multiplier);
     }
 
     public void Bigger() => UpdateSize(1.25);
