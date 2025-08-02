@@ -9,6 +9,8 @@
         Background="Transparent"
         TransparencyLevelHint="Transparent"
         WindowStartupLocation="CenterScreen"
+        Width="300"
+        Height="300"
         CanResize="False"
         ShowInTaskbar="True"
         Topmost="False">
@@ -23,7 +25,8 @@
         </Grid.ContextMenu>
         
         <!-- Fallback content when image is not available -->
-        <Border Background="rgba(100, 100, 100, 0.7)" 
+        <Border x:Name="FallbackBorder"
+                Background="rgba(100, 100, 100, 0.7)" 
                 CornerRadius="150" 
                 Width="300" 
                 Height="300"

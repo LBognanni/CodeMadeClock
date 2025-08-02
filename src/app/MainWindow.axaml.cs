@@ -4,6 +4,7 @@ using Avalonia.Platform;
 using Avalonia.Media.Imaging;
 using System;
 using System.IO;
+using System.ComponentModel;
 
 namespace clockvalonia;
 
@@ -14,6 +15,68 @@ public partial class MainWindow : Window
         InitializeComponent();
         ConfigureTransparentWindow();
         InitializeContextMenu();
+        SetupImageLoadingBehavior();
+    }
+
+    private void SetupImageLoadingBehavior()
+    {
+        var mainImage = this.FindControl<Image>("MainImage");
+        var fallbackBorder = this.FindControl<Border>("FallbackBorder");
+        
+        if (mainImage != null && fallbackBorder != null)
+        {
+            // Handle when the control is loaded
+            this.Loaded += (sender, e) => UpdateFallbackVisibility();
+            
+            // Check initial state
+            UpdateFallbackVisibility();
+        }
+    }
+
+    private void UpdateFallbackVisibility()
+    {
+        var mainImage = this.FindControl<Image>("MainImage");
+        var fallbackBorder = this.FindControl<Border>("FallbackBorder");
+        
+        if (mainImage != null && fallbackBorder != null)
+        {
+            // Try to determine if image loaded successfully
+            bool imageLoaded = false;
+            
+            try
+            {
+                // Check if the image source exists and can be loaded
+                if (mainImage.Source != null)
+                {
+                    imageLoaded = true;
+                }
+                else if (!string.IsNullOrEmpty(mainImage.Source?.ToString()))
+                {
+                    // Try to load the asset to verify it exists
+                    var sourceString = mainImage.Source.ToString();
+                    if (sourceString?.StartsWith("avares://") == true)
+                    {
+                        try
+                        {
+                            using var stream = AssetLoader.Open(new Uri(sourceString));
+                            imageLoaded = stream != null;
+                        }
+                        catch
+                        {
+                            imageLoaded = false;
+                        }
+                    }
+                }
+            }
+            catch
+            {
+                imageLoaded = false;
+            }
+            
+            // Show fallback only if image failed to load
+            fallbackBorder.IsVisible = !imageLoaded;
+            mainImage.IsVisible = imageLoaded;
+        }
     }
 
     private void InitializeContextMenu()
@@ -95,11 +158,15 @@ public partial class MainWindow : Window
                 Width = bitmap.PixelSize.Width;
                 Height = bitmap.PixelSize.Height;
             }
+            
+            // Update fallback visibility after loading
+            UpdateFallbackVisibility();
         }
         catch (Exception ex)
         {
             // Handle loading errors gracefully
             Console.WriteLine($"Error loading image: {ex.Message}");
+            UpdateFallbackVisibility();
         }
     }
 
