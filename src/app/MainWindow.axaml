@@ -4,6 +4,35 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
         x:Class="clockvalonia.MainWindow"
-        Title="clockvalonia">
-    Welcome to Avalonia!
+        Title="clockvalonia"
+        SystemDecorations="None"
+        Background="Transparent"
+        TransparencyLevelHint="Transparent"
+        WindowStartupLocation="CenterScreen"
+        CanResize="False"
+        ShowInTaskbar="True"
+        Topmost="False">
+    
+    <Grid x:Name="RootGrid" Background="Transparent">
+        <!-- Fallback content when image is not available -->
+        <Border Background="rgba(100, 100, 100, 0.7)" 
+                CornerRadius="150" 
+                Width="300" 
+                Height="300"
+                HorizontalAlignment="Center"
+                VerticalAlignment="Center">
+            <TextBlock Text="Clock Face" 
+                       FontSize="24" 
+                       FontWeight="Bold"
+                       Foreground="White"
+                       HorizontalAlignment="Center"
+                       VerticalAlignment="Center" />
+        </Border>
+        
+        <Image x:Name="MainImage" 
+               Source="avares://clockvalonia/Assets/clock.png"
+               Stretch="None"
+               HorizontalAlignment="Center"
+               VerticalAlignment="Center" />
+    </Grid>
 </Window>

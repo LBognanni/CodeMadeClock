@@ -28,7 +28,7 @@ public static class ThrottleExtensions
         return () => service.ThrottleOnUIThread(key, throttleTime, action);
     }
 
-    public static Action WithUIThrottling(this Func<Task> asyncAction, TimeSpan throttleTime, IThrottleService throttleService = null)
+    public static Action WithUIThrottling(this Func<Task> asyncAction, TimeSpan throttleTime, IThrottleService? throttleService = null)
     {
         var key = GenerateKey(asyncAction);
         var service = throttleService ?? ThrottleServiceProvider.Instance;

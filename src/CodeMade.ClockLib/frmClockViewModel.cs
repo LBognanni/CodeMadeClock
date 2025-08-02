@@ -18,7 +18,7 @@ public class frmClockViewModel : ViewModel<frmClockViewModel>, IDisposable
     private ClockCanvas? _canvas;
     private ClockCanvas? _renderCanvas;
 
-    private Size _size;
+    private Size _size = new Size(256,256);
     private SKBitmap? _image;
     private Point _location;
 
