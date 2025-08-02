@@ -13,6 +13,17 @@ public partial class MainWindow : Window
     {
         InitializeComponent();
         ConfigureTransparentWindow();
+        InitializeContextMenu();
+    }
+
+    private void InitializeContextMenu()
+    {
+        // Set initial state of context menu items
+        var topMostMenuItem = this.FindControl<MenuItem>("TopMostMenuItem");
+        if (topMostMenuItem != null)
+        {
+            topMostMenuItem.Header = Topmost ? "✓ Always on Top" : "Always on Top";
+        }
     }
 
     private void ConfigureTransparentWindow()
@@ -90,5 +101,27 @@ public partial class MainWindow : Window
             // Handle loading errors gracefully
             Console.WriteLine($"Error loading image: {ex.Message}");
         }
+    }
+
+    /// <summary>
+    /// Handle the Always on Top context menu item click
+    /// </summary>
+    private void TopMostMenuItem_Click(object? sender, Avalonia.Interactivity.RoutedEventArgs e)
+    {
+        Topmost = !Topmost;
+        
+        // Update the menu item text to reflect current state
+        if (sender is MenuItem menuItem)
+        {
+            menuItem.Header = Topmost ? "✓ Always on Top" : "Always on Top";
+        }
+    }
+
+    /// <summary>
+    /// Handle the Exit context menu item click
+    /// </summary>
+    private void ExitMenuItem_Click(object? sender, Avalonia.Interactivity.RoutedEventArgs e)
+    {
+        Close();
     }
 }

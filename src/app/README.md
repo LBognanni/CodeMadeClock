@@ -7,9 +7,20 @@ This Avalonia application creates a borderless, transparent window that displays
 - **Borderless Window**: No title bar or window decorations
 - **Full Transparency**: The window background is transparent, showing only the PNG image content
 - **Draggable**: Click and drag anywhere on the window to move it
+- **Context Menu**: Right-click to access window options
+  - **Always on Top**: Toggle whether the window stays above other windows
+  - **Exit**: Close the application
 - **Image Support**: Load PNG images with transparency from assets or file system
 
 ## Usage
+
+### Using the Application
+
+1. **Moving the Window**: Click and drag anywhere on the image/window to move it around the screen
+2. **Context Menu**: Right-click anywhere on the window to open the context menu with options:
+   - **Always on Top**: Toggle to keep the window above all other windows
+   - **Exit**: Close the application
+3. **Loading Images**: See the sections below for adding custom PNG images
 
 ### Adding Images
 

@@ -14,6 +14,14 @@
         Topmost="False">
     
     <Grid x:Name="RootGrid" Background="Transparent">
+        <Grid.ContextMenu>
+            <ContextMenu>
+                <MenuItem Header="Always on Top" x:Name="TopMostMenuItem" Click="TopMostMenuItem_Click" />
+                <Separator />
+                <MenuItem Header="Exit" Click="ExitMenuItem_Click" />
+            </ContextMenu>
+        </Grid.ContextMenu>
+        
         <!-- Fallback content when image is not available -->
         <Border Background="rgba(100, 100, 100, 0.7)" 
                 CornerRadius="150" 
