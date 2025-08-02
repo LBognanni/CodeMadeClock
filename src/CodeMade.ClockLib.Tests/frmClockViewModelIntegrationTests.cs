@@ -1,12 +1,8 @@
-using System.Reactive.Concurrency;
 using CodeMade.ClockLib.LocationMoving;
 using CodeMade.ClockLib.Reactive;
 using CodeMade.ClockLib.SkinPacks;
 using CodeMade.ClockLib.Tests.TestResources;
-using Microsoft.Reactive.Testing;
 using NodaTime;
-using ReactiveUI;
-using ReactiveUI.Testing;
 using SkiaSharp;
 
 namespace CodeMade.ClockLib.Tests;

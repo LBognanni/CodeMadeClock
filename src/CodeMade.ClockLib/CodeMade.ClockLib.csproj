@@ -16,7 +16,6 @@
 
     <ItemGroup>
       <PackageReference Include="Avalonia" Version="11.3.2" />
-      <PackageReference Include="ReactiveUI" Version="20.4.1" />
     </ItemGroup>
 
 </Project>

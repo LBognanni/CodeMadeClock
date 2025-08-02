@@ -1,5 +1,3 @@
-using System.Reactive.Concurrency;
-using System.Reactive.Linq;
 using CodeMade.ClockLib.LocationMoving;
 using CodeMade.ClockLib.Reactive;
 using CodeMade.ClockLib.Reactive.Throttling;
