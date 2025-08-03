@@ -17,5 +17,5 @@ public interface IClipboardService
 
 public interface IProcessService
 {
-    Task StartProcessAsync(string url);
+    Task OpenWebPageAsync(string url);
 }
