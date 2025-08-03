@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Avalonia;
@@ -206,7 +207,7 @@ public class AvaloniaService : IClipboardService, IDialogService
     /// </summary>
     /// <param name="filter">The filter string (e.g., "Image files|*.png;*.jpg")</param>
     /// <returns>Array of FilePickerFileType objects</returns>
-    internal static FilePickerFileType[] ParseFileFilter(string filter)
+    internal static FilePickerFileType[] ParseFileFilter(string? filter)
     {
         if (string.IsNullOrEmpty(filter))
             return new[] { FilePickerFileTypes.All };
@@ -215,17 +216,20 @@ public class AvaloniaService : IClipboardService, IDialogService
         if (parts.Length < 2)
             return new[] { FilePickerFileTypes.All };
 
-        var name = parts[0];
-        var extensions = parts[1].Split(';')
-            .Select(ext => ext.Replace("*.", ""))
-            .ToArray();
-
-        return new[]
+        var fileTypes = new List<FilePickerFileType>();
+        
+        // Process pairs of name|extensions
+        for (int i = 0; i < parts.Length - 1; i += 2)
         {
-            new FilePickerFileType(name)
+            var name = parts[i];
+            var extensionsPart = parts[i + 1];
+            
+            fileTypes.Add(new FilePickerFileType(name)
             {
-                Patterns = parts[1].Split(';')
-            }
-        };
+                Patterns = extensionsPart.Split(';')
+            });
+        }
+
+        return fileTypes.ToArray();
     }
 }
