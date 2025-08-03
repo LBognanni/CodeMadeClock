@@ -9,7 +9,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <InternalsVisibleTo Include="clockvalonia.Tests" />
+    <InternalsVisibleTo Include="CodeMade.Clock.App.Tests" />
   </ItemGroup>
 
   <ItemGroup>

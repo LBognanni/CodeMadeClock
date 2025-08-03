@@ -23,7 +23,7 @@
     </ItemGroup>
 
     <ItemGroup>
-        <ProjectReference Include="..\app\clockvalonia.csproj" />
+        <ProjectReference Include="..\CodeMade.Clock.App\CodeMade.Clock.App.csproj" />
     </ItemGroup>
 
 </Project>

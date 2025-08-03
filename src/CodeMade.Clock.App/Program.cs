@@ -1,7 +1,7 @@
 ﻿using Avalonia;
 using System;
 
-namespace clockvalonia;
+namespace CodeMade.Clock.App;
 
 class Program
 {

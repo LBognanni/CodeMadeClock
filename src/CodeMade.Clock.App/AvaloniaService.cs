@@ -9,7 +9,7 @@ using Avalonia.Platform.Storage;
 using CodeMade.ClockLib;
 using SkiaSharp;
 
-namespace clockvalonia;
+namespace CodeMade.Clock.App;
 
 public class AvaloniaService : IClipboardService, IDialogService
 {

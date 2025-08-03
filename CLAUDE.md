@@ -4,11 +4,11 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-ClockValonia is a vector graphics library and clock application built in C# with .NET 8. The project consists of:
+CodeMade.Clock.App is a vector graphics library and clock application built in C# with .NET 8. The project consists of:
 
 - **CodeMade.Graphics**: Core graphics library built on SkiaSharp for rendering vector shapes, layers, and transformations
 - **CodeMade.Graphics.Tests**: NUnit-based test suite with snapshot testing using Verify.ImageMagick
-- **app/**: Avalonia-based clock application that uses the graphics library
+- **CodeMade.Clock.App/**: Avalonia-based clock application that uses the graphics library
 
 The graphics library supports various shapes (Circle, Rectangle, Donut, Text, generic polygons), layers with transformations, and advanced effects like Gaussian blur and rotate-repeat patterns.
 
@@ -17,7 +17,7 @@ The graphics library supports various shapes (Circle, Rectangle, Donut, Text, ge
 ### Building and Testing
 ```bash
 # Build the solution
-dotnet build src/ClockValonia.sln
+dotnet build src/CodeMade.Clock.App.sln
 
 # Run all tests  
 dotnet test src/CodeMade.Graphics.Tests/
@@ -42,7 +42,7 @@ cd src/CodeMade.Graphics.Tests/snapshots
 - `src/CodeMade.Graphics/`: Core graphics library with shapes, layers, and rendering
 - `src/CodeMade.Graphics.Tests/`: Unit and integration tests with snapshot verification
 - `docs/`: Comprehensive documentation for all graphics components
-- `src/app/`: Avalonia UI application for the clock
+- `src/CodeMade.Clock.App/`: Avalonia UI application for the clock
 
 ## Architecture
 

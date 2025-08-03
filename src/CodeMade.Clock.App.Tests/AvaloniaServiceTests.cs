@@ -1,6 +1,6 @@
 using Avalonia.Platform.Storage;
 
-namespace clockvalonia.Tests;
+namespace CodeMade.Clock.App.Tests;
 
 [TestFixture]
 public class AvaloniaServiceTests

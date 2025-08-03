@@ -11,9 +11,9 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "CodeMade.ClockLib", "CodeMa
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "CodeMade.ClockLib.Tests", "CodeMade.ClockLib.Tests\CodeMade.ClockLib.Tests.csproj", "{F338F65E-F8A3-482A-A836-40580A285579}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "clockvalonia", "app\clockvalonia.csproj", "{1125D230-3D69-4826-8D52-B1AE1FD1E3B0}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "CodeMade.Clock.App", "CodeMade.Clock.App\CodeMade.Clock.App.csproj", "{1125D230-3D69-4826-8D52-B1AE1FD1E3B0}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "clockvalonia.Tests", "clockvalonia.Tests\clockvalonia.Tests.csproj", "{B7D4A1F2-8E6C-4C7A-9F5D-1A2B3C4D5E6F}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "CodeMade.Clock.App.Tests", "CodeMade.Clock.App.Tests\CodeMade.Clock.App.Tests.csproj", "{B7D4A1F2-8E6C-4C7A-9F5D-1A2B3C4D5E6F}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution

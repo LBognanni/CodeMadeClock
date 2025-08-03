@@ -3,8 +3,8 @@
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
-        x:Class="clockvalonia.MainWindow"
-        Title="clockvalonia"
+        x:Class="CodeMade.Clock.App.MainWindow"
+        Title="CodeMade.Clock.App"
         SystemDecorations="None"
         Background="Transparent"
         TransparencyLevelHint="Transparent"
@@ -41,7 +41,7 @@
         </Border>
         
         <Image x:Name="MainImage" 
-               Source="avares://clockvalonia/Assets/clock.png"
+               Source="avares://CodeMade.Clock.App/Assets/clock.png"
                Stretch="None"
                HorizontalAlignment="Center"
                VerticalAlignment="Center" />

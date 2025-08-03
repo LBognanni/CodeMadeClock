@@ -34,3 +34,4 @@
 - Use meaningful names for variables, methods, and classes.
 - When creating new functions, ensure the functionality is not already provided by existing methods.
 - Do not generate a summary of the change
+- NEVER create random Program.cs files to test code. Use the existing test framework and structure.

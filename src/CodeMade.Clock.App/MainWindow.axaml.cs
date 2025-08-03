@@ -6,7 +6,7 @@ using System;
 using System.IO;
 using System.ComponentModel;
 
-namespace clockvalonia;
+namespace CodeMade.Clock.App;
 
 public partial class MainWindow : Window
 {

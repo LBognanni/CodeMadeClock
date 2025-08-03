@@ -7,7 +7,7 @@
 
 ```xml
 <Image x:Name="MainImage" 
-       Source="avares://clockvalonia/Assets/your-image.png"
+       Source="avares://CodeMade.Clock.App/Assets/your-image.png"
        Stretch="None"
        HorizontalAlignment="Center"
        VerticalAlignment="Center" />
@@ -20,7 +20,7 @@
 If you have a transparent clock face PNG:
 
 1. Save it as `Assets/clock-face.png`
-2. Update the Image source: `Source="avares://clockvalonia/Assets/clock-face.png"`
+2. Update the Image source: `Source="avares://CodeMade.Clock.App/Assets/clock-face.png"`
 3. The window will automatically size to your image and show transparency
 
 ## Tips

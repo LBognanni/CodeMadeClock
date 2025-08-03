@@ -26,13 +26,13 @@ This Avalonia application creates a borderless, transparent window that displays
 
 1. Place your PNG images in the `Assets` folder
 2. Images will be embedded as resources in the application
-3. Reference them in XAML using: `avares://clockvalonia/Assets/yourimage.png`
+3. Reference them in XAML using: `avares://CodeMade.Clock.App/Assets/yourimage.png`
 
 ### Loading Images Programmatically
 
 ```csharp
 // Load from assets
-mainWindow.LoadImage("avares://clockvalonia/Assets/clock.png");
+mainWindow.LoadImage("avares://CodeMade.Clock.App/Assets/clock.png");
 
 // Load from file system
 mainWindow.LoadImage("/path/to/your/image.png");
