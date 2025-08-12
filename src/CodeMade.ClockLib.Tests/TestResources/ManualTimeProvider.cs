@@ -3,7 +3,7 @@ using CodeMade.ClockLib.Reactive.Throttling;
 
 namespace CodeMade.ClockLib.Tests.TestResources;
 
-public class ManualTimeProvider : ITimeProvider, IDisposable
+public class ManualTimeProvider : IDelayProvider, IDisposable
 {
     private DateTimeOffset _currentTime = DateTimeOffset.Now;
     private readonly List<DelayOperation> _pendingDelays = new();

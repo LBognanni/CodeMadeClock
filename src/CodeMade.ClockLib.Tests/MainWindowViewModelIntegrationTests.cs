@@ -264,7 +264,7 @@ public class MainWindowViewModelIntegrationTests
         public int SaveCount { get; set; }
     }
 
-    private class FakeTimer : CodeMade.Graphics.Timed.ITimer
+    private class FakeTimer : CodeMade.Graphics.Timed.ITimeProvider
     {
         public Instant GetTime() => SystemClock.Instance.GetCurrentInstant();
     }

@@ -4,7 +4,6 @@ using NodaTime;
 using CodeMade.Graphics.Timed;
 using CodeMade.Graphics.Timed.TimedLayers;
 using CodeMade.Graphics.Timed.TimedText;
-using ITimer = CodeMade.Graphics.Timed.ITimer;
 
 namespace CodeMade.Graphics.Tests;
 
@@ -16,13 +15,13 @@ namespace CodeMade.Graphics.Tests;
 //[Ignore("WIP")]
 public class ClockCanvasEndToEndTests
 {
-  private Mock<ITimer> _mockTimer = null!;
+  private Mock<ITimeProvider> _mockTimer = null!;
   private IFontCache _fontCache = null!;
 
   [SetUp]
   public void SetUp()
   {
-    _mockTimer = new Mock<ITimer>();
+    _mockTimer = new Mock<ITimeProvider>();
     _fontCache = new FontCache(Mock.Of<IFileReader>());
 
     // Set up a fixed time for consistent testing: 3:15:45 PM

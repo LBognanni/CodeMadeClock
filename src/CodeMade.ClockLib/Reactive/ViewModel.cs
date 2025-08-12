@@ -88,7 +88,7 @@ public class ViewModel<TThis> : INotifyPropertyChanged where TThis : ViewModel<T
         expressions.Select(FindPropertyName).ToArray();
 
     private readonly List<Timer> _timers = new();
-    public void Every(TimeSpan interval, Action action, IDispatcher? dispatcher = null, ITimeProvider? timeProvider = null)
+    public void Every(TimeSpan interval, Action action, IDispatcher? dispatcher = null, IDelayProvider? timeProvider = null)
     {
         timeProvider ??= new SystemTimeProvider();
         dispatcher ??= new DefaultDispatcher();
@@ -102,7 +102,7 @@ public class ViewModel<TThis> : INotifyPropertyChanged where TThis : ViewModel<T
         private readonly CancellationToken _cancellationToken;
         private bool _disposed = false;
 
-        public Timer(CancellationToken cancellationToken, TimeSpan time, Action action, IDispatcher dispatcher, ITimeProvider timeProvider)
+        public Timer(CancellationToken cancellationToken, TimeSpan time, Action action, IDispatcher dispatcher, IDelayProvider timeProvider)
         {
             _cancellationToken = cancellationToken;
             

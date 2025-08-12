@@ -12,7 +12,7 @@ public class MainWindowViewModel : ViewModel<MainWindowViewModel>, IDisposable
 {
     private readonly ISettings _settings;
     private readonly SkinPackCollection _skinpacks;
-    private readonly ITimer _timer;
+    private readonly ITimeProvider _timer;
     private readonly ILocationFixer _locationFixer;
 
     private ClockCanvas? _canvas;
@@ -48,7 +48,7 @@ public class MainWindowViewModel : ViewModel<MainWindowViewModel>, IDisposable
 
     public MainWindowViewModel(ISettings settings, SkinPackCollection skinpacks, ITimer timer,
         ILocationFixer locationFixer, string? skinOverride = null, IThrottleService? scheduler = null,
-        int throttleTimeInMs = 500, ITimeProvider? timeProvider = null, params Type[] knownTypes)
+        int throttleTimeInMs = 500, IDelayProvider? timeProvider = null, params Type[] knownTypes)
     {
         _settings = settings;
         _skinpacks = skinpacks;

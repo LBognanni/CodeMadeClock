@@ -6,11 +6,11 @@ namespace CodeMade.Graphics.Timed;
 
 public class ClockCanvas : Canvas
 {
-    protected readonly ITimer _timer;
+    protected readonly ITimeProvider _timer;
     protected readonly Canvas _canvas;
     private readonly List<Layer> _layers;
 
-    public ClockCanvas(ITimer timer, Canvas canvas) : base(canvas.Width, canvas.Height)
+    public ClockCanvas(ITimeProvider timer, Canvas canvas) : base(canvas.Width, canvas.Height)
     {
         _timer = timer;
         _canvas = canvas;

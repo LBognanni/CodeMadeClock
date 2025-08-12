@@ -7,11 +7,11 @@ public class ThrottleService : IThrottleService
 {
     private readonly ConcurrentDictionary<string, ThrottleEntry> _throttleEntries = new();
     private readonly IDispatcher _uiDispatcher;
-    private readonly ITimeProvider _timeProvider;
+    private readonly IDelayProvider _timeProvider;
     private readonly object _disposeLock = new object();
     private volatile bool _disposed = false;
 
-    public ThrottleService(IDispatcher? uiDispatcher = null, ITimeProvider? timeProvider = null)
+    public ThrottleService(IDispatcher? uiDispatcher = null, IDelayProvider? timeProvider = null)
     {
         _uiDispatcher = uiDispatcher ?? new AvaloniaDispatcher();
         _timeProvider = timeProvider ?? new SystemTimeProvider();

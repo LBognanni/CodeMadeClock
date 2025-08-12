@@ -44,7 +44,7 @@ public class ViewModelTests
             set => this.RaiseAndSetIfChanged(ref this._size, value);
         }
 
-        public TestViewModel(ITimeProvider? timeProvider)
+        public TestViewModel(IDelayProvider? timeProvider)
         {
             _size = 0;
             this.WhenAnyChanges(x=>x.Size, (() => { SetCount++; }) );

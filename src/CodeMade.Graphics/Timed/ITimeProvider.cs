@@ -2,7 +2,7 @@
 
 namespace CodeMade.Graphics.Timed;
 
-public interface ITimer
+public interface ITimeProvider
 {
     Instant GetTime();
 }
