@@ -2,8 +2,10 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:vm="using:CodeMade.ClockLib"
         mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
         x:Class="CodeMade.Clock.App.MainWindow"
+        x:DataType="vm:MainWindowViewModel"
         Title="CodeMade.Clock.App"
         SystemDecorations="None"
         Background="Transparent"
@@ -41,7 +43,7 @@
         </Border>
         
         <Image x:Name="MainImage" 
-               Source="avares://CodeMade.Clock.App/Assets/clock.png"
+               Source="{Binding AvaImage}"
                Stretch="None"
                HorizontalAlignment="Center"
                VerticalAlignment="Center" />

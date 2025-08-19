@@ -1,10 +1,11 @@
+using Avalonia.Media;
+using Avalonia.Media.Imaging;
 using CodeMade.ClockLib.LocationMoving;
 using CodeMade.ClockLib.Reactive;
 using CodeMade.ClockLib.Reactive.Throttling;
 using CodeMade.ClockLib.SkinPacks;
 using CodeMade.Graphics.Timed;
 using SkiaSharp;
-using ITimer = CodeMade.Graphics.Timed.ITimer;
 
 namespace CodeMade.ClockLib;
 
@@ -35,18 +36,34 @@ public class MainWindowViewModel : ViewModel<MainWindowViewModel>, IDisposable
         set => this.RaiseAndSetIfChanged(ref _height, value); 
     }
     
-    public SKBitmap? Image 
-    { 
-        get => _image; 
-        set => this.RaiseAndSetIfChanged(ref _image, value); 
+    public SKBitmap? Image
+    {
+        get => _image;
+        set
+        {
+            this.RaiseAndSetIfChanged(ref _image, value);
+            this.OnPropertyChanged(nameof(AvaImage));
+        }
     }
+
+    public IImage? AvaImage => Image.ToAvaloniaImage();
+
     public Point Location 
     { 
         get => _location; 
         set => this.RaiseAndSetIfChanged(ref _location, value); 
     }
 
-    public MainWindowViewModel(ISettings settings, SkinPackCollection skinpacks, ITimer timer,
+    public static MainWindowViewModel Create(IPathsProvider pathsProvider, IScreens screens)
+    {
+        var settings = Settings.Load(pathsProvider.GetSettingsPath());
+        var skinPacks = SkinPackCollection.Load(pathsProvider.GetSkinPacksPath(), pathsProvider.GetCurrentPath(),
+            new Type[] { });
+        var timer = new SystemTimeProvider();
+        return new MainWindowViewModel(settings, skinPacks, timer, new LocationFixer(screens));
+    }
+
+    public MainWindowViewModel(ISettings settings, SkinPackCollection skinpacks, ITimeProvider timer,
         ILocationFixer locationFixer, string? skinOverride = null, IThrottleService? scheduler = null,
         int throttleTimeInMs = 500, IDelayProvider? timeProvider = null, params Type[] knownTypes)
     {
