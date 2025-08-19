@@ -57,7 +57,8 @@ public class MainWindowViewModel : ViewModel<MainWindowViewModel>, IDisposable
     public static MainWindowViewModel Create(IPathsProvider pathsProvider, IScreens screens)
     {
         var settings = Settings.Load(pathsProvider.GetSettingsPath());
-        var skinPacks = SkinPackCollection.Load(pathsProvider.GetSkinPacksPath(), pathsProvider.GetCurrentPath(),
+        var fallbackPath = Path.Combine(pathsProvider.GetCurrentPath(), "clocks");
+        var skinPacks = SkinPackCollection.Load(pathsProvider.GetSkinPacksPath(), fallbackPath,
             new Type[] { });
         var timer = new SystemTimeProvider();
         return new MainWindowViewModel(settings, skinPacks, timer, new LocationFixer(screens));

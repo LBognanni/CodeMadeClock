@@ -35,4 +35,8 @@
   <ItemGroup>
     <AvaloniaResource Include="Assets\**" />
   </ItemGroup>
+
+  <Target Name="PostBuild" AfterTargets="PostBuildEvent">
+    <Exec Command="cp -r ../../../CodeMadeClock/clocks ./bin/Debug/net8.0/" />
+  </Target>
 </Project>
