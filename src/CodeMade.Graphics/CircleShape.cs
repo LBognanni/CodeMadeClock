@@ -56,7 +56,7 @@ public class CircleShape : IShape
     /// Draws the circle on the specified canvas.
     /// </summary>
     /// <param name="canvas">The canvas to draw on.</param>
-    public void Draw(SKCanvas canvas)
+    public virtual void Draw(SKCanvas canvas)
     {
         if (Radius <= 0)
             return;
