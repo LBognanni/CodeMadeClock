@@ -36,4 +36,6 @@ public class FileReader : IFileReader
 
     public Stream GetFileContents(string fileName) =>
         File.OpenRead(fileName);
+
+    public string StartingPath => _path;
 }

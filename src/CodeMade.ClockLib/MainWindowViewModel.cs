@@ -15,6 +15,8 @@ public class MainWindowViewModel : ViewModel<MainWindowViewModel>, IDisposable
     private readonly SkinPackCollection _skinpacks;
     private readonly ITimeProvider _timer;
     private readonly ILocationFixer _locationFixer;
+    private IFontCache? _fontCache;
+    private FileReader? _fileReader;
 
     private ClockCanvas? _canvas;
     private ClockCanvas? _renderCanvas;
@@ -132,6 +134,12 @@ public class MainWindowViewModel : ViewModel<MainWindowViewModel>, IDisposable
 
     public void LoadSkin(string? skinOverride, Type[] knownTypes)
     {
+        var path = Path.GetDirectoryName(skinOverride)!;
+        if (_fileReader == null || _fileReader.StartingPath != path)
+        {
+            _fileReader = new FileReader(path);
+            _fontCache = new FontCache(_fileReader);
+        }
         Canvas canvas;
         if (string.IsNullOrEmpty(skinOverride) || !File.Exists(skinOverride))
         {
@@ -142,7 +150,7 @@ public class MainWindowViewModel : ViewModel<MainWindowViewModel>, IDisposable
         }
         else
         {
-            canvas = Canvas.Load(skinOverride, knownTypes);
+            canvas = Canvas.Load(skinOverride, _fileReader, _fontCache!, knownTypes);
         }
         _canvas = new ClockCanvas(_timer, canvas);
         _renderCanvas = null;

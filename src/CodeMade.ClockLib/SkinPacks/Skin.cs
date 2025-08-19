@@ -16,13 +16,13 @@ public class Skin
     public Dictionary<string, object> Variables { get; }
     public Canvas? Canvas { get; private set; }
 
-    public void Load(IFileReader fileReader, params Type[] knownTypes)
+    public void Load(IFileReader fileReader, IFontCache fontCache, params Type[] knownTypes)
     {
         if (!string.IsNullOrEmpty(Definition))
         {
             if (fileReader.FileExists(Definition))
             {
-                Canvas = Canvas.Load(Definition, new VariableReplacingFileReader(fileReader, Variables), knownTypes);
+                Canvas = Canvas.Load(Definition, new VariableReplacingFileReader(fileReader, Variables), fontCache, knownTypes);
             }
         }
     }

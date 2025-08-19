@@ -42,18 +42,18 @@ public class SkinPack
         var skinPack = new SkinPack(knownTypes);
         JsonConvert.PopulateObject(fileReader.GetString(skinPackFileName), skinPack);
 
-        skinPack.LoadSkins(fileReader);
+        skinPack.LoadSkins(fileReader, new FontCache(fileReader));
 
         skinPack.Verify();
 
         return skinPack;
     }
 
-    private void LoadSkins(IFileReader fileReader)
+    private void LoadSkins(IFileReader fileReader, IFontCache fontCache)
     {
         foreach(var skin in Skins)
         {
-            skin.Load(fileReader, _knownTypes);
+            skin.Load(fileReader, fontCache, _knownTypes);
         }
     }
 
