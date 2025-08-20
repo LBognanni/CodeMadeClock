@@ -92,10 +92,18 @@ public class ViewModel<TThis> : INotifyPropertyChanged where TThis : ViewModel<T
     {
         timeProvider ??= new SystemTimeProvider();
         dispatcher ??= new DefaultDispatcher();
-        _timers.Add(new Timer(new CancellationTokenSource(interval).Token, interval, action, dispatcher, timeProvider));
+        var cts = new CancellationTokenSource();
+        _cancellationTokenSources.Add(cts);
+        _timers.Add(new Timer(cts.Token, interval, action, dispatcher, timeProvider));
     }
     
-    public void Dispose() => _timers.ForEach(t => t.Dispose());
+    private List<CancellationTokenSource> _cancellationTokenSources = new();
+    
+    public void Dispose()
+    {
+        _timers.ForEach(t => t.Dispose());
+        _cancellationTokenSources.ForEach(t => t.Dispose());
+    }
 
     class Timer : IDisposable
     {

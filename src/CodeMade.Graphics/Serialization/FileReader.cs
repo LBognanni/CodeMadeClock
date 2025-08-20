@@ -24,7 +24,7 @@ public class FileReader : IFileReader
 
     public SKImage LoadImage(string path)
     {
-        using var ms = new MemoryStream(File.ReadAllBytes(path));
+        using var ms = new MemoryStream(File.ReadAllBytes(Resolve(path)));
         return SKImage.FromEncodedData(ms);
     }
 

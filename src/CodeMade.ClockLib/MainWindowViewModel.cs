@@ -63,7 +63,7 @@ public class MainWindowViewModel : ViewModel<MainWindowViewModel>, IDisposable
         var skinPacks = SkinPackCollection.Load(pathsProvider.GetSkinPacksPath(), fallbackPath,
             new Type[] { });
         var timer = new SystemTimeProvider();
-        return new MainWindowViewModel(settings, skinPacks, timer, new LocationFixer(screens));
+        return new MainWindowViewModel(settings, skinPacks, timer, new LocationFixer(screens), timeProvider: timer);
     }
 
     public MainWindowViewModel(ISettings settings, SkinPackCollection skinpacks, ITimeProvider timer,
@@ -132,14 +132,17 @@ public class MainWindowViewModel : ViewModel<MainWindowViewModel>, IDisposable
         Image = _renderCanvas.Draw(Width);
     }
 
-    public void LoadSkin(string? skinOverride, Type[] knownTypes)
+    private void UpdateFileReader(string path)
     {
-        var path = Path.GetDirectoryName(skinOverride)!;
         if (_fileReader == null || _fileReader.StartingPath != path)
         {
             _fileReader = new FileReader(path);
             _fontCache = new FontCache(_fileReader);
         }
+    }
+    
+    public void LoadSkin(string? skinOverride, Type[] knownTypes)
+    {
         Canvas canvas;
         if (string.IsNullOrEmpty(skinOverride) || !File.Exists(skinOverride))
         {
@@ -150,6 +153,7 @@ public class MainWindowViewModel : ViewModel<MainWindowViewModel>, IDisposable
         }
         else
         {
+            UpdateFileReader(Path.GetDirectoryName(skinOverride));
             canvas = Canvas.Load(skinOverride, _fileReader, _fontCache!, knownTypes);
         }
         _canvas = new ClockCanvas(_timer, canvas);

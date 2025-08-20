@@ -11,8 +11,8 @@
         Background="Transparent"
         TransparencyLevelHint="Transparent"
         WindowStartupLocation="CenterScreen"
-        Width="300"
-        Height="300"
+        Width="{Binding Width}"
+        Height="{Binding Height}"
         CanResize="False"
         ShowInTaskbar="True"
         Topmost="False">
@@ -30,8 +30,9 @@
         <Border x:Name="FallbackBorder"
                 Background="rgba(100, 100, 100, 0.7)" 
                 CornerRadius="150" 
-                Width="300" 
-                Height="300"
+                Width="{Binding Width}" 
+                Height="{Binding Height}"
+                IsVisible="False"
                 HorizontalAlignment="Center"
                 VerticalAlignment="Center">
             <TextBlock Text="Error loading Clock Face" 
@@ -45,7 +46,7 @@
         <Image x:Name="MainImage" 
                Source="{Binding AvaImage}"
                Stretch="None"
-               HorizontalAlignment="Center"
-               VerticalAlignment="Center" />
+               HorizontalAlignment="Stretch"
+               VerticalAlignment="Stretch" />
     </Grid>
 </Window>
