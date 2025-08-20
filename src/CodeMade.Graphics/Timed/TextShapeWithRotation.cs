@@ -45,7 +45,7 @@ public class TextShapeWithRotation : TextShape
 
         canvas.Save();
         canvas.RotateDegrees(Rotation, x, y);
-        canvas.DrawText(Text, 0, 0, textAlign, font, paint);
+        canvas.DrawText(Text, x, y, textAlign, font, paint);
         canvas.Restore();
     }
 }
