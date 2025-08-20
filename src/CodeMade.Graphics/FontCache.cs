@@ -99,6 +99,20 @@ public class FontCache : IDisposable, IFontCache
     private static SKTypeface LoadTypefaceWithFallback(string fontName)
     {
         var fontNameToLoad = fontName;
+        var style = SKFontStyle.Normal;
+        if (fontNameToLoad.EndsWith(" Bold"))
+        {
+            style = SKFontStyle.Bold;
+            fontNameToLoad = fontNameToLoad.Substring(0, fontNameToLoad.Length - " Bold".Length);
+        }
+
+        if (fontNameToLoad.EndsWith(" Italic"))
+        {
+            style = SKFontStyle.Italic;
+            fontNameToLoad = fontNameToLoad.Substring(0, fontNameToLoad.Length - " Italic".Length);
+        }
+        
+        
         if (GenericFamilyMap.TryGetValue(fontName, out var specificFontName))
         {
             fontNameToLoad = specificFontName;
@@ -112,7 +126,7 @@ public class FontCache : IDisposable, IFontCache
         }
 
         // Try to load the font
-        var typeface = SKTypeface.FromFamilyName(fontNameToLoad);
+        var typeface = SKTypeface.FromFamilyName(fontNameToLoad, style);
         if (IsValidTypeface(typeface, fontNameToLoad))
         {
             return typeface;
