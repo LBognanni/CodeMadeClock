@@ -1,3 +1,4 @@
+using Avalonia;
 using Avalonia.Media;
 using Avalonia.Media.Imaging;
 using CodeMade.ClockLib.LocationMoving;
@@ -24,7 +25,7 @@ public class MainWindowViewModel : ViewModel<MainWindowViewModel>, IDisposable
     private int _width = 256;
     private int _height = 256;
     private SKBitmap? _image;
-    private Point _location;
+    private PixelPoint _position;
 
     public int Width 
     { 
@@ -50,10 +51,10 @@ public class MainWindowViewModel : ViewModel<MainWindowViewModel>, IDisposable
 
     public IImage? AvaImage => Image.ToAvaloniaImage();
 
-    public Point Location 
-    { 
-        get => _location; 
-        set => this.RaiseAndSetIfChanged(ref _location, value); 
+    public PixelPoint WindowPosition
+    {
+        get => _position;
+        set => this.RaiseAndSetIfChanged(ref _position, value);
     }
 
     public static MainWindowViewModel Create(IPathsProvider pathsProvider, IScreens screens)
@@ -73,7 +74,6 @@ public class MainWindowViewModel : ViewModel<MainWindowViewModel>, IDisposable
         _settings = settings;
         _skinpacks = skinpacks;
         _timer = timer;
-        _location = new Point(0, 0);
         _locationFixer = locationFixer;
         scheduler ??= ThrottleServiceProvider.Instance;
         LoadSkin(skinOverride, knownTypes);
@@ -84,7 +84,7 @@ public class MainWindowViewModel : ViewModel<MainWindowViewModel>, IDisposable
             ((Action)ForceUpdateImage).WithUIThrottling(TimeSpan.FromMilliseconds(throttleTimeInMs), scheduler));
 
 
-        this.WhenAnyChanges(x => x.Width, x => x.Height, x => x.Location,
+        this.WhenAnyChanges(x => x.Width, x => x.Height, x => x.WindowPosition,
             ((Action)UpdateSettings).WithUIThrottling(TimeSpan.FromMilliseconds(throttleTimeInMs), scheduler));
 
         this.Every(TimeSpan.FromMilliseconds(250), UpdateImage, timeProvider: timeProvider);
@@ -93,7 +93,7 @@ public class MainWindowViewModel : ViewModel<MainWindowViewModel>, IDisposable
     private void UpdateSettings()
     {
         _settings.Size = new Size(_width, _height);
-        _settings.Location = this.Location;
+        _settings.Location = new  Point(_position.X, _position.Y);
         _settings.Save();
     }
 
@@ -109,7 +109,8 @@ public class MainWindowViewModel : ViewModel<MainWindowViewModel>, IDisposable
         {
             Width = _settings.Size.Width;
             Height = _settings.Size.Height;
-            Location = _locationFixer.FixLocation(_settings.Location, _settings.Size);
+            var pos = _locationFixer.FixLocation(_settings.Location, _settings.Size);
+            WindowPosition = new PixelPoint(pos.X, pos.Y);
         }
         else
         {

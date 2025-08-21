@@ -10,7 +10,7 @@
         SystemDecorations="None"
         Background="Transparent"
         TransparencyLevelHint="Transparent"
-        WindowStartupLocation="CenterScreen"
+        WindowStartupLocation="Manual"
         Width="{Binding Width}"
         Height="{Binding Height}"
         CanResize="False"

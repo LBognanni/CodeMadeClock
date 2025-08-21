@@ -1,3 +1,5 @@
+using Avalonia;
+using Avalonia.Media;
 using CodeMade.ClockLib.LocationMoving;
 using CodeMade.ClockLib.Reactive;
 using CodeMade.ClockLib.SkinPacks;
@@ -122,17 +124,17 @@ public class MainWindowViewModelIntegrationTests
         var propertyChanged = false;
         viewModel.PropertyChanged += (_, args) =>
         {
-            if (args.PropertyName == nameof(viewModel.Location))
+            if (args.PropertyName == nameof(viewModel.WindowPosition))
                 propertyChanged = true;
         };
 
         // Act
-        var newLocation = new Point(100, 150);
-        viewModel.Location = newLocation;
+        var newLocation = new PixelPoint(100, 150);
+        viewModel.WindowPosition = newLocation;
 
         // Assert
         Assert.That(propertyChanged, Is.True);
-        Assert.That(viewModel.Location, Is.EqualTo(newLocation));
+        Assert.That(viewModel.WindowPosition, Is.EqualTo(newLocation));
     }
 
     [Test]
@@ -189,8 +191,8 @@ public class MainWindowViewModelIntegrationTests
         time.AdvanceTime(500); // Wait for throttling to complete
 
         // Act - Make multiple rapid changes
-        viewModel.Location = new Point(50, 60);
-        viewModel.Location = new Point(100, 120);
+        viewModel.WindowPosition = new PixelPoint(50, 60);
+        viewModel.WindowPosition = new PixelPoint(100, 120);
         time.AdvanceTime(5000); // Wait for throttling to complete
 
 
@@ -207,7 +209,7 @@ public class MainWindowViewModelIntegrationTests
         settings.HasSettings = true;
         settings.Size = new Size(320, 240);
         settings.Location = new Point(10, 20);
-        var fixedLocation = new Point(15, 25);
+        var fixedLocation = new PixelPoint(15, 25);
         //_locationFixer.FixedLocation = fixedLocation;
 
         // Act
@@ -216,7 +218,7 @@ public class MainWindowViewModelIntegrationTests
         // Assert
         Assert.That(viewModel.Width, Is.EqualTo(320));
         Assert.That(viewModel.Height, Is.EqualTo(240));
-        //Assert.That(viewModel.Location, Is.EqualTo(fixedLocation));
+        //Assert.That(viewModel.WindowPosition, Is.EqualTo(fixedLocation));
     }
 
     [Test]
@@ -232,7 +234,7 @@ public class MainWindowViewModelIntegrationTests
         // Assert
         Assert.That(viewModel.Width, Is.EqualTo(256));
         Assert.That(viewModel.Height, Is.EqualTo(256));
-        Assert.That(viewModel.Location, Is.EqualTo(new Point(0, 0)));
+        Assert.That(viewModel.WindowPosition, Is.EqualTo(new PixelPoint(0, 0)));
     }
 
 

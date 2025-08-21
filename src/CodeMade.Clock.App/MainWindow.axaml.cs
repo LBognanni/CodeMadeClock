@@ -21,6 +21,11 @@ public partial class MainWindow : Window
 
         var model = MainWindowViewModel.Create(new LinuxPathsProvider(), new AvaloniaScreens(this.Screens));
         DataContext = model;
+        
+        // Window Position is not bindable in XAML.
+        // boo :(
+        this.Position = model.WindowPosition;
+        this.PositionChanged += (_, p) => model.WindowPosition = p.Point;
     }
 
     private void InitializeContextMenu()
