@@ -114,18 +114,12 @@ public class TextShape : IShape
         var y = (float)Position.Y;
         var textAlign = Centered ? SKTextAlign.Center : SKTextAlign.Left;
 
-        if (Centered)
-        {
-            // For vertical centering, adjust Y position by half the font metrics height
-            var fontMetrics = font.Metrics;
-            y += (fontMetrics.Descent - fontMetrics.Ascent) / 2;
-        }
-
         RenderString(canvas, x, y, textAlign, font, paint);
     }
 
     protected virtual void RenderString(SKCanvas canvas, float x, float y, SKTextAlign textAlign, SKFont font, SKPaint paint)
     {
+        y += font.Metrics.CapHeight / 2;
         canvas.DrawText(Text, x, y, textAlign, font, paint);
     }
 

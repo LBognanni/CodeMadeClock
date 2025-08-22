@@ -1,5 +1,6 @@
 using System.Threading.Tasks;
 using CodeMade.Graphics;
+using CodeMade.Graphics.Timed;
 using Moq;
 using NUnit.Framework;
 using SkiaSharp;
@@ -21,6 +22,36 @@ public class TextShapeEndToEndTests
     public void TearDown()
     {
         _fontCache?.Dispose();
+    }
+
+    [Test]
+    public async Task TextShape_HandlesCenteringCorrectly()
+    {
+        // Arrange
+        var canvas = new Canvas(200, 200);
+        var backgroundLayer = new SolidLayer();
+        backgroundLayer.Shapes.Add(new RectangleShape(0, 0, 200, 200) { Color = "#FFFFFF" });
+        canvas.Layers.Add(backgroundLayer);
+        
+        var layer = new SolidLayer();
+
+        layer.Shapes.Add(new RectangleShape(0, 0, 100, 100) { Color = "#DDD" });
+        layer.Shapes.Add(new RectangleShape(100, 100, 100, 100) { Color = "#DDD" });
+
+        // Add text with different sizes
+        layer.Shapes.Add(new TextShapeWithRotation(_fontCache) { Text = "g`A•A`g", Color = "#888", RotateMode = RotateTextMode.RotateIn, Position = new Vertex(100, 100), Rotation = 30, FontSize = 32, FontName = "Arial", Centered = true });
+        layer.Shapes.Add(new TextShapeWithRotation(_fontCache) { Text = "g`A•A`g", Color = "#8F8", RotateMode = RotateTextMode.RotateBegin, Position = new Vertex(100, 100), Rotation = 30, FontSize = 32, FontName = "Arial", Centered = true });
+        layer.Shapes.Add(new TextShapeWithRotation(_fontCache) { Text = "g`A•A`g", Color = "#F88", RotateMode = RotateTextMode.RotateEnd, Position = new Vertex(100, 100), Rotation = 30, FontSize = 32, FontName = "Arial", Centered = true });
+        layer.Shapes.Add(new TextShapeWithRotation(_fontCache) { Text = "g`A•A`g", Color = "#88F", RotateMode = RotateTextMode.RotateOut, Position = new Vertex(100, 100), Rotation = 30, FontSize = 32, FontName = "Arial", Centered = true });
+        layer.Shapes.Add(new TextShape(_fontCache, "g`A•A`g", 100, 100) { FontSize = 32, Color = "#000", FontName="Arial", Centered = true });
+        
+        canvas.Layers.Add(layer);
+
+        // Act
+        var bitmap = canvas.Draw(300);
+
+        // Assert
+        await bitmap.VerifySnapshot();
     }
 
     [Test]
