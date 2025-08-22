@@ -21,6 +21,8 @@
         <Grid.ContextMenu>
             <ContextMenu>
                 <MenuItem Header="Always on Top" x:Name="TopMostMenuItem" ToggleType="CheckBox" IsChecked="False" Click="TopMostMenuItem_Click" />
+                <MenuItem Header="Bigger" Command="{Binding Bigger}" />
+                <MenuItem Header="Smaller" Command="{Binding Smaller}" />
                 <Separator />
                 <MenuItem Header="Exit" Click="ExitMenuItem_Click" />
             </ContextMenu>
