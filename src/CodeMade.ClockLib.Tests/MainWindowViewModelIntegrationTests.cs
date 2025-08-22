@@ -4,6 +4,7 @@ using CodeMade.ClockLib.LocationMoving;
 using CodeMade.ClockLib.Reactive;
 using CodeMade.ClockLib.SkinPacks;
 using CodeMade.ClockLib.Tests.TestResources;
+using CodeMade.Graphics;
 using NodaTime;
 using SkiaSharp;
 
@@ -150,7 +151,7 @@ public class MainWindowViewModelIntegrationTests
         };
 
         // Act
-        using var bitmap = new SKBitmap(100, 100);
+        using var bitmap = new SKBitmap(100, 100).Wrap();
         viewModel.Image = bitmap;
 
         // Assert

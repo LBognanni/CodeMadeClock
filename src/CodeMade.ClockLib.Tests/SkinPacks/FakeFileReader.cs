@@ -16,7 +16,7 @@ class FakeFileReader : IFileReader
 
     public string GetString(string fileName) => _files[fileName];
 
-    public SKImage LoadImage(string path)
+    public SKBitmap LoadImage(string path)
     {
         throw new NotImplementedException();
     }

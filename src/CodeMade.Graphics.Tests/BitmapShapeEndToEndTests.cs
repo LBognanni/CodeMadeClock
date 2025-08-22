@@ -21,8 +21,7 @@ public class BitmapShapeEndToEndTests
         canvas.Layers.Add(backgroundLayer);
         
         // Generate a simple test image using SkiaSharp
-        var testBitmap = CreateTestBitmap(100, 80);
-        var testImage = SKImage.FromBitmap(testBitmap);
+        using var testBitmap = CreateTestBitmap(100, 80).Wrap();
         
         // Create bitmap shape with the generated image
         var bitmapShape = new BitmapShape(null)
@@ -31,7 +30,7 @@ public class BitmapShapeEndToEndTests
             Top = 30,
             Width = 100,
             Height = 80,
-            FixedImage = testImage,
+            FixedImage = testBitmap,
             Smooth = true
         };
         
@@ -42,7 +41,7 @@ public class BitmapShapeEndToEndTests
             Top = 60,
             Width = 80,
             Height = 100, // Different aspect ratio to test scaling
-            FixedImage = testImage,
+            FixedImage = testBitmap,
             Smooth = true
         };
         
@@ -58,10 +57,6 @@ public class BitmapShapeEndToEndTests
         Assert.That(bitmap, Is.Not.Null);
         Assert.That(bitmap.Width, Is.EqualTo(300));
         Assert.That(bitmap.Height, Is.EqualTo(200));
-
-        // Clean up test resources
-        testImage.Dispose();
-        testBitmap.Dispose();
 
         return bitmap.VerifySnapshot();
     }

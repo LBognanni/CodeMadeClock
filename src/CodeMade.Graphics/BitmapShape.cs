@@ -28,17 +28,17 @@ public class BitmapShape : RectangleShape
 
     public BitmapShape(IFileReader? fileReader)
     {
-        Image = new Lazy<SKImage>(ImageFactory);
+        Image = new Lazy<DisposableWrapper<SKBitmap>>(ImageFactory);
         _fileReader = fileReader;
     }
 
     [XmlIgnore]
-    public Lazy<SKImage> Image { get; set; }
+    public Lazy<DisposableWrapper<SKBitmap>> Image { get; set; }
 
     [XmlIgnore]
-    public SKImage? FixedImage { get; init; }
+    public DisposableWrapper<SKBitmap>? FixedImage { get; init; }
 
-    private SKImage ImageFactory()
+    private DisposableWrapper<SKBitmap> ImageFactory()
     {
         if (string.IsNullOrEmpty(Path))
         {
@@ -50,12 +50,15 @@ public class BitmapShape : RectangleShape
             throw new ArgumentException("DEVELOPER EXCEPTION: You have a BitmapShape without file reader");
         }
 
-        return _fileReader.LoadImage(Path);
+        return _fileReader.LoadImage(Path).Wrap();
     }
 
     public override void Draw(SKCanvas g)
     {
         var rect = new SKRect((float)Left, (float)Top, (float)Left + (float)Width, (float)Top + (float)Height);
-        g.DrawImage(FixedImage ?? Image.Value, rect, SKSamplingOptions.Default);
+        if(FixedImage != null)
+            g.DrawBitmap(FixedImage.Get(), rect);
+        else
+            g.DrawBitmap(Image.Value.Get(), rect);
     }
 }

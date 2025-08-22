@@ -29,7 +29,7 @@ public class CombinedFileReader : IFileReader
     public string GetString(string fileName) => 
         _inner.GetString(fileName);
 
-    public SKImage LoadImage(string path) =>
+    public SKBitmap LoadImage(string path) =>
         _inner.LoadImage(path);
 
     public bool PackExists(string pack)

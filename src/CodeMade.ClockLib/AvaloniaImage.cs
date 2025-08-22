@@ -13,7 +13,7 @@ static class SkiaExtensions
     {
         public Avalonia.Rect Bounds { get; set; }
 
-        public SKBitmap? Bitmap { get; init; }
+        public DisposableWrapper<SKBitmap>? Bitmap { get; init; }
 
         public void Dispose()
         {
@@ -26,7 +26,14 @@ static class SkiaExtensions
 
         public void Render(ImmediateDrawingContext context)
         {
-            if (Bitmap is { } bitmap && context.PlatformImpl.GetFeature<ISkiaSharpApiLeaseFeature>() is { } leaseFeature)
+            // there is some fuckery around disposing, probably because it happens in different threads.
+            // If a bitmap was already disposed, we definitely do not want to render it, as that
+            // will cause an unrecoverable segmentation fault deep in skiasharp
+            // TODO: figure out how to handle disposing in a better way
+            if (Bitmap is { IsDisposed: true })
+                return;
+                    
+            if (Bitmap?.Get() is { } bitmap && context.PlatformImpl.GetFeature<ISkiaSharpApiLeaseFeature>() is { } leaseFeature)
             {
                 var lease = leaseFeature.Lease();
                 using (lease)
@@ -39,13 +46,13 @@ static class SkiaExtensions
 
     private class AvaloniaImage : IImage, IDisposable
     {
-        private readonly SKBitmap? _source;
+        private readonly DisposableWrapper<SKBitmap>? _source;
         SkiaBitmapDrawOperation? _drawImageOperation;
 
-        public AvaloniaImage(SKBitmap? source)
+        public AvaloniaImage(DisposableWrapper<SKBitmap>? source)
         {
             _source = source;
-            if (source?.Info.Size is { } size)
+            if (source?.Get().Info.Size is { } size)
             {
                 Size = new Avalonia.Size(size.Width, size.Height);
             }
@@ -69,7 +76,7 @@ static class SkiaExtensions
         }
     }
 
-    public static IImage? ToAvaloniaImage(this SKBitmap? bitmap)
+    public static IImage? ToAvaloniaImage(this DisposableWrapper<SKBitmap>? bitmap)
     {
         return bitmap is not null ? new AvaloniaImage(bitmap) : null;
     }

@@ -35,7 +35,7 @@ public class VariableReplacingFileReader : IFileReader
         return json;
     }
 
-    public SKImage LoadImage(string path) =>
+    public SKBitmap LoadImage(string path) =>
         _inner.LoadImage(path);
 
     public bool PackExists(string pack) =>

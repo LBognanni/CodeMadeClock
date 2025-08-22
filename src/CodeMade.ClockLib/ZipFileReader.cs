@@ -52,7 +52,7 @@ public class ZipFileReader : IFileReader, IDisposable
         return reader.ReadToEnd();
     }
 
-    public SKImage LoadImage(string path)
+    public SKBitmap LoadImage(string path)
     {
         var entry = _zipFile.GetEntry(path);
         if (entry == null)
@@ -61,7 +61,7 @@ public class ZipFileReader : IFileReader, IDisposable
         }
 
         using var s = entry.Open();
-        return SKImage.FromBitmap(SKBitmap.Decode(s));
+        return SKBitmap.Decode(s);
     }
 
     public bool PackExists(string pack) => false;

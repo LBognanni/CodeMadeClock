@@ -83,7 +83,7 @@ public class ClockCanvas : Canvas
     {
         var s = newCanvas.GetScaleFactor(width);
         var height = (int)(newCanvas.Height * s);
-        using var bitmap = new SKBitmap(width, height);
+        var bitmap = new SKBitmap(width, height);
         using var canvas = new SKCanvas(bitmap);
         canvas.Scale(s);
         foreach (var layer in layerList)
@@ -94,7 +94,7 @@ public class ClockCanvas : Canvas
         var wrap = new Layer();
         wrap.Shapes.Add(new BitmapShape(null)
         {
-            FixedImage = SKImage.FromBitmap(bitmap),
+            FixedImage = bitmap.Wrap(),
             Left = 0,
             Top = 0,
             Width = newCanvas.Width,

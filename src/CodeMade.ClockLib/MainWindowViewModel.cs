@@ -24,7 +24,7 @@ public class MainWindowViewModel : ViewModel<MainWindowViewModel>, IDisposable
 
     private int _width = 256;
     private int _height = 256;
-    private SKBitmap? _image;
+    private DisposableWrapper<SKBitmap>? _image;
     private PixelPoint _position;
 
     public int Width 
@@ -39,7 +39,7 @@ public class MainWindowViewModel : ViewModel<MainWindowViewModel>, IDisposable
         set => this.RaiseAndSetIfChanged(ref _height, value); 
     }
     
-    public SKBitmap? Image
+    public DisposableWrapper<SKBitmap>? Image
     {
         get => _image;
         set
@@ -57,6 +57,13 @@ public class MainWindowViewModel : ViewModel<MainWindowViewModel>, IDisposable
         set => this.RaiseAndSetIfChanged(ref _position, value);
     }
 
+    private bool _alwaysOnTop;
+    public bool AlwaysOnTop
+    {
+        get => _alwaysOnTop;
+        set =>  this.RaiseAndSetIfChanged(ref _alwaysOnTop, value);
+    }
+
     public static MainWindowViewModel Create(IPathsProvider pathsProvider, IScreens screens)
     {
         var settings = Settings.Load(pathsProvider.GetSettingsPath());
@@ -64,7 +71,7 @@ public class MainWindowViewModel : ViewModel<MainWindowViewModel>, IDisposable
         var skinPacks = SkinPackCollection.Load(pathsProvider.GetSkinPacksPath(), fallbackPath,
             new Type[] { });
         var timer = new SystemTimeProvider();
-        return new MainWindowViewModel(settings, skinPacks, timer, new LocationFixer(screens), timeProvider: timer);
+        return new MainWindowViewModel(settings, skinPacks, timer, new LocationFixer(screens), timeProvider: timer, scheduler: new ThrottleService(new AvaloniaDispatcher(), timer));
     }
 
     public MainWindowViewModel(ISettings settings, SkinPackCollection skinpacks, ITimeProvider timer,
@@ -76,6 +83,7 @@ public class MainWindowViewModel : ViewModel<MainWindowViewModel>, IDisposable
         _timer = timer;
         _locationFixer = locationFixer;
         scheduler ??= ThrottleServiceProvider.Instance;
+
         LoadSkin(skinOverride, knownTypes);
         LoadSize();
 
@@ -89,7 +97,7 @@ public class MainWindowViewModel : ViewModel<MainWindowViewModel>, IDisposable
 
         this.Every(TimeSpan.FromMilliseconds(250), UpdateImage, timeProvider: timeProvider);
     }
-
+    
     private void UpdateSettings()
     {
         _settings.Size = new Size(_width, _height);
@@ -97,10 +105,16 @@ public class MainWindowViewModel : ViewModel<MainWindowViewModel>, IDisposable
         _settings.Save();
     }
 
+    
+    private object _locker = new object();
+    
     public void ForceUpdateImage()
     {
-        _renderCanvas = null;
-        UpdateImage();
+        lock (_locker)
+        {
+            _renderCanvas = null;
+            UpdateImage();
+        }
     }
 
     private void LoadSize()
@@ -129,8 +143,9 @@ public class MainWindowViewModel : ViewModel<MainWindowViewModel>, IDisposable
         _renderCanvas ??= _canvas.OptimizeFor(Width);
         _renderCanvas.Update();
 
-        _image?.Dispose();
-        Image = _renderCanvas.Draw(Width);
+        var oldImage = _image;
+        Image = _renderCanvas.Draw(Width).Wrap();
+        oldImage?.Dispose();
     }
 
     private void UpdateFileReader(string path)
@@ -164,11 +179,17 @@ public class MainWindowViewModel : ViewModel<MainWindowViewModel>, IDisposable
 
     private void UpdateSize(double multiplier)
     {
-        Width *= (int)(Width * multiplier);
-        Height *= (int)(Height * multiplier);
+        Width = (int)(Width * multiplier);
+        Height = (int)(Height * multiplier);
     }
 
     public void Bigger() => UpdateSize(1.25);
     public void Smaller() => UpdateSize(0.8);
 
+    public new void Dispose()
+    {
+        _image?.Dispose();
+        _image = null;
+        base.Dispose();
+    }
 }

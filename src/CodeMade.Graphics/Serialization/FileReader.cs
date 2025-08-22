@@ -22,10 +22,10 @@ public class FileReader : IFileReader
     public string GetString(string fileName) =>
         File.ReadAllText(Resolve(fileName));
 
-    public SKImage LoadImage(string path)
+    public SKBitmap LoadImage(string path)
     {
         using var ms = new MemoryStream(File.ReadAllBytes(Resolve(path)));
-        return SKImage.FromEncodedData(ms);
+        return SKBitmap.Decode(ms);
     }
 
     public bool PackExists(string pack) =>
