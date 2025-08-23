@@ -63,6 +63,8 @@ public class MainWindowViewModel : ViewModel<MainWindowViewModel>, IDisposable
         get => _alwaysOnTop;
         set =>  this.RaiseAndSetIfChanged(ref _alwaysOnTop, value);
     }
+    
+    public void ToggleOnTop() => AlwaysOnTop = !AlwaysOnTop;
 
     public static MainWindowViewModel Create(IPathsProvider pathsProvider, IScreens screens)
     {
@@ -83,6 +85,7 @@ public class MainWindowViewModel : ViewModel<MainWindowViewModel>, IDisposable
         _timer = timer;
         _locationFixer = locationFixer;
         scheduler ??= ThrottleServiceProvider.Instance;
+        _alwaysOnTop = _settings.ZPosition == ZPositionType.AlwaysOnTop;
 
         LoadSkin(skinOverride, knownTypes);
         LoadSize();
@@ -92,7 +95,7 @@ public class MainWindowViewModel : ViewModel<MainWindowViewModel>, IDisposable
             ((Action)ForceUpdateImage).WithUIThrottling(TimeSpan.FromMilliseconds(throttleTimeInMs), scheduler));
 
 
-        this.WhenAnyChanges(x => x.Width, x => x.Height, x => x.WindowPosition,
+        this.WhenAnyChanges(x => x.Width, x => x.Height, x => x.WindowPosition, x=>x.AlwaysOnTop,
             ((Action)UpdateSettings).WithUIThrottling(TimeSpan.FromMilliseconds(throttleTimeInMs), scheduler));
 
         this.Every(TimeSpan.FromMilliseconds(250), UpdateImage, timeProvider: timeProvider);
@@ -102,9 +105,9 @@ public class MainWindowViewModel : ViewModel<MainWindowViewModel>, IDisposable
     {
         _settings.Size = new Size(_width, _height);
         _settings.Location = new  Point(_position.X, _position.Y);
+        _settings.ZPosition = _alwaysOnTop ? ZPositionType.AlwaysOnTop : ZPositionType.Normal;
         _settings.Save();
     }
-
     
     private object _locker = new object();
     

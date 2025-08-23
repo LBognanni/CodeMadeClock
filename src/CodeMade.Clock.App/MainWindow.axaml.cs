@@ -13,19 +13,26 @@ namespace CodeMade.Clock.App;
 
 public partial class MainWindow : Window
 {
+    private readonly MainWindowViewModel _model;
+
     public MainWindow()
     {
         InitializeComponent();
         ConfigureTransparentWindow();
         InitializeContextMenu();
 
-        var model = MainWindowViewModel.Create(new LinuxPathsProvider(), new AvaloniaScreens(this.Screens));
-        DataContext = model;
+        _model = MainWindowViewModel.Create(new LinuxPathsProvider(), new AvaloniaScreens(this.Screens));
+        DataContext = _model;
         
         // Window Position is not bindable in XAML.
         // boo :(
-        this.Position = model.WindowPosition;
-        this.PositionChanged += (_, p) => model.WindowPosition = p.Point;
+    }
+
+    protected override void OnOpened(EventArgs e)
+    {
+        this.Position = _model.WindowPosition;
+        this.PositionChanged += (_, p) => _model.WindowPosition = p.Point;
+        base.OnOpened(e);
     }
 
     private void InitializeContextMenu()
@@ -63,21 +70,6 @@ public partial class MainWindow : Window
                 BeginMoveDrag(e);
             }
         };
-    }
-    
-
-    /// <summary>
-    /// Handle the Always on Top context menu item click
-    /// </summary>
-    private void TopMostMenuItem_Click(object? sender, Avalonia.Interactivity.RoutedEventArgs e)
-    {
-        Topmost = !Topmost;
-        
-        // Update the menu item text to reflect current state
-        if (sender is MenuItem menuItem)
-        {
-            menuItem.IsChecked = Topmost;
-        }
     }
 
     /// <summary>

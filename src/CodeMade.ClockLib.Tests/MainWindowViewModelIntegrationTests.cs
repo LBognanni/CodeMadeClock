@@ -264,6 +264,8 @@ public class MainWindowViewModelIntegrationTests
             SaveCount++;
         }
 
+        public ZPositionType ZPosition { get; set; }
+
         public int SaveCount { get; set; }
     }
 

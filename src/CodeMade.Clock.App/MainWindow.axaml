@@ -15,12 +15,12 @@
         Height="{Binding Height}"
         CanResize="False"
         ShowInTaskbar="True"
-        Topmost="False">
+        Topmost="{Binding AlwaysOnTop}">
     
     <Grid x:Name="RootGrid" Background="Transparent">
         <Grid.ContextMenu>
             <ContextMenu>
-                <MenuItem Header="Always on Top" x:Name="TopMostMenuItem" ToggleType="CheckBox" IsChecked="False" Click="TopMostMenuItem_Click" />
+                <MenuItem Header="Always on Top" ToggleType="CheckBox" IsChecked="{Binding AlwaysOnTop}" Command="{Binding ToggleOnTop}" />
                 <MenuItem Header="Bigger" Command="{Binding Bigger}" />
                 <MenuItem Header="Smaller" Command="{Binding Smaller}" />
                 <Separator />

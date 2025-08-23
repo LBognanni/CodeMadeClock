@@ -9,6 +9,7 @@ public class Settings : ISettings
     public Point Location { get; set; }
     public string SelectedSkinpack { get; set; }
     public string SelectedSkin { get; set; }
+    public ZPositionType ZPosition { get; set; }
 
     [JsonIgnore] private readonly string _fileName;
 
@@ -19,6 +20,7 @@ public class Settings : ISettings
         HasSettings = false;
         SelectedSkin = "blue.json";
         SelectedSkinpack = "default";
+        ZPosition = ZPositionType.AlwaysOnTop;
         _fileName = fileName;
     }
 

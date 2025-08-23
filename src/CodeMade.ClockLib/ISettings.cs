@@ -8,4 +8,12 @@ public interface ISettings
     string SelectedSkinpack { get; set; }
     Size Size { get; set; }
     void Save();
+    ZPositionType ZPosition { get; set; }
+}
+
+public enum ZPositionType
+{
+    AlwaysOnTop,
+    Normal,
+    AlwaysOnBottom,
 }
