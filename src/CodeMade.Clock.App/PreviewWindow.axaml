@@ -49,14 +49,24 @@
                             FontFamily="Consolas,Monaco,monospace" />
                 </ScrollViewer>
             </TabItem>
-            <TabItem Header="Settings">
+            <TabItem Header="Settings" IsSelected="True">
                 <ScrollViewer>
-                    <StackPanel Margin="10">
-                        <TextBlock Text="Settings will appear here" 
-                                  Foreground="Gray" 
-                                  HorizontalAlignment="Center" 
-                                  VerticalAlignment="Center" />
-                    </StackPanel>
+                    <Grid ColumnSpacing="10" RowSpacing="10" Margin="0 10 0 0" >
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+                        <TextBlock Grid.Column="0" Grid.Row="0"
+                            Text="Time shown"
+                        />
+                        <TimePicker Grid.Column="1" Grid.Row="0" UseSeconds="True" HorizontalAlignment="Stretch" />
+                        <TextBlock Text="Background" Grid.Column="0" Grid.Row="1" />
+                        <ComboBox Grid.Column="1" Grid.Row="1" HorizontalAlignment="Stretch"></ComboBox>
+                    </Grid>
                 </ScrollViewer>
             </TabItem>
         </TabControl>
