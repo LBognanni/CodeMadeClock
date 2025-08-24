@@ -1,0 +1,64 @@
+<Window xmlns="https://github.com/avaloniaui"
+  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+  xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+  xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+  xmlns:vm="using:CodeMade.ClockLib"
+  mc:Ignorable="d" d:DesignWidth="400" d:DesignHeight="600"
+  x:Class="CodeMade.Clock.App.PreviewWindow"
+  Title="Preview skin"
+  Width="400"
+  Height="600"
+  >
+    <Grid Margin="10">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+        
+        <!-- Dropdown and Browse button row -->
+        <Grid Grid.Row="0" Margin="0,0,0,10">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <ComboBox Name="SkinComboBox" Grid.Column="0" Margin="0,0,5,0" HorizontalAlignment="Stretch" />
+            <Button Content="Select Folder..." Grid.Column="1" />
+        </Grid>
+        
+        <!-- Preview panel -->
+        <Border Grid.Row="1" BorderBrush="Gray" BorderThickness="1" Margin="0,0,0,10">
+            <Panel Name="PreviewPanel" Background="LightGray">
+                <TextBlock Text="Preview will appear here" 
+                          HorizontalAlignment="Center" 
+                          VerticalAlignment="Center" 
+                          Foreground="DarkGray" />
+            </Panel>
+        </Border>
+        
+        <!-- Tab control with Log and Settings tabs -->
+        <TabControl Grid.Row="2" Height="200">
+            <TabItem Header="Log">
+                <ScrollViewer>
+                    <TextBox Name="LogTextBox" 
+                            IsReadOnly="True" 
+                            AcceptsReturn="True" 
+                            TextWrapping="Wrap"
+                            Background="Black"
+                            Foreground="LightGreen"
+                            FontFamily="Consolas,Monaco,monospace" />
+                </ScrollViewer>
+            </TabItem>
+            <TabItem Header="Settings">
+                <ScrollViewer>
+                    <StackPanel Margin="10">
+                        <TextBlock Text="Settings will appear here" 
+                                  Foreground="Gray" 
+                                  HorizontalAlignment="Center" 
+                                  VerticalAlignment="Center" />
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+        </TabControl>
+    </Grid>
+</Window>
