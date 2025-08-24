@@ -5,6 +5,7 @@
   xmlns:vm="using:CodeMade.ClockLib"
   mc:Ignorable="d" d:DesignWidth="400" d:DesignHeight="600"
   x:Class="CodeMade.Clock.App.PreviewWindow"
+  x:DataType="vm:PreviewWindowViewModel"
   Title="Preview skin"
   Width="400"
   Height="600"
@@ -22,17 +23,29 @@
                 <ColumnDefinition Width="*" />
                 <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
-            <ComboBox Name="SkinComboBox" Grid.Column="0" Margin="0,0,5,0" HorizontalAlignment="Stretch" />
-            <Button Content="Select Folder..." Grid.Column="1" />
+            <ComboBox Name="SkinComboBox" 
+                      Grid.Column="0" 
+                      Margin="0,0,5,0" 
+                      HorizontalAlignment="Stretch" 
+                      ItemsSource="{Binding AvailableSkins}"
+                      SelectedItem="{Binding SelectedSkin}" />
+            <Button Content="Select Folder..." 
+                    Grid.Column="1" 
+                    Click="BrowseButton_Click" />
         </Grid>
         
         <!-- Preview panel -->
         <Border Grid.Row="1" BorderBrush="Gray" BorderThickness="1" Margin="0,0,0,10">
-            <Panel Name="PreviewPanel" Background="LightGray">
+            <Panel Name="PreviewPanel" Background="{Binding SelectedBackground, FallbackValue=LightGray}">
+                <Image Source="{Binding PreviewAvaloniaImage}" 
+                       Stretch="Uniform"
+                       HorizontalAlignment="Center" 
+                       VerticalAlignment="Center" />
                 <TextBlock Text="Preview will appear here" 
                           HorizontalAlignment="Center" 
                           VerticalAlignment="Center" 
-                          Foreground="DarkGray" />
+                          Foreground="DarkGray"
+                          IsVisible="{Binding PreviewAvaloniaImage, Converter={x:Static ObjectConverters.IsNull}}" />
             </Panel>
         </Border>
         
@@ -41,6 +54,7 @@
             <TabItem Header="Log">
                 <ScrollViewer>
                     <TextBox Name="LogTextBox" 
+                            Text="{Binding LogText}"
                             IsReadOnly="True" 
                             AcceptsReturn="True" 
                             TextWrapping="Wrap"
@@ -63,9 +77,15 @@
                         <TextBlock Grid.Column="0" Grid.Row="0"
                             Text="Time shown"
                         />
-                        <TimePicker Grid.Column="1" Grid.Row="0" UseSeconds="True" HorizontalAlignment="Stretch" />
+                        <TimePicker Grid.Column="1" Grid.Row="0" 
+                                   SelectedTime="{Binding PreviewTime}" 
+                                   UseSeconds="True" 
+                                   HorizontalAlignment="Stretch" />
                         <TextBlock Text="Background" Grid.Column="0" Grid.Row="1" />
-                        <ComboBox Grid.Column="1" Grid.Row="1" HorizontalAlignment="Stretch"></ComboBox>
+                        <ComboBox Grid.Column="1" Grid.Row="1" 
+                                 HorizontalAlignment="Stretch"
+                                 ItemsSource="{Binding BackgroundOptions}"
+                                 SelectedItem="{Binding SelectedBackground}" />
                     </Grid>
                 </ScrollViewer>
             </TabItem>

@@ -1,21 +1,70 @@
 using Avalonia.Controls;
+using Avalonia.Interactivity;
+using CodeMade.ClockLib;
+using CodeMade.ClockLib.Reactive;
+using CodeMade.ClockLib.SkinPacks;
+using CodeMade.Graphics.Timed;
+using System;
+using System.IO;
 
 namespace CodeMade.Clock.App;
 
 public partial class PreviewWindow : Window
 {
     private readonly string? _filePath;
+    private PreviewWindowViewModel? _viewModel;
 
     public PreviewWindow()
     {
         InitializeComponent();
+        InitializeViewModel();
     }
 
     public PreviewWindow(string filePath)
     {
         _filePath = filePath;
         InitializeComponent();
+        InitializeViewModel();
         LoadFile();
+    }
+
+    private void InitializeViewModel()
+    {
+        try
+        {
+            var timeProvider = new SystemTimeProvider();
+            var dialogService = new AvaloniaService();
+            
+            var initialDirectory = GetInitialDirectory();
+            _viewModel = new PreviewWindowViewModel(timeProvider, dialogService, initialDirectory);
+            DataContext = _viewModel;
+        }
+        catch (Exception ex)
+        {
+            // If we can't load the view model, show an error
+            Title = $"Preview - Error: {ex.Message}";
+        }
+    }
+
+    private string? GetInitialDirectory()
+    {
+        if (!string.IsNullOrEmpty(_filePath))
+        {
+            if (File.Exists(_filePath))
+            {
+                return Path.GetDirectoryName(_filePath);
+            }
+            else if (Directory.Exists(_filePath))
+            {
+                return _filePath;
+            }
+        }
+
+        // Fallback to current directory or common clock locations
+        var pathsProvider = new LinuxPathsProvider();
+        var fallbackPath = Path.Combine(pathsProvider.GetCurrentPath(), "clocks");
+        
+        return Directory.Exists(fallbackPath) ? fallbackPath : pathsProvider.GetCurrentPath();
     }
 
     private void LoadFile()
@@ -23,8 +72,23 @@ public partial class PreviewWindow : Window
         if (string.IsNullOrEmpty(_filePath))
             return;
 
-        // TODO: Implement file loading logic here
-        // For now, just set the title to show the file path
         Title = $"Preview - {_filePath}";
+        
+        // TODO: Load specific file if provided
+        // For now, the ViewModel will load available skins
+    }
+
+    private async void BrowseButton_Click(object? sender, RoutedEventArgs e)
+    {
+        if (_viewModel != null)
+        {
+            await _viewModel.BrowseForFolderAsync();
+        }
+    }
+
+    protected override void OnClosed(EventArgs e)
+    {
+        _viewModel?.Dispose();
+        base.OnClosed(e);
     }
 }
