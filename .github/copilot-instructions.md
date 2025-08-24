@@ -35,3 +35,10 @@
 - When creating new functions, ensure the functionality is not already provided by existing methods.
 - Do not generate a summary of the change
 - NEVER create random Program.cs files to test code. Use the existing test framework and structure.
+
+# UI Guidelines
+- Use Avalonia for UI components.
+- Follow Avalonia's MVVM pattern for separating UI and business logic.
+- Use data binding for UI elements to connect to view models.
+- ViewModels should implement `CodeMade.Reactive.ViewModel`
+- See CodeMade.Reactive/README.md for more details.
