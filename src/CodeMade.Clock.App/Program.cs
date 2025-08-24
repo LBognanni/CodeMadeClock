@@ -1,5 +1,8 @@
 ﻿using Avalonia;
 using System;
+using System.CommandLine;
+using System.IO;
+using System.Threading.Tasks;
 
 namespace CodeMade.Clock.App;
 
@@ -9,8 +12,54 @@ class Program
     // SynchronizationContext-reliant code before AppMain is called: things aren't initialized
     // yet and stuff might break.
     [STAThread]
-    public static void Main(string[] args) => BuildAvaloniaApp()
-        .StartWithClassicDesktopLifetime(args);
+    public static async Task<int> Main(string[] args)
+    {
+        var previewOption = new Option<FileInfo?>(
+            aliases: new[] { "--preview", "-p" },
+            description: "Launch in preview mode with the specified file");
+
+        var verboseOption = new Option<bool>(
+            aliases: new[] { "--verbose", "-v" },
+            description: "Enable verbose logging");
+
+        var rootCommand = new RootCommand("CodeMade Clock Application - A customizable desktop clock")
+        {
+            previewOption,
+            verboseOption
+        };
+
+        rootCommand.SetHandler((FileInfo? previewFile, bool verbose) =>
+        {
+            if (verbose)
+            {
+                Console.WriteLine("Verbose logging enabled");
+            }
+
+            if (previewFile != null)
+            {
+                if (!previewFile.Exists)
+                {
+                    Console.WriteLine($"Error: File '{previewFile.FullName}' does not exist.");
+                    Environment.Exit(1);
+                }
+                
+                if (verbose)
+                {
+                    Console.WriteLine($"Launching in preview mode with file: {previewFile.FullName}");
+                }
+                
+                App.SetPreviewFile(previewFile.FullName);
+            }
+            else if (verbose)
+            {
+                Console.WriteLine("Launching in normal mode");
+            }
+
+            BuildAvaloniaApp().StartWithClassicDesktopLifetime(Array.Empty<string>());
+        }, previewOption, verboseOption);
+
+        return await rootCommand.InvokeAsync(args);
+    }
 
     // Avalonia configuration, don't remove; also used by visual designer.
     public static AppBuilder BuildAvaloniaApp()

@@ -6,6 +6,8 @@ namespace CodeMade.Clock.App;
 
 public partial class App : Application
 {
+    private static string? _previewFilePath;
+
     public override void Initialize()
     {
         AvaloniaXamlLoader.Load(this);
@@ -15,9 +17,21 @@ public partial class App : Application
     {
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
-            desktop.MainWindow = new MainWindow();
+            if (!string.IsNullOrEmpty(_previewFilePath))
+            {
+                desktop.MainWindow = new PreviewWindow(_previewFilePath);
+            }
+            else
+            {
+                desktop.MainWindow = new MainWindow();
+            }
         }
 
         base.OnFrameworkInitializationCompleted();
+    }
+
+    public static void SetPreviewFile(string filePath)
+    {
+        _previewFilePath = filePath;
     }
 }
