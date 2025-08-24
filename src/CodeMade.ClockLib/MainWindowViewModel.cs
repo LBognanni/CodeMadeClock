@@ -172,8 +172,8 @@ public class MainWindowViewModel : ViewModel<MainWindowViewModel>, IDisposable
         }
         else
         {
-            UpdateFileReader(Path.GetDirectoryName(skinOverride));
-            canvas = Canvas.Load(skinOverride, _fileReader, _fontCache!, knownTypes);
+            UpdateFileReader(Path.GetDirectoryName(skinOverride)!);
+            canvas = Canvas.Load(skinOverride, _fileReader!, _fontCache!, knownTypes);
         }
         _canvas = new ClockCanvas(_timer, canvas);
         _renderCanvas = null;
