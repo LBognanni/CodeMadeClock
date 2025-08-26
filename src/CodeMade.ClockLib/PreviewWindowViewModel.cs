@@ -13,8 +13,9 @@ namespace CodeMade.ClockLib;
 
 /// <summary>
 /// ViewModel for the PreviewWindow that provides properties for skin selection, time display, and background options.
+/// Implements ITimeProvider to provide the preview time directly to the ClockCanvas.
 /// </summary>
-public class PreviewWindowViewModel : ViewModel<PreviewWindowViewModel>, IDisposable
+public class PreviewWindowViewModel : ViewModel<PreviewWindowViewModel>, ITimeProvider, IDisposable
 {
     private readonly ITimeProvider _timeProvider;
     private readonly IDialogService _dialogService;
@@ -114,12 +115,23 @@ public class PreviewWindowViewModel : ViewModel<PreviewWindowViewModel>, IDispos
     /// </summary>
     public IImage? PreviewAvaloniaImage => PreviewImage.ToAvaloniaImage();
 
+    /// <summary>
+    /// Implements ITimeProvider.GetTime() to provide the preview time to the ClockCanvas.
+    /// </summary>
+    public Instant GetTime()
+    {
+        // Create a fixed time based on the preview time setting using local timezone
+        var today = LocalDate.FromDateTime(DateTime.Today);
+        var previewLocalTime = today.At(LocalTime.FromTimeOnly(TimeOnly.FromTimeSpan(_previewTime)));
+        return previewLocalTime.InZoneStrictly(DateTimeZoneProviders.Tzdb.GetSystemDefault()).ToInstant();
+    }
+
     public PreviewWindowViewModel(ITimeProvider timeProvider, IDialogService dialogService, string file)
     {
         _timeProvider = timeProvider;
         _dialogService = dialogService;
         _logText = string.Empty;
-        _previewTime = DateTime.Now.TimeOfDay;
+        _previewTime = new TimeSpan(10, 10, 25); // Default to 10:10:25
         _skinFilePaths = new Dictionary<string, string>();
 
         AvailableSkins = new List<string>();
@@ -238,7 +250,7 @@ public class PreviewWindowViewModel : ViewModel<PreviewWindowViewModel>, IDispos
             
             if (canvas != null)
             {
-                _clockCanvas = new ClockCanvas(_timeProvider, canvas);
+                _clockCanvas = new ClockCanvas(this, canvas); // Use this as the time provider
                 LogMessage($"Loaded skin: {_selectedSkin}");
                 UpdatePreview();
             }
@@ -265,16 +277,8 @@ public class PreviewWindowViewModel : ViewModel<PreviewWindowViewModel>, IDispos
         {
             _isUpdatingPreview = true;
             
-            // Create a fixed time based on the preview time setting
-            var today = LocalDate.FromDateTime(DateTime.Today);
-            var previewLocalTime = today.At(LocalTime.FromTimeOnly(TimeOnly.FromTimeSpan(_previewTime)));
-            var instant = previewLocalTime.InUtc().ToInstant();
-
-            // Update the clock canvas with the preview time
-            foreach (var layer in GetTimedLayers(_clockCanvas))
-            {
-                layer.Update(instant);
-            }
+            // Update the canvas with the current preview time (GetTime() will be called)
+            _clockCanvas.Update();
 
             // Calculate optimal width based on desired PreviewHeight
             var canvasAspectRatio = (double)_clockCanvas.Width / _clockCanvas.Height;
@@ -305,29 +309,6 @@ public class PreviewWindowViewModel : ViewModel<PreviewWindowViewModel>, IDispos
         finally
         {
             _isUpdatingPreview = false;
-        }
-    }
-
-    /// <summary>
-    /// Gets all timed layers from the canvas.
-    /// </summary>
-    private static IEnumerable<TimedLayer> GetTimedLayers(Canvas canvas)
-    {
-        return FindLayers(canvas.Layers).OfType<TimedLayer>();
-    }
-
-    /// <summary>
-    /// Recursively finds all layers in the canvas.
-    /// </summary>
-    private static IEnumerable<Layer> FindLayers(IEnumerable<Layer> layers)
-    {
-        foreach (var layer in layers)
-        {
-            foreach (var subLayer in FindLayers(layer.Shapes.OfType<Layer>()))
-            {
-                yield return subLayer;
-            }
-            yield return layer;
         }
     }
 
