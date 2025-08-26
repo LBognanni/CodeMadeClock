@@ -28,6 +28,9 @@ public class PreviewWindowViewModel : ViewModel<PreviewWindowViewModel>, IDispos
     private readonly Dictionary<string, string> _skinFilePaths; // DisplayName -> FilePath
     private IFileReader? _currentFileReader;
     private IFontCache? _currentFontCache;
+    private int _previewWidth;
+    private int _previewHeight;
+    private bool _isUpdatingPreview;
 
     /// <summary>
     /// Collection of available skin names for the ComboBox.
@@ -41,6 +44,24 @@ public class PreviewWindowViewModel : ViewModel<PreviewWindowViewModel>, IDispos
     {
         get => _selectedSkin;
         set => this.RaiseAndSetIfChanged(ref _selectedSkin, value);
+    }
+
+    /// <summary>
+    /// Width of the preview image.
+    /// </summary>
+    public int PreviewWidth
+    {
+        get => _previewWidth;
+        set => this.RaiseAndSetIfChanged(ref _previewWidth, value);
+    }
+
+    /// <summary>
+    /// Height of the preview image.
+    /// </summary>
+    public int PreviewHeight
+    {
+        get => _previewHeight;
+        set => this.RaiseAndSetIfChanged(ref _previewHeight, value);
     }
 
     /// <summary>
@@ -93,7 +114,7 @@ public class PreviewWindowViewModel : ViewModel<PreviewWindowViewModel>, IDispos
     /// </summary>
     public IImage? PreviewAvaloniaImage => PreviewImage.ToAvaloniaImage();
 
-    public PreviewWindowViewModel(ITimeProvider timeProvider, IDialogService dialogService, string? initialDirectory = null)
+    public PreviewWindowViewModel(ITimeProvider timeProvider, IDialogService dialogService, string file)
     {
         _timeProvider = timeProvider;
         _dialogService = dialogService;
@@ -112,16 +133,24 @@ public class PreviewWindowViewModel : ViewModel<PreviewWindowViewModel>, IDispos
         };
 
         _selectedBackground = "Transparent";
+        _previewWidth = 300;
+        _previewHeight = 300;
+        
+        var initialDirectory = Path.GetDirectoryName(file);
         
         if (!string.IsNullOrEmpty(initialDirectory))
         {
             LoadSkinsFromDirectory(initialDirectory);
         }
+
+        _selectedSkin = Path.GetFileName(file);
         
         // Set up reactive updates for preview when relevant properties change
         this.WhenAnyChanges(
             x => x.PreviewTime, 
             x => x.SelectedBackground,
+            x => x.PreviewWidth,
+            x => x.PreviewHeight,
             ((Action)UpdatePreview).WithUIThrottling(TimeSpan.FromMilliseconds(100)));
 
         // Set up reactive updates for loading selected skin
@@ -229,11 +258,13 @@ public class PreviewWindowViewModel : ViewModel<PreviewWindowViewModel>, IDispos
     /// </summary>
     private void UpdatePreview()
     {
-        if (_clockCanvas == null)
+        if (_clockCanvas == null || _isUpdatingPreview)
             return;
 
         try
         {
+            _isUpdatingPreview = true;
+            
             // Create a fixed time based on the preview time setting
             var today = LocalDate.FromDateTime(DateTime.Today);
             var previewLocalTime = today.At(LocalTime.FromTimeOnly(TimeOnly.FromTimeSpan(_previewTime)));
@@ -245,9 +276,15 @@ public class PreviewWindowViewModel : ViewModel<PreviewWindowViewModel>, IDispos
                 layer.Update(instant);
             }
 
+            // Calculate optimal width based on desired PreviewHeight
+            var canvasAspectRatio = (double)_clockCanvas.Width / _clockCanvas.Height;
+            var targetWidth = (int)(PreviewHeight * canvasAspectRatio);
+            
+            // Use the smaller of targetWidth or PreviewWidth to respect both constraints
+            var actualWidth = Math.Min(targetWidth, PreviewWidth);
+            
             // Generate the preview image
-            const int previewSize = 300;
-            var bitmap = _clockCanvas.Draw(previewSize);
+            var bitmap = _clockCanvas.Draw(actualWidth);
             
             // Apply background if not transparent
             if (_selectedBackground != "Transparent")
@@ -264,6 +301,10 @@ public class PreviewWindowViewModel : ViewModel<PreviewWindowViewModel>, IDispos
         catch (Exception ex)
         {
             LogMessage($"Error updating preview: {ex.Message}", LogLevel.Error);
+        }
+        finally
+        {
+            _isUpdatingPreview = false;
         }
     }
 
@@ -328,7 +369,7 @@ public class PreviewWindowViewModel : ViewModel<PreviewWindowViewModel>, IDispos
         try
         {
             var result = await _dialogService.ShowOpenFileDialogAsync(
-                "Select Skin File or Folder", 
+                "Select Skin File", 
                 "JSON files|*.json");
 
             if (!string.IsNullOrEmpty(result))
@@ -398,10 +439,16 @@ public class PreviewWindowViewModel : ViewModel<PreviewWindowViewModel>, IDispos
         base.Dispose();
     }
 
-    /// <summary>
-    /// Log levels for categorizing log messages.
-    /// </summary>
-    private enum LogLevel
+  public void UpdatePreviewSize(int width, int height)
+  {
+      _previewWidth = width;
+      PreviewHeight = height;
+  }
+
+  /// <summary>
+  /// Log levels for categorizing log messages.
+  /// </summary>
+  private enum LogLevel
     {
         Info,
         Warning,

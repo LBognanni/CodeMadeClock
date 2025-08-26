@@ -26,6 +26,7 @@ public partial class PreviewWindow : Window
         InitializeComponent();
         InitializeViewModel();
         LoadFile();
+        PreviewImage.SizeChanged += (_, _) => _viewModel?.UpdatePreviewSize((int)PreviewImage.Bounds.Width, (int)PreviewImage.Bounds.Height);
     }
 
     private void InitializeViewModel()
