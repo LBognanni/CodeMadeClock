@@ -50,6 +50,12 @@ public class TextShape : IShape
     /// </summary>
     public float FontSize { get; set; } = 12;
 
+    public float FontSizePx
+    {
+        get => FontSize;
+        set => FontSize = value;
+    }
+
     /// <summary>
     /// Name of a custom font file that should be redistributed with this skin.
     /// If using this, the FontName property is ignored.
