@@ -1,0 +1,138 @@
+using System.IO;
+using CodeMade.ClockLib.Reactive;
+using CodeMade.ClockLib.SkinPacks;
+using CodeMade.ClockLib.Tests.TestResources;
+using CodeMade.Graphics.Timed;
+using NodaTime;
+using NUnit.Framework;
+
+namespace CodeMade.ClockLib.Tests;
+
+[TestFixture]
+public class PreviewWindowViewModelFileWatcherTests
+{
+    private PreviewWindowViewModel? _viewModel;
+    private TestTimeProvider? _timeProvider;
+    private TestDialogService? _dialogService;
+    private MockFileWatcher? _fileWatcher;
+    private string? _testDirectory;
+    private string? _testSkinFile;
+
+    [SetUp]
+    public void SetUp()
+    {
+        _timeProvider = new TestTimeProvider();
+        _dialogService = new TestDialogService();
+        _fileWatcher = new MockFileWatcher();
+        
+        // Create a temporary directory for testing
+        _testDirectory = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString());
+        Directory.CreateDirectory(_testDirectory);
+        
+        // Create a test skin file
+        _testSkinFile = Path.Combine(_testDirectory, "test_skin.json");
+        var testSkinContent = """
+        {
+            "Width": 100,
+            "Height": 100,
+            "Layers": [
+                {
+                    "Shapes": [
+                        {
+                            "$type": "CircleShape",
+                            "Position": {
+                                "X": 50,
+                                "Y": 50
+                            },
+                            "Radius": 40,
+                            "Color": "#ff0000"
+                        }
+                    ]
+                }
+            ]
+        }
+        """;
+        File.WriteAllText(_testSkinFile, testSkinContent);
+        
+        _viewModel = new PreviewWindowViewModel(_timeProvider, _dialogService, _testSkinFile, _fileWatcher);
+    }
+
+    [TearDown]
+    public void TearDown()
+    {
+        _viewModel?.Dispose();
+        _timeProvider?.Dispose();
+        _fileWatcher?.Dispose();
+        
+        // Clean up test directory
+        if (_testDirectory != null && Directory.Exists(_testDirectory))
+        {
+            Directory.Delete(_testDirectory, true);
+        }
+    }
+
+    [Test]
+    public void Constructor_WithValidFile_ShouldInitializeCorrectly()
+    {
+        // Assert
+        Assert.That(_viewModel, Is.Not.Null);
+        Assert.That(_viewModel.AvailableSkins, Is.Not.Empty);
+        Assert.That(_viewModel.SelectedSkin, Is.EqualTo("test_skin"));
+    }
+
+    [Test]
+    public void LoadSelectedSkin_ShouldStartWatchingFile()
+    {
+        // Assert
+        Assert.That(_fileWatcher!.IsWatching, Is.True);
+        Assert.That(_fileWatcher.WatchedFilePath, Is.EqualTo(_testSkinFile));
+    }
+
+    [Test]
+    public void Dispose_ShouldUnsubscribeFromFileWatcher()
+    {
+        // Act
+        _viewModel.Dispose();
+        
+        Assert.IsFalse(_fileWatcher?.IsWatching);
+    }
+
+}
+
+/// <summary>
+/// Test implementation of ITimeProvider for testing purposes.
+/// </summary>
+public class TestTimeProvider : ITimeProvider, IDisposable
+{
+    private Instant _currentTime = SystemClock.Instance.GetCurrentInstant();
+
+    public Instant GetTime() => _currentTime;
+
+    public void SetTime(Instant time) => _currentTime = time;
+
+    public void Dispose()
+    {
+        // Nothing to dispose
+    }
+}
+
+/// <summary>
+/// Test implementation of IDialogService for testing purposes.
+/// </summary>
+public class TestDialogService : IDialogService
+{
+    public Task<string> ShowOpenFileDialogAsync(string title, string filter)
+    {
+        return Task.FromResult(string.Empty);
+    }
+
+    public Task<bool> ShowConfirmationAsync(string message, string title)
+    {
+        return Task.FromResult(true);
+    }
+
+    public Task ShowErrorAsync(string message, string title)
+    {
+        return Task.CompletedTask;
+    }
+}

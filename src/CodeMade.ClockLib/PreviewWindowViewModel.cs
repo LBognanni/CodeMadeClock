@@ -1,6 +1,7 @@
 using System.ComponentModel;
 using Avalonia;
 using Avalonia.Media;
+using Avalonia.Threading;
 using CodeMade.ClockLib.Reactive;
 using CodeMade.ClockLib.Reactive.Throttling;
 using CodeMade.ClockLib.SkinPacks;
@@ -32,6 +33,7 @@ public class PreviewWindowViewModel : ViewModel<PreviewWindowViewModel>, ITimePr
     private int _previewWidth;
     private int _previewHeight;
     private bool _isUpdatingPreview;
+    private readonly IFileWatcher _fileWatcher;
 
     /// <summary>
     /// Collection of available skin names for the ComboBox.
@@ -126,10 +128,16 @@ public class PreviewWindowViewModel : ViewModel<PreviewWindowViewModel>, ITimePr
         return previewLocalTime.InZoneStrictly(DateTimeZoneProviders.Tzdb.GetSystemDefault()).ToInstant();
     }
 
-    public PreviewWindowViewModel(ITimeProvider timeProvider, IDialogService dialogService, string file)
+    public PreviewWindowViewModel(ITimeProvider timeProvider, IDialogService dialogService, string file) 
+        : this(timeProvider, dialogService, file, new FileWatcher())
+    {
+    }
+
+    public PreviewWindowViewModel(ITimeProvider timeProvider, IDialogService dialogService, string file, IFileWatcher fileWatcher)
     {
         _timeProvider = timeProvider;
         _dialogService = dialogService;
+        _fileWatcher = fileWatcher;
         _logText = string.Empty;
         _previewTime = new TimeSpan(10, 10, 25); // Default to 10:10:25
         _skinFilePaths = new Dictionary<string, string>();
@@ -155,7 +163,7 @@ public class PreviewWindowViewModel : ViewModel<PreviewWindowViewModel>, ITimePr
             LoadSkinsFromDirectory(initialDirectory);
         }
 
-        _selectedSkin = Path.GetFileName(file);
+        SelectedSkin = Path.GetFileNameWithoutExtension(file);
         
         // Set up reactive updates for preview when relevant properties change
         this.WhenAnyChanges(
@@ -170,6 +178,7 @@ public class PreviewWindowViewModel : ViewModel<PreviewWindowViewModel>, ITimePr
             x => x.SelectedSkin,
             ((Action)LoadSelectedSkin).WithUIThrottling(TimeSpan.FromMilliseconds(200)));
 
+        LoadSelectedSkin();
         LogMessage("Preview window initialized");
     }
 
@@ -230,7 +239,9 @@ public class PreviewWindowViewModel : ViewModel<PreviewWindowViewModel>, ITimePr
     private void LoadSelectedSkin()
     {
         if (string.IsNullOrEmpty(_selectedSkin))
+        {
             return;
+        }
 
         try
         {
@@ -244,6 +255,7 @@ public class PreviewWindowViewModel : ViewModel<PreviewWindowViewModel>, ITimePr
             var directory = Path.GetDirectoryName(filePath) ?? string.Empty;
             _currentFileReader = new CombinedFileReader(directory);
             _currentFontCache ??= new FontCache(_currentFileReader);
+            _fileWatcher.StartWatching(filePath, _ => LoadSelectedSkin());
 
             // Load the canvas directly from the JSON file
             var canvas = Canvas.Load(filePath, _currentFileReader, _currentFontCache);
@@ -252,6 +264,7 @@ public class PreviewWindowViewModel : ViewModel<PreviewWindowViewModel>, ITimePr
             {
                 _clockCanvas = new ClockCanvas(this, canvas); // Use this as the time provider
                 LogMessage($"Loaded skin: {_selectedSkin}");
+                
                 UpdatePreview();
             }
             else
@@ -413,6 +426,7 @@ public class PreviewWindowViewModel : ViewModel<PreviewWindowViewModel>, ITimePr
 
     public new void Dispose()
     {
+        _fileWatcher.Dispose();
         _previewImage?.Dispose();
         _previewImage = null;
         _currentFontCache?.Dispose();
