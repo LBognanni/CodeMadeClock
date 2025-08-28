@@ -81,7 +81,7 @@
                         <TimePicker Grid.Column="1" Grid.Row="0" 
                                    SelectedTime="{Binding PreviewTime}" 
                                    UseSeconds="True" 
-                                   HorizontalAlignment="Stretch" />
+                                   HorizontalAlignment="Left" />
                         <TextBlock Text="Background" Grid.Column="0" Grid.Row="1" />
                         <ComboBox Grid.Column="1" Grid.Row="1" 
                                  HorizontalAlignment="Stretch"
