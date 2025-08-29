@@ -34,7 +34,7 @@ public class GaussianBlurLayer : Layer
         };
 
         // Calculate bounds for the layer content
-        var layerBounds = GetUnTransformedBounds();
+        var layerBounds = canvas.LocalClipBounds;
         if (layerBounds.IsEmpty)
         {
             return;
@@ -88,24 +88,6 @@ public class GaussianBlurLayer : Layer
         canvas.DrawImage(image, layerBounds.Left, layerBounds.Top, paint);
 
         canvas.Restore();
-    }
-
-    /// <summary>
-    /// Gets the bounding rectangle of the layer content without transformations.
-    /// </summary>
-    /// <returns>The untransformed bounds of all shapes in the layer.</returns>
-    private SKRect GetUnTransformedBounds()
-    {
-        if (!Shapes.Any())
-            return SKRect.Empty;
-
-        var bounds = Shapes.First().Bounds;
-        foreach (var shape in Shapes.Skip(1))
-        {
-            bounds = SKRect.Union(bounds, shape.Bounds);
-        }
-
-        return bounds;
     }
 
     /// <summary>

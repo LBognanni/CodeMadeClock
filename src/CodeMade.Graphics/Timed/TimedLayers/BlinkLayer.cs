@@ -6,7 +6,7 @@ namespace CodeMade.Graphics.Timed.TimedLayers;
 /// <summary>
 /// A layer that is only visible every other second
 /// </summary>
-internal class BlinkLayer : TimedLayer
+public class BlinkLayer : TimedLayer
 {
     private bool _visible = true;
 
