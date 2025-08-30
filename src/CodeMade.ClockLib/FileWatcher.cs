@@ -30,11 +30,11 @@ public class FileWatcher : IFileWatcher
             _onFileChanged = onFileChanged;
             _fileSystemWatcher = new FileSystemWatcher(directory, fileName)
             {
-                NotifyFilter = NotifyFilters.LastWrite | NotifyFilters.Size,
-                EnableRaisingEvents = true
+                NotifyFilter = NotifyFilters.LastWrite | NotifyFilters.Size
             };
 
             _fileSystemWatcher.Changed += OnFileSystemWatcherChanged;
+            _fileSystemWatcher.EnableRaisingEvents = true;
         }
         catch (Exception)
         {

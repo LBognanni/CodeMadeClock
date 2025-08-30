@@ -17,6 +17,14 @@ class KnownTypesBinder : ISerializationBinder
 
     public Type BindToType(string? assemblyName, string typeName)
     {
+        if (assemblyName == "CodeMade.Clock")
+        {
+            assemblyName = "CodeMade.Graphics";
+            if (typeName.StartsWith("CodeMade.Clock."))
+            {
+                typeName = typeName.Substring("CodeMade.Clock.".Length);
+            }
+        }
         return _knownTypes.SingleOrDefault(t => t.Name == typeName) ?? _binder.BindToType(assemblyName, typeName);
     }
 
