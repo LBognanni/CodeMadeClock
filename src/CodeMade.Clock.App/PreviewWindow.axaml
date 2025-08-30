@@ -35,7 +35,13 @@
         </Grid>
         
         <!-- Preview panel -->
-        <Border Grid.Row="1" BorderBrush="Gray" BorderThickness="1" Margin="0,0,0,10">
+        <Border Grid.Row="1" BorderBrush="Gray" BorderThickness="1" Margin="0,0,0,10"
+                >
+            <Border.Background>
+                <ImageBrush Source="Assets/generic_bg.png" TileMode="Tile"
+                            DestinationRect="0 0 16 16"
+                            ></ImageBrush>
+            </Border.Background>
             <Panel Name="PreviewPanel" Background="{Binding SelectedBackground, FallbackValue=LightGray}">
                 <Image Source="{Binding PreviewAvaloniaImage}" 
                        Name="PreviewImage"

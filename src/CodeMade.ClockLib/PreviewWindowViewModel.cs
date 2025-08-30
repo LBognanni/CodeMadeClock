@@ -146,8 +146,8 @@ public class PreviewWindowViewModel : ViewModel<PreviewWindowViewModel>, ITimePr
         BackgroundOptions = new List<string>
         {
             "Transparent",
-            "Light Gray",
-            "Dark Gray", 
+            "LightGray",
+            "DarkGray", 
             "Black",
             "White"
         };
@@ -303,12 +303,6 @@ public class PreviewWindowViewModel : ViewModel<PreviewWindowViewModel>, ITimePr
             // Generate the preview image
             var bitmap = _clockCanvas.Draw(actualWidth);
             
-            // Apply background if not transparent
-            if (_selectedBackground != "Transparent")
-            {
-                bitmap = ApplyBackground(bitmap, _selectedBackground);
-            }
-
             var oldImage = _previewImage;
             PreviewImage = bitmap.Wrap();
             oldImage?.Dispose();
@@ -324,36 +318,6 @@ public class PreviewWindowViewModel : ViewModel<PreviewWindowViewModel>, ITimePr
             _isUpdatingPreview = false;
         }
     }
-
-    /// <summary>
-    /// Applies a background color to the bitmap.
-    /// </summary>
-    private static SKBitmap ApplyBackground(SKBitmap originalBitmap, string? background)
-    {
-        var backgroundColor = GetBackgroundColor(background);
-        if (backgroundColor == SKColors.Transparent)
-            return originalBitmap;
-
-        var newBitmap = new SKBitmap(originalBitmap.Width, originalBitmap.Height);
-        using var canvas = new SKCanvas(newBitmap);
-        
-        canvas.Clear(backgroundColor);
-        canvas.DrawBitmap(originalBitmap, 0, 0);
-        
-        return newBitmap;
-    }
-
-    /// <summary>
-    /// Converts background name to SKColor.
-    /// </summary>
-    private static SKColor GetBackgroundColor(string? background) => background switch
-    {
-        "Light Gray" => SKColors.LightGray,
-        "Dark Gray" => SKColors.DarkGray,
-        "Black" => SKColors.Black,
-        "White" => SKColors.White,
-        _ => SKColors.Transparent
-    };
 
     /// <summary>
     /// Command to browse for a folder containing skin files.
