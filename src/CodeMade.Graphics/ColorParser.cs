@@ -278,6 +278,8 @@ public static class ColorParser
         var centerY = bounds.Top + cy * bounds.Height;
         var center = new SKPoint(centerX, centerY);
 
+        // This is to keep compatibility with old system.drawing era skins
+        angle += 270;
         // Convert angle to radians for matrix transformation
         var startAngleRadians = angle * Math.PI / 180.0f;
         
