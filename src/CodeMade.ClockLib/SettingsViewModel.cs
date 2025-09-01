@@ -259,7 +259,7 @@ public class SettingsViewModel : ViewModel<SettingsViewModel>, ITimeProvider, ID
 
             var canvas = new ClockCanvas(this, skin.Canvas);
             canvas.Update();
-            return canvas.Draw(128).Wrap();
+            return canvas.Draw(192).Wrap();
         }
         catch
         {
