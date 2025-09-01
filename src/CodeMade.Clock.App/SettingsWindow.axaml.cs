@@ -11,15 +11,17 @@ namespace CodeMade.Clock.App;
 public partial class SettingsWindow : Window
 {
     private SettingsViewModel? _viewModel;
+    private MainWindowViewModel? _mainWindowViewModel;
 
     public SettingsWindow()
     {
         InitializeComponent();
     }
 
-    public SettingsWindow(ISettings settings, SkinPackCollection skinPacks)
+    public SettingsWindow(ISettings settings, SkinPackCollection skinPacks, MainWindowViewModel? mainWindowViewModel = null)
     {
         InitializeComponent();
+        _mainWindowViewModel = mainWindowViewModel;
         InitializeViewModel(settings, skinPacks);
     }
 
@@ -55,6 +57,7 @@ public partial class SettingsWindow : Window
     private void SaveButton_Click(object? sender, RoutedEventArgs e)
     {
         _viewModel?.SaveChanges();
+        _mainWindowViewModel?.UpdateSkinFromSettings();
         Close();
     }
 

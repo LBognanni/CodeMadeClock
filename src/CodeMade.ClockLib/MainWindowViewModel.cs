@@ -182,6 +182,15 @@ public class MainWindowViewModel : ViewModel<MainWindowViewModel>, IDisposable
         _renderCanvas = null;
     }
 
+    /// <summary>
+    /// Updates the currently displayed skin to match the current settings.
+    /// </summary>
+    public void UpdateSkinFromSettings()
+    {
+        LoadSkin(null, new Type[] { });
+        ForceUpdateImage();
+    }
+
 
     private void UpdateSize(double multiplier)
     {

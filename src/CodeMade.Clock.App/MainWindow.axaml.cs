@@ -71,7 +71,7 @@ public partial class MainWindow : Window
     /// </summary>
     private void SettingsMenuItem_Click(object? sender, Avalonia.Interactivity.RoutedEventArgs e)
     {
-        var settingsWindow = new SettingsWindow(_model.Settings, _model.SkinPacks);
+        var settingsWindow = new SettingsWindow(_model.Settings, _model.SkinPacks, _model);
         settingsWindow.ShowDialog(this);
     }
 }
