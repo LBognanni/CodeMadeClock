@@ -24,6 +24,7 @@
                 <MenuItem Header="Bigger" Command="{Binding Bigger}" />
                 <MenuItem Header="Smaller" Command="{Binding Smaller}" />
                 <Separator />
+                <MenuItem Header="Settings..." Click="SettingsMenuItem_Click" />
                 <MenuItem Header="Exit" Click="ExitMenuItem_Click" />
             </ContextMenu>
         </Grid.ContextMenu>

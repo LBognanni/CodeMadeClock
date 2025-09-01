@@ -1,0 +1,71 @@
+using Avalonia.Controls;
+using Avalonia.Interactivity;
+using CodeMade.ClockLib;
+using CodeMade.ClockLib.Reactive;
+using CodeMade.ClockLib.SkinPacks;
+using CodeMade.Graphics.Timed;
+using System;
+
+namespace CodeMade.Clock.App;
+
+public partial class SettingsWindow : Window
+{
+    private SettingsViewModel? _viewModel;
+
+    public SettingsWindow()
+    {
+        InitializeComponent();
+    }
+
+    public SettingsWindow(ISettings settings, SkinPackCollection skinPacks)
+    {
+        InitializeComponent();
+        InitializeViewModel(settings, skinPacks);
+    }
+
+    private void InitializeViewModel(ISettings settings, SkinPackCollection skinPacks)
+    {
+        try
+        {
+            var dialogService = new AvaloniaService();
+            var timeProvider = new SystemTimeProvider();
+            
+            _viewModel = new SettingsViewModel(settings, skinPacks, dialogService, timeProvider);
+            DataContext = _viewModel;
+        }
+        catch (Exception ex)
+        {
+            Title = $"Settings - Error: {ex.Message}";
+        }
+    }
+
+    private async void AddSkinPackButton_Click(object? sender, RoutedEventArgs e)
+    {
+        if (_viewModel != null)
+        {
+            await _viewModel.AddSkinPackAsync();
+        }
+    }
+
+    private void DownloadButton_Click(object? sender, RoutedEventArgs e)
+    {
+        _viewModel?.OpenDownloadPage();
+    }
+
+    private void SaveButton_Click(object? sender, RoutedEventArgs e)
+    {
+        _viewModel?.SaveChanges();
+        Close();
+    }
+
+    private void CancelButton_Click(object? sender, RoutedEventArgs e)
+    {
+        Close();
+    }
+
+    protected override void OnClosed(EventArgs e)
+    {
+        _viewModel?.Dispose();
+        base.OnClosed(e);
+    }
+}

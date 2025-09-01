@@ -65,4 +65,13 @@ public partial class MainWindow : Window
     {
         Close();
     }
+
+    /// <summary>
+    /// Handle the Settings context menu item click
+    /// </summary>
+    private void SettingsMenuItem_Click(object? sender, Avalonia.Interactivity.RoutedEventArgs e)
+    {
+        var settingsWindow = new SettingsWindow(_model.Settings, _model.SkinPacks);
+        settingsWindow.ShowDialog(this);
+    }
 }
