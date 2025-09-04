@@ -60,8 +60,17 @@ public class ZipFileReader : IFileReader, IDisposable
             throw new FileNotFoundException($"Can't find image file {path} in zip file");
         }
 
-        using var s = entry.Open();
-        return SKBitmap.Decode(s);
+        // When reading directly from the zip file, SKBitmap will only read the first ~10kb for some reason
+        // so we copy it into a memory stream first
+        using var ms = new MemoryStream();
+        using (var s = entry.Open())
+        {
+            s.CopyTo(ms);
+            ms.Seek(0, SeekOrigin.Begin);
+        }
+        
+        var bitmap = SKBitmap.Decode(ms);
+        return bitmap;
     }
 
     public bool PackExists(string pack) => false;

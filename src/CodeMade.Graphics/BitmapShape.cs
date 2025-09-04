@@ -57,8 +57,12 @@ public class BitmapShape : RectangleShape
     {
         var rect = new SKRect((float)Left, (float)Top, (float)Left + (float)Width, (float)Top + (float)Height);
         if(FixedImage != null)
+        {
             g.DrawBitmap(FixedImage.Get(), rect);
+        }
         else
+        {
             g.DrawBitmap(Image.Value.Get(), rect);
+        }
     }
 }
