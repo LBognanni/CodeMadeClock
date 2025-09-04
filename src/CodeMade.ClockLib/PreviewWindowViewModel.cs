@@ -18,9 +18,7 @@ namespace CodeMade.ClockLib;
 /// </summary>
 public class PreviewWindowViewModel : ViewModel<PreviewWindowViewModel>, ITimeProvider, IDisposable
 {
-    private readonly ITimeProvider _timeProvider;
     private readonly IDialogService _dialogService;
-    private string? _selectedDirectory;
     private string? _selectedSkin;
     private TimeSpan _previewTime;
     private string? _selectedBackground;
@@ -34,11 +32,17 @@ public class PreviewWindowViewModel : ViewModel<PreviewWindowViewModel>, ITimePr
     private int _previewHeight;
     private bool _isUpdatingPreview;
     private readonly IFileWatcher _fileWatcher;
+    private bool _drawOptimized;
+    private List<string> _availableSkins;
 
     /// <summary>
     /// Collection of available skin names for the ComboBox.
     /// </summary>
-    public List<string> AvailableSkins { get; private set; }
+    public IReadOnlyList<string> AvailableSkins
+    {
+        get => _availableSkins;
+        private set => this.RaiseAndSetIfChanged(ref _availableSkins, value.ToList());
+    }
 
     /// <summary>
     /// Currently selected skin from the dropdown.
@@ -112,6 +116,12 @@ public class PreviewWindowViewModel : ViewModel<PreviewWindowViewModel>, ITimePr
         }
     }
 
+    public bool DrawOptimized
+    {
+        get => _drawOptimized;
+        set => this.RaiseAndSetIfChanged(ref _drawOptimized, value);
+    }
+
     /// <summary>
     /// Avalonia image for binding to the preview panel.
     /// </summary>
@@ -135,7 +145,6 @@ public class PreviewWindowViewModel : ViewModel<PreviewWindowViewModel>, ITimePr
 
     public PreviewWindowViewModel(ITimeProvider timeProvider, IDialogService dialogService, string file, IFileWatcher fileWatcher)
     {
-        _timeProvider = timeProvider;
         _dialogService = dialogService;
         _fileWatcher = fileWatcher;
         _logText = string.Empty;
@@ -167,10 +176,11 @@ public class PreviewWindowViewModel : ViewModel<PreviewWindowViewModel>, ITimePr
         
         // Set up reactive updates for preview when relevant properties change
         this.WhenAnyChanges(
-            x => x.PreviewTime, 
+            x => x.PreviewTime,
             x => x.SelectedBackground,
             x => x.PreviewWidth,
             x => x.PreviewHeight,
+            x => x.DrawOptimized,
             ((Action)UpdatePreview).WithUIThrottling(TimeSpan.FromMilliseconds(100)));
 
         // Set up reactive updates for loading selected skin
@@ -187,7 +197,7 @@ public class PreviewWindowViewModel : ViewModel<PreviewWindowViewModel>, ITimePr
     /// </summary>
     private void LoadSkinsFromDirectory(string directory)
     {
-        AvailableSkins.Clear();
+        var availableSkins = new List<string>();
         _skinFilePaths.Clear();
         
         try
@@ -207,7 +217,7 @@ public class PreviewWindowViewModel : ViewModel<PreviewWindowViewModel>, ITimePr
                 {
                     var fileName = Path.GetFileNameWithoutExtension(file);
                     _skinFilePaths[fileName] = file;
-                    AvailableSkins.Add(fileName);
+                    availableSkins.Add(fileName);
                 }
                 catch (Exception ex)
                 {
@@ -215,17 +225,16 @@ public class PreviewWindowViewModel : ViewModel<PreviewWindowViewModel>, ITimePr
                 }
             }
 
-            if (AvailableSkins.Count > 0)
+            if (availableSkins.Count > 0)
             {
-                SelectedSkin = AvailableSkins[0];
-                LogMessage($"Loaded {AvailableSkins.Count} skin files from {directory}");
+                AvailableSkins = availableSkins;
+                SelectedSkin = availableSkins[0];
+                LogMessage($"Loaded {availableSkins.Count} skin files from {directory}");
             }
             else
             {
                 LogMessage($"No skin files found in {directory}", LogLevel.Warning);
             }
-
-            _selectedDirectory = directory;
         }
         catch (Exception ex)
         {
@@ -254,7 +263,7 @@ public class PreviewWindowViewModel : ViewModel<PreviewWindowViewModel>, ITimePr
             // Create file reader and font cache if needed
             var directory = Path.GetDirectoryName(filePath) ?? string.Empty;
             _currentFileReader = new CombinedFileReader(directory);
-            _currentFontCache ??= new FontCache(_currentFileReader);
+            _currentFontCache = new FontCache(_currentFileReader);
             _fileWatcher.StartWatching(filePath, _ => LoadSelectedSkin());
 
             // Load the canvas directly from the JSON file
@@ -292,7 +301,7 @@ public class PreviewWindowViewModel : ViewModel<PreviewWindowViewModel>, ITimePr
             
             // Update the canvas with the current preview time (GetTime() will be called)
             _clockCanvas.Update();
-
+            
             // Calculate optimal width based on desired PreviewHeight
             var canvasAspectRatio = (double)_clockCanvas.Width / _clockCanvas.Height;
             var targetWidth = (int)(PreviewHeight * canvasAspectRatio);
@@ -301,7 +310,11 @@ public class PreviewWindowViewModel : ViewModel<PreviewWindowViewModel>, ITimePr
             var actualWidth = Math.Min(targetWidth, PreviewWidth);
             
             // Generate the preview image
-            var bitmap = _clockCanvas.Draw(actualWidth);
+            var bitmap = _drawOptimized switch
+            {
+                false => _clockCanvas.Draw(actualWidth),
+                true => _clockCanvas.OptimizeFor(actualWidth).Draw(actualWidth)
+            };
             
             var oldImage = _previewImage;
             PreviewImage = bitmap.Wrap();

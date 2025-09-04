@@ -62,6 +62,17 @@ public class ViewModel<TThis> : INotifyPropertyChanged where TThis : ViewModel<T
         WhenAnyChanges(action, FindPropertyNames(property1, property2, property3, property4));
     }
 
+    protected void WhenAnyChanges<TRet1, TRet2, TRet3, TRet4, TRet5>(
+        Expression<Func<TThis, TRet1>> property1,
+        Expression<Func<TThis, TRet2>> property2, 
+        Expression<Func<TThis, TRet3>> property3,
+        Expression<Func<TThis, TRet4>> property4,
+        Expression<Func<TThis, TRet5>> property5, 
+        Action action)
+    {
+        WhenAnyChanges(action, FindPropertyNames(property1, property2, property3, property4, property5));
+    }
+
     private void WhenAnyChanges(Action action, params string[] propertyNames)
     {
         _listeners.Add((propertyNames, action));
