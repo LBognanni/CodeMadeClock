@@ -21,13 +21,18 @@ public class SettingsViewModel : ViewModel<SettingsViewModel>, ITimeProvider, ID
     private string? _selectedSkinPack;
     private string? _selectedSkin;
     private readonly Dictionary<string, List<SkinItemViewModel>> _skinsByPack;
-    private readonly ITimeProvider _timeProvider;
     private bool _hasChanges;
+    private List<string> _skinPackList;
+    private List<SkinItemViewModel> _skins;
 
     /// <summary>
     /// Collection of available skin pack names.
     /// </summary>
-    public List<string> SkinPackList { get; private set; }
+    public List<string> SkinPackList
+    {
+        get => _skinPackList;
+        set => this.RaiseAndSetIfChanged(ref _skinPackList, value);
+    }
 
     /// <summary>
     /// Currently selected skin pack.
@@ -50,7 +55,11 @@ public class SettingsViewModel : ViewModel<SettingsViewModel>, ITimeProvider, ID
     /// <summary>
     /// Collection of skin items for the currently selected skin pack.
     /// </summary>
-    public List<SkinItemViewModel> Skins { get; private set; }
+    public IReadOnlyList<SkinItemViewModel> Skins
+    {
+        get => _skins;
+        private set => this.RaiseAndSetIfChanged(ref _skins, value.ToList());
+    }
 
     /// <summary>
     /// Indicates whether there are unsaved changes.
@@ -77,7 +86,6 @@ public class SettingsViewModel : ViewModel<SettingsViewModel>, ITimeProvider, ID
         _settings = settings;
         _skinPacks = skinPacks;
         _dialogService = dialogService;
-        _timeProvider = timeProvider ?? new SystemTimeProvider();
         _skinsByPack = new Dictionary<string, List<SkinItemViewModel>>();
         _selectedSkinPack = _settings.SelectedSkinpack;
         _selectedSkin = _settings.SelectedSkin;
@@ -209,17 +217,12 @@ public class SettingsViewModel : ViewModel<SettingsViewModel>, ITimeProvider, ID
     /// </summary>
     private void LoadSkinsForSelectedPack()
     {
-        Skins.Clear();
-
         if (string.IsNullOrEmpty(_selectedSkinPack) || !_skinsByPack.TryGetValue(_selectedSkinPack, out var skins))
         {
             return;
         }
 
-        foreach (var skin in skins)
-        {
-            Skins.Add(skin);
-        }
+        Skins = skins;
 
         UpdateSelectedSkin();
     }
@@ -247,6 +250,8 @@ public class SettingsViewModel : ViewModel<SettingsViewModel>, ITimeProvider, ID
             }
         }
     }
+    
+    public bool HasMidnightExpress => _skinsByPack.ContainsKey("MidnightExpress");
 
     /// <summary>
     /// Renders a preview image for a skin.
@@ -337,6 +342,8 @@ public class SettingsViewModel : ViewModel<SettingsViewModel>, ITimeProvider, ID
                _selectedSkin != _settings.SelectedSkin;
     }
 
+    public string MidnightExpressUrl => "https://www.buymeacoffee.com/codemade/e/194709";
+
     /// <summary>
     /// Opens the skin packs download page.
     /// </summary>
@@ -344,7 +351,7 @@ public class SettingsViewModel : ViewModel<SettingsViewModel>, ITimeProvider, ID
     {
         try
         {
-            var url = "https://www.buymeacoffee.com/codemade/e/194709";
+            var url = MidnightExpressUrl;
             var psi = new System.Diagnostics.ProcessStartInfo(url)
             {
                 UseShellExecute = true
