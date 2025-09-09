@@ -23,10 +23,33 @@
             <Setter Property="TextBlock.TextDecorations" Value="Underline" />
         </Style>
         
+        <Style Selector="StackPanel.Breathe > StackPanel, StackPanel.Breathe > HyperlinkButton">
+            <Setter Property="Margin" Value="20 8"></Setter>
+        </Style>
+        <Style Selector="StackPanel.Breathe > TextBlock">
+            <Setter Property="Margin" Value="20 4"></Setter>
+        </Style>
+        
+        <Style Selector="Image.GithubLogo">
+            <Setter Property="MaxHeight" Value="16"></Setter>
+            <Setter Property="Margin" Value="0 0 4 0"></Setter>
+        </Style>
+        
         <Style Selector="Border.Box">
              <Setter Property="BorderThickness" Value="1" /> 
              <Setter Property="BorderBrush" Value="rgba(128,127,127,0.2)" /> 
              <Setter Property="CornerRadius" Value="8" />
+        </Style>
+        
+        <Style Selector="TextBlock.Link">
+            <Setter Property="Cursor" Value="Hand"></Setter>
+            <Setter Property="Foreground" Value="{DynamicResource LinkColor}"></Setter>
+            <Setter Property="TextDecorations" Value="Underline"></Setter>
+        </Style>
+        
+        <Style Selector="TextBlock.h1">
+            <Setter Property="FontSize" Value="30"></Setter>
+            <Setter Property="FontWeight" Value="Bold"></Setter>
         </Style>
     </Window.Styles>
     
@@ -35,25 +58,10 @@
         <ResourceDictionary>
             <ResourceDictionary.ThemeDictionaries>
                 <ResourceDictionary x:Key="Light">
-                    <SolidColorBrush x:Key="PromoBorderBackground">#E3F2FD</SolidColorBrush>
-                    <SolidColorBrush x:Key="PromoBorderBrush">#BBDEFB</SolidColorBrush>
-                    <SolidColorBrush x:Key="PromoTitleForeground">#0D47A1</SolidColorBrush>
-                    <SolidColorBrush x:Key="PromoTextForeground">#1565C0</SolidColorBrush>
-                    <SolidColorBrush x:Key="PromoButtonBackground">#1976D2</SolidColorBrush>
-                    <SolidColorBrush x:Key="PromoButtonForeground">White</SolidColorBrush>
-                    <SolidColorBrush x:Key="PromoButtonHoverBackground">#2196F3</SolidColorBrush>
-                    <SolidColorBrush x:Key="PromoButtonPressedBackground">#0D47A1</SolidColorBrush>
+                    <SolidColorBrush x:Key="LinkColor">Blue</SolidColorBrush>
                 </ResourceDictionary>
                 <ResourceDictionary x:Key="Dark">
-                    <SolidColorBrush x:Key="PromoBorderBackground">#1565C0</SolidColorBrush>
-                    <SolidColorBrush x:Key="PromoBorderBrush">#1976D2</SolidColorBrush>
-                    <SolidColorBrush x:Key="PromoTitleForeground">White</SolidColorBrush>
-                    <SolidColorBrush x:Key="PromoTextForeground">#E3F2FD</SolidColorBrush>
-                    <SolidColorBrush x:Key="PromoButtonBackground">#E3F2FD</SolidColorBrush>
-                    <SolidColorBrush x:Key="PromoButtonForeground">#0D47A1</SolidColorBrush>
-                    <SolidColorBrush x:Key="PromoButtonHoverBackground">#FFFFFF</SolidColorBrush>
-                    <SolidColorBrush x:Key="PromoButtonHoverForeground">#1565C0</SolidColorBrush>
-                    <SolidColorBrush x:Key="PromoButtonPressedBackground">#90CAF9</SolidColorBrush>
+                    <SolidColorBrush x:Key="LinkColor">LightSkyBlue</SolidColorBrush>
                 </ResourceDictionary>
             </ResourceDictionary.ThemeDictionaries>
         </ResourceDictionary>
@@ -220,68 +228,54 @@
             </TabItem>
 
             <!-- About Tab -->
-            <TabItem Header="About" >
-                <ScrollViewer>
-                    <StackPanel Margin="20" Spacing="20">
-                        <!-- Download more skins section -->
-                        <Border 
-                                Padding="15" 
-                                CornerRadius="8"
-                                BorderThickness="1"
-                                Background="{DynamicResource PromoBorderBackground}"
-                                BorderBrush="{DynamicResource PromoBorderBrush}">
-                            <StackPanel Spacing="12">
-                                <TextBlock Text="Download More Skins" 
-                                           FontWeight="Bold" 
-                                           FontSize="16"
-                                           Foreground="{DynamicResource PromoTitleForeground}" />
-                                <TextBlock TextWrapping="Wrap"
-                                           Foreground="{DynamicResource PromoTextForeground}">
-                                    Get more clock skins and support the development by visiting our store.
-                                </TextBlock>
-                                <Button Click="DownloadButton_Click" 
-                                        HorizontalAlignment="Left"
-                                        Padding="16,10"
-                                        CornerRadius="6"
-                                        Background="{DynamicResource PromoButtonBackground}"
-                                        Foreground="{DynamicResource PromoButtonForeground}"
-                                        BorderThickness="0">
-                                    <Button.Styles>
-                                        <Style Selector="Button:pointerover">
-                                            <Setter Property="Background" Value="{DynamicResource PromoButtonHoverBackground}" />
-                                            <Setter Property="Foreground" Value="{DynamicResource PromoButtonHoverForeground}" />
-                                        </Style>
-                                        <Style Selector="Button:pressed">
-                                            <Setter Property="Background" Value="{DynamicResource PromoButtonPressedBackground}" />
-                                        </Style>
-                                    </Button.Styles>
-                                    <StackPanel Orientation="Horizontal" Spacing="8">
-                                        <TextBlock Text="🛒" 
-                                                   FontSize="16"
-                                                   VerticalAlignment="Center" />
-                                        <TextBlock Text="Visit Store" 
-                                                   VerticalAlignment="Center"
-                                                   FontWeight="SemiBold" />
-                                    </StackPanel>
-                                </Button>
-                            </StackPanel>
-                        </Border>
-
-                        <!-- Information -->
-                        <StackPanel Spacing="10">
-                            <TextBlock Text="CodeMade Clock" 
-                                       FontWeight="Bold" 
-                                       FontSize="18" />
-                            <TextBlock TextWrapping="Wrap">
-                                A customizable desktop clock application with support for various skins and themes.
-                            </TextBlock>
-                            <TextBlock TextWrapping="Wrap" 
-                                       Foreground="Gray">
-                                Developed by CodeMade. Visit our website for more tools and applications.
-                            </TextBlock>
+            <TabItem Header="About" Name="AboutTab" >
+                
+                <StackPanel 
+                    Classes.Hide="{Binding !#AboutTab.IsSelected}"
+                    Classes.Show="{Binding #AboutTab.IsSelected}"
+                    Orientation="Horizontal" 
+                    VerticalAlignment="Center">
+                
+                    <Image VerticalAlignment="Top" Source="Assets/logo.png" Margin="0 10 " Width="128"></Image>
+                    
+                    <StackPanel Classes="Breathe" Name="AboutPanel">
+                        <TextBlock Classes="h1" Text="CodeMade Clock"></TextBlock>
+                        <TextBlock Text="\{Binding Version}"></TextBlock>
+                        <TextBlock Classes="Link" Text="\{Binding HasUpdateText\}"></TextBlock>
+                        <TextBlock Text="CodeMade.Clock is free software "></TextBlock>
+                        <HyperlinkButton>
+                            <Image Source="Assets/bmc-button-128.png"></Image>
+                        </HyperlinkButton>
+                        <StackPanel Orientation="Horizontal">
+                            <Image Classes="GithubLogo" Source="Assets/logo.png" Stretch="Uniform" />
+                            <TextBlock Classes="Link" Text="GitHub"></TextBlock>
+                            <TextBlock Text="  |  "></TextBlock>
+                            <TextBlock Classes="Link" Text="More software at codemade.net"></TextBlock>
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="Found a bug? Want to suggest a feature?  "></TextBlock>
+                            <Image Classes="GithubLogo" Source="Assets/logo.png" Stretch="Uniform" />
+                            <TextBlock Classes="Link" Text="Open an issue"></TextBlock>
                         </StackPanel>
                     </StackPanel>
-                </ScrollViewer>
+                    
+                    
+                    <StackPanel.Styles>
+                        <Style Selector="StackPanel.Show">
+                            <Setter Property="Opacity" Value="1" />
+                            <Setter Property="RenderTransform" Value="translateY(0px)" />
+                        </Style>
+                        <Style Selector="StackPanel.Hide">
+                            <Setter Property="Opacity" Value="0" />
+                            <Setter Property="RenderTransform" Value="translateY(20px)" />
+                        </Style>
+                    </StackPanel.Styles>
+                    <StackPanel.Transitions>
+                        <Transitions>
+                            <DoubleTransition Property="Opacity" Duration="00:00:00.5"></DoubleTransition>
+                        </Transitions>
+                    </StackPanel.Transitions>
+                </StackPanel>
             </TabItem>
         </TabControl>
 
