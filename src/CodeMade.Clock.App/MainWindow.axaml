@@ -34,9 +34,9 @@
         <Border x:Name="FallbackBorder"
                 Background="rgba(100, 100, 100, 0.7)" 
                 CornerRadius="150" 
+                IsVisible="False"
                 Width="{Binding Width}" 
                 Height="{Binding Height}"
-                IsVisible="False"
                 HorizontalAlignment="Center"
                 VerticalAlignment="Center">
             <TextBlock Text="Error loading Clock Face" 
@@ -47,10 +47,16 @@
                        VerticalAlignment="Center" />
         </Border>
         
+        <!-- 
+            NOTE: This image is NOT drawn by Avalonia directly!
+            Check AvaloniaImage.cs for the actual drawing code.
+         -->
         <Image x:Name="MainImage" 
                Source="{Binding AvaImage}"
-               Stretch="None"
+               Stretch="Uniform"
+               StretchDirection="Both"
                HorizontalAlignment="Stretch"
-               VerticalAlignment="Stretch" />
+               VerticalAlignment="Stretch"
+                />
     </Grid>
 </Window>

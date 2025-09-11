@@ -23,7 +23,7 @@ public record Rectangle(int X, int Y, int Width, int Height)
                Bottom >= other.Bottom;
     }
 
-    private bool Contains(int x, int y)
+    public bool Contains(int x, int y)
     {
         return x >= Left && x <= Right && y >= Top && y <= Bottom;
     }
@@ -43,5 +43,9 @@ public record Rectangle(int X, int Y, int Width, int Height)
 
 
 // Screen management
-public interface IScreen { Rectangle Bounds { get; } }
-public interface IScreenProvider { IEnumerable<IScreen> AllScreens { get; } }
+public record Screen (Rectangle Bounds, float Scaling);
+
+public interface IScreenProvider
+{
+    IEnumerable<Screen> AllScreens { get; }
+}

@@ -2,9 +2,9 @@
 
 public class LocationFixer : ILocationFixer
 {
-    private readonly IScreens _target;
+    private readonly IScreenProvider _target;
 
-    public LocationFixer(IScreens target)
+    public LocationFixer(IScreenProvider target)
     {
         _target = target;
     }
@@ -15,15 +15,15 @@ public class LocationFixer : ILocationFixer
         var clockPt = FindCenter(clockRect);
         var intersects = new List<Rectangle>();
 
-        foreach (var screen in _target.Screens)
+        foreach (var screen in _target.AllScreens)
         {
-            if (screen.Contains(clockRect))
+            if (screen.Bounds.Contains(clockRect))
             {
                 return location;
             }
-            else if (screen.IntersectsWith(clockRect))
+            else if (screen.Bounds.IntersectsWith(clockRect))
             {
-                intersects.Add(screen);
+                intersects.Add(screen.Bounds);
             }
         }
 
@@ -38,13 +38,13 @@ public class LocationFixer : ILocationFixer
 
     private Point MoveToClosestScreen(Point location, Point clockPt, Size size)
     {
-        var screens = _target.Screens.Select(s => (Screen: s, Distance: FindDistanceSquared(s, clockPt)));
+        var screens = _target.AllScreens.Select(s => (Screen: s, Distance: FindDistanceSquared(s.Bounds, clockPt)));
         var closestScreen = screens.OrderBy(s => s.Distance).FirstOrDefault();
         if (closestScreen.Screen == default)
         {
             return location; // No screens available, return original location
         }
-        return MoveToScreen(location, closestScreen.Screen, size);
+        return MoveToScreen(location, closestScreen.Screen.Bounds, size);
     }
 
     private Point MoveToScreen(Point location, Rectangle screen, Size size)

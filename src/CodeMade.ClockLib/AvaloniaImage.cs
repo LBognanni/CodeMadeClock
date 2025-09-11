@@ -71,7 +71,7 @@ static class SkiaExtensions
                     Bitmap = _source,
                 };
             };
-            _drawImageOperation.Bounds = sourceRect;
+            _drawImageOperation.Bounds = destRect;
             context.Custom(_drawImageOperation);
         }
     }

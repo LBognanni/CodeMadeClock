@@ -18,6 +18,7 @@ public class MainWindowViewModel : ViewModel<MainWindowViewModel>, IDisposable
     private readonly ILocationFixer _locationFixer;
     private IFontCache? _fontCache;
     private FileReader? _fileReader;
+    private IScreenProvider _screenProvider;
 
     private ClockCanvas? _canvas;
     private ClockCanvas? _renderCanvas;
@@ -66,24 +67,25 @@ public class MainWindowViewModel : ViewModel<MainWindowViewModel>, IDisposable
     
     public void ToggleOnTop() => AlwaysOnTop = !AlwaysOnTop;
 
-    public static MainWindowViewModel Create(IPathsProvider pathsProvider, IScreens screens)
+    public static MainWindowViewModel Create(IPathsProvider pathsProvider, IScreenProvider screens)
     {
         var settings = CodeMade.ClockLib.Settings.Load(pathsProvider.GetSettingsPath());
         var fallbackPath = Path.Combine(pathsProvider.GetCurrentPath(), "clocks");
         var skinPacks = SkinPackCollection.Load(pathsProvider.GetSkinPacksPath(), fallbackPath,
             new Type[] { });
         var timer = new SystemTimeProvider();
-        return new MainWindowViewModel(settings, skinPacks, timer, new LocationFixer(screens), timeProvider: timer, scheduler: new ThrottleService(new AvaloniaDispatcher(), timer));
+        return new MainWindowViewModel(settings, skinPacks, timer, new LocationFixer(screens), screens, timeProvider: timer, scheduler: new ThrottleService(new AvaloniaDispatcher(), timer));
     }
 
     public MainWindowViewModel(ISettings settings, SkinPackCollection skinpacks, ITimeProvider timer,
-        ILocationFixer locationFixer, string? skinOverride = null, IThrottleService? scheduler = null,
+        ILocationFixer locationFixer, IScreenProvider screenProvider, string? skinOverride = null, IThrottleService? scheduler = null,
         int throttleTimeInMs = 500, IDelayProvider? timeProvider = null, params Type[] knownTypes)
     {
         _settings = settings;
         _skinpacks = skinpacks;
         _timer = timer;
         _locationFixer = locationFixer;
+        _screenProvider = screenProvider;
         scheduler ??= ThrottleServiceProvider.Instance;
         _alwaysOnTop = _settings.ZPosition == ZPositionType.AlwaysOnTop;
 
@@ -139,18 +141,22 @@ public class MainWindowViewModel : ViewModel<MainWindowViewModel>, IDisposable
         }
     }
 
+    private float GetCurrentScaling() => _screenProvider.AllScreens.FirstOrDefault(x => x.Bounds.Contains(_position.X, _position.Y))?.Scaling ?? 1;
+
     private void UpdateImage()
     {
         if (_canvas == null)
         {
             throw new Exception("Bug: Can't update a null canvas.");
         }
-        
-        _renderCanvas ??= _canvas.OptimizeFor(Width);
+
+        var renderWidth = (int)(Width * GetCurrentScaling());
+
+        _renderCanvas ??= _canvas.OptimizeFor(renderWidth);
         _renderCanvas.Update();
 
         var oldImage = _image;
-        Image = _renderCanvas.Draw(Width).Wrap();
+        Image = _renderCanvas.Draw(renderWidth).Wrap();
         oldImage?.Dispose();
     }
 

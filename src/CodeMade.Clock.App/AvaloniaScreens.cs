@@ -6,7 +6,11 @@ using CodeMade.ClockLib.LocationMoving;
 
 namespace CodeMade.Clock.App;
 
-class AvaloniaScreens(Screens screens) : IScreens
+class AvaloniaScreens(Screens screens) : IScreenProvider
 {
-    public IEnumerable<Rectangle> Screens => screens.All.Select(x=> new  Rectangle(x.Bounds.X, x.Bounds.Y, x.Bounds.Width, x.Bounds.Height));
+    public IEnumerable<Screen> AllScreens => screens.All.Select(x=>
+        new Screen(
+            new Rectangle(x.Bounds.X, x.Bounds.Y, x.Bounds.Width, x.Bounds.Height),
+            (float)x.Scaling
+        ));
 }
