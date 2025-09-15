@@ -1,4 +1,5 @@
 using System.ComponentModel;
+using Avalonia;
 using Avalonia.Media;
 using CodeMade.ClockLib.Reactive;
 using CodeMade.ClockLib.Reactive.Throttling;
@@ -18,6 +19,7 @@ public class SettingsViewModel : ViewModel<SettingsViewModel>, ITimeProvider, ID
     private readonly ISettings _settings;
     private readonly SkinPackCollection _skinPacks;
     private readonly IDialogService _dialogService;
+    private readonly IScreenProvider _screenProvider;
     private string? _selectedSkinPack;
     private string? _selectedSkin;
     private readonly Dictionary<string, List<SkinItemViewModel>> _skinsByPack;
@@ -81,7 +83,7 @@ public class SettingsViewModel : ViewModel<SettingsViewModel>, ITimeProvider, ID
         return previewLocalTime.InZoneStrictly(DateTimeZoneProviders.Tzdb.GetSystemDefault()).ToInstant();
     }
 
-    public SettingsViewModel(ISettings settings, SkinPackCollection skinPacks, IDialogService dialogService, ITimeProvider? timeProvider = null)
+    public SettingsViewModel(ISettings settings, SkinPackCollection skinPacks, IDialogService dialogService, IScreenProvider screenProvider, ITimeProvider? timeProvider = null)
     {
         _settings = settings;
         _skinPacks = skinPacks;
@@ -89,6 +91,7 @@ public class SettingsViewModel : ViewModel<SettingsViewModel>, ITimeProvider, ID
         _skinsByPack = new Dictionary<string, List<SkinItemViewModel>>();
         _selectedSkinPack = _settings.SelectedSkinpack;
         _selectedSkin = _settings.SelectedSkin;
+        _screenProvider = screenProvider;
 
         SkinPackList = new List<string>();
         Skins = new List<SkinItemViewModel>();
@@ -149,9 +152,10 @@ public class SettingsViewModel : ViewModel<SettingsViewModel>, ITimeProvider, ID
         {
             try
             {
-                var preview = RenderSkinPreview(skin);
+                var preview = RenderSkinPreview(skin, _scaling);
                 var skinItem = new SkinItemViewModel
                 {
+                    Skin = skin,
                     Name = skin.Name,
                     Description = skin.Description,
                     PreviewImage = preview,
@@ -183,6 +187,7 @@ public class SettingsViewModel : ViewModel<SettingsViewModel>, ITimeProvider, ID
                 
                 var skinItem = new SkinItemViewModel
                 {
+                    Skin = skin,
                     Name = skin.Name,
                     Description = skin.Description,
                     PreviewImage = null,
@@ -256,7 +261,7 @@ public class SettingsViewModel : ViewModel<SettingsViewModel>, ITimeProvider, ID
     /// <summary>
     /// Renders a preview image for a skin.
     /// </summary>
-    private DisposableWrapper<SKBitmap>? RenderSkinPreview(Skin skin)
+    private DisposableWrapper<SKBitmap>? RenderSkinPreview(Skin skin, float scaling)
     {
         try
         {
@@ -264,7 +269,7 @@ public class SettingsViewModel : ViewModel<SettingsViewModel>, ITimeProvider, ID
 
             var canvas = new ClockCanvas(this, skin.Canvas);
             canvas.Update();
-            return canvas.Draw(192).Wrap();
+            return canvas.Draw((int)(192 * scaling)).Wrap();
         }
         catch
         {
@@ -377,6 +382,22 @@ public class SettingsViewModel : ViewModel<SettingsViewModel>, ITimeProvider, ID
         
         base.Dispose();
     }
+
+    float _scaling = 1;
+
+    public void UpdateDpi(PixelPoint point)
+    {
+        var scaling = _screenProvider.AllScreens.FirstOrDefault(x => x.Bounds.Contains(point.X, point.Y))?.Scaling ?? 1;
+        if (scaling != _scaling)
+        {
+            _scaling = scaling;
+            foreach (var skin in Skins)
+            {
+                var bmp = RenderSkinPreview(skin.Skin, _scaling);
+                skin.PreviewImage = bmp;
+            }
+        }
+    }
 }
 
 /// <summary>
@@ -388,6 +409,9 @@ public class SkinItemViewModel : ViewModel<SkinItemViewModel>, IDisposable
     private string _description = string.Empty;
     private DisposableWrapper<SKBitmap>? _previewImage;
     private bool _isSelected;
+    private float _scaling;
+
+    public Skin Skin { get; set; }
 
     /// <summary>
     /// Name of the skin.
@@ -396,6 +420,12 @@ public class SkinItemViewModel : ViewModel<SkinItemViewModel>, IDisposable
     {
         get => _name;
         set => this.RaiseAndSetIfChanged(ref _name, value);
+    }
+
+    public float Scaling
+    {
+        get => _scaling;
+        set => this.RaiseAndSetIfChanged(ref _scaling, value);
     }
 
     /// <summary>
@@ -415,8 +445,15 @@ public class SkinItemViewModel : ViewModel<SkinItemViewModel>, IDisposable
         get => _previewImage;
         set
         {
-            this.RaiseAndSetIfChanged(ref _previewImage, value);
-            this.OnPropertyChanged(nameof(PreviewAvaloniaImage));
+            var oldPreview = _previewImage;
+            if (this.RaiseAndSetIfChanged(ref _previewImage, value))
+            {
+                if (oldPreview != null)
+                {
+                    oldPreview.Dispose();
+                }
+                this.OnPropertyChanged(nameof(PreviewAvaloniaImage));
+            }
         }
     }
 
