@@ -20,6 +20,12 @@ public partial class PreviewWindow : Window
         InitializeViewModel();
     }
 
+    protected override void OnOpened(EventArgs e)
+    {
+        this.PositionChanged += (_, p) => _viewModel.UpdateScaling(p.Point);
+        base.OnOpened(e);
+    }
+
     public PreviewWindow(string filePath)
     {
         _filePath = filePath;
@@ -35,9 +41,10 @@ public partial class PreviewWindow : Window
         {
             var timeProvider = new SystemTimeProvider();
             var dialogService = new AvaloniaService();
+            var avaScreens = new AvaloniaScreens(Screens);
             
             var initialDirectory = GetInitialDirectory();
-            _viewModel = new PreviewWindowViewModel(timeProvider, dialogService, initialDirectory);
+            _viewModel = new PreviewWindowViewModel(timeProvider, dialogService, initialDirectory, avaScreens);
             DataContext = _viewModel;
         }
         catch (Exception ex)

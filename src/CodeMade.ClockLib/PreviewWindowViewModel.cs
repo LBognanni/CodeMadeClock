@@ -28,6 +28,7 @@ public class PreviewWindowViewModel : ViewModel<PreviewWindowViewModel>, ITimePr
     private readonly Dictionary<string, string> _skinFilePaths; // DisplayName -> FilePath
     private IFileReader? _currentFileReader;
     private IFontCache? _currentFontCache;
+    private IScreenProvider _screenProvider;
     private int _previewWidth;
     private int _previewHeight;
     private bool _isUpdatingPreview;
@@ -138,18 +139,19 @@ public class PreviewWindowViewModel : ViewModel<PreviewWindowViewModel>, ITimePr
         return previewLocalTime.InZoneStrictly(DateTimeZoneProviders.Tzdb.GetSystemDefault()).ToInstant();
     }
 
-    public PreviewWindowViewModel(ITimeProvider timeProvider, IDialogService dialogService, string file) 
-        : this(timeProvider, dialogService, file, new FileWatcher())
+    public PreviewWindowViewModel(ITimeProvider timeProvider, IDialogService dialogService, string file, IScreenProvider screenProvider) 
+        : this(timeProvider, dialogService, file, new FileWatcher(), screenProvider)
     {
     }
 
-    public PreviewWindowViewModel(ITimeProvider timeProvider, IDialogService dialogService, string file, IFileWatcher fileWatcher)
+    public PreviewWindowViewModel(ITimeProvider timeProvider, IDialogService dialogService, string file, IFileWatcher fileWatcher, IScreenProvider screenProvider)
     {
         _dialogService = dialogService;
         _fileWatcher = fileWatcher;
         _logText = string.Empty;
         _previewTime = new TimeSpan(10, 10, 25); // Default to 10:10:25
         _skinFilePaths = new Dictionary<string, string>();
+        _screenProvider = screenProvider;
 
         AvailableSkins = new List<string>();
         BackgroundOptions = new List<string>
@@ -181,6 +183,7 @@ public class PreviewWindowViewModel : ViewModel<PreviewWindowViewModel>, ITimePr
             x => x.PreviewWidth,
             x => x.PreviewHeight,
             x => x.DrawOptimized,
+            x => x.Scaling,
             ((Action)UpdatePreview).WithUIThrottling(TimeSpan.FromMilliseconds(100)));
 
         // Set up reactive updates for loading selected skin
@@ -192,6 +195,14 @@ public class PreviewWindowViewModel : ViewModel<PreviewWindowViewModel>, ITimePr
         LogMessage("Preview window initialized");
     }
 
+    private float _scaling = 1;
+    
+    public float Scaling
+    {
+        get => _scaling;
+        set => this.RaiseAndSetIfChanged(ref _scaling, value);
+    }
+
     /// <summary>
     /// Loads skins from the specified directory.
     /// </summary>
@@ -199,7 +210,7 @@ public class PreviewWindowViewModel : ViewModel<PreviewWindowViewModel>, ITimePr
     {
         var availableSkins = new List<string>();
         _skinFilePaths.Clear();
-        
+
         try
         {
             if (!Directory.Exists(directory))
@@ -210,7 +221,7 @@ public class PreviewWindowViewModel : ViewModel<PreviewWindowViewModel>, ITimePr
 
             // Look for JSON files that might be skin definitions
             var jsonFiles = Directory.GetFiles(directory, "*.json", SearchOption.AllDirectories);
-            
+
             foreach (var file in jsonFiles)
             {
                 try
@@ -307,7 +318,7 @@ public class PreviewWindowViewModel : ViewModel<PreviewWindowViewModel>, ITimePr
             var targetWidth = (int)(PreviewHeight * canvasAspectRatio);
             
             // Use the smaller of targetWidth or PreviewWidth to respect both constraints
-            var actualWidth = Math.Min(targetWidth, PreviewWidth);
+            var actualWidth = (int)(Math.Min(targetWidth, PreviewWidth) * Scaling);
             
             // Generate the preview image
             var bitmap = _drawOptimized switch
@@ -417,10 +428,15 @@ public class PreviewWindowViewModel : ViewModel<PreviewWindowViewModel>, ITimePr
       PreviewHeight = height;
   }
 
-  /// <summary>
-  /// Log levels for categorizing log messages.
-  /// </summary>
-  private enum LogLevel
+    public void UpdateScaling(PixelPoint point)
+    {
+        Scaling = _screenProvider.AllScreens.FirstOrDefault(x => x.Bounds.Contains(point.X, point.Y))?.Scaling ?? 1;
+    }
+
+    /// <summary>
+    /// Log levels for categorizing log messages.
+    /// </summary>
+    private enum LogLevel
     {
         Info,
         Warning,
