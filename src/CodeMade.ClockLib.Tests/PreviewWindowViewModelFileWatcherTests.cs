@@ -4,6 +4,7 @@ using CodeMade.ClockLib.SkinPacks;
 using CodeMade.ClockLib.Tests.TestResources;
 using CodeMade.Graphics.Timed;
 using NodaTime;
+using NSubstitute;
 using NUnit.Framework;
 
 namespace CodeMade.ClockLib.Tests;
@@ -54,7 +55,7 @@ public class PreviewWindowViewModelFileWatcherTests
         """;
         File.WriteAllText(_testSkinFile, testSkinContent);
         
-        _viewModel = new PreviewWindowViewModel(_timeProvider, _dialogService, _testSkinFile, _fileWatcher);
+        _viewModel = new PreviewWindowViewModel(_timeProvider, _dialogService, _testSkinFile, _fileWatcher, Substitute.For<IScreenProvider>());
     }
 
     [TearDown]

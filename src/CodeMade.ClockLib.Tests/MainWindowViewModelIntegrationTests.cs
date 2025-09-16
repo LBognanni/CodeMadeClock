@@ -6,6 +6,7 @@ using CodeMade.ClockLib.SkinPacks;
 using CodeMade.ClockLib.Tests.TestResources;
 using CodeMade.Graphics;
 using NodaTime;
+using NSubstitute;
 using SkiaSharp;
 
 namespace CodeMade.ClockLib.Tests;
@@ -244,7 +245,7 @@ public class MainWindowViewModelIntegrationTests
     {
         var timeProvider = new ManualTimeProvider();
         return (new MainWindowViewModel(settings ?? new FakeSettings(), _skinPackCollection, new FakeTimer(),
-            fixer ?? new FakeLocationFixer(), scheduler: new TestThrottleService(new DefaultDispatcher(), timeProvider),
+            fixer ?? new FakeLocationFixer(), Substitute.For<IScreenProvider>(), scheduler: new TestThrottleService(new DefaultDispatcher(), timeProvider),
             throttleTimeInMs: 1, timeProvider: timeProvider), timeProvider);
     }
 

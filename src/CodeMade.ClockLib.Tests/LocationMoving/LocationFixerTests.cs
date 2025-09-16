@@ -6,14 +6,24 @@ namespace CodeMade.ClockLib.Tests.LocationMoving;
 [TestFixture]
 public class LocationFixerTests
 {
-    private IScreens _mockScreens;
+    private FakeScreenProvider _screens;
     private LocationFixer _locationFixer;
 
     [SetUp]
     public void SetUp()
     {
-        _mockScreens = Substitute.For<IScreens>();
-        _locationFixer = new LocationFixer(_mockScreens);
+        _screens = new FakeScreenProvider();
+        _locationFixer = new LocationFixer(_screens);
+    }
+
+    class FakeScreenProvider : IScreenProvider
+    {
+        public void Set(params Rectangle[] rectangles)
+        {
+            AllScreens = rectangles.Select(r => new Screen(r, 1));
+        }
+        
+        public IEnumerable<Screen> AllScreens { get; set; }
     }
 
     [Test]
@@ -22,9 +32,9 @@ public class LocationFixerTests
         // Arrange
         var location = new Point(100, 100);
         var size = new Size(200, 200);
-        var screen = new Rectangle(0, 0, 1920, 1080);
+        var rect = new Rectangle(0, 0, 1920, 1080);
         
-        _mockScreens.Screens.Returns(new[] { screen });
+        _screens.Set(rect);
 
         // Act
         var result = _locationFixer.FixLocation(location, size);
@@ -41,7 +51,7 @@ public class LocationFixerTests
         var size = new Size(200, 200);
         var screen = new Rectangle(0, 0, 1920, 1080);
         
-        _mockScreens.Screens.Returns(new[] { screen });
+        _screens.Set(screen);
 
         // Act
         var result = _locationFixer.FixLocation(location, size);
@@ -59,7 +69,7 @@ public class LocationFixerTests
         var size = new Size(200, 200);
         var screen = new Rectangle(0, 0, 1920, 1080);
         
-        _mockScreens.Screens.Returns(new[] { screen });
+        _screens.Set(screen);
 
         // Act
         var result = _locationFixer.FixLocation(location, size);
@@ -77,7 +87,7 @@ public class LocationFixerTests
         var size = new Size(200, 200);
         var screen = new Rectangle(0, 0, 1920, 1080);
         
-        _mockScreens.Screens.Returns(new[] { screen });
+        _screens.Set(screen);
 
         // Act
         var result = _locationFixer.FixLocation(location, size);
@@ -95,7 +105,7 @@ public class LocationFixerTests
         var size = new Size(200, 200);
         var screen = new Rectangle(0, 0, 1920, 1080);
         
-        _mockScreens.Screens.Returns(new[] { screen });
+        _screens.Set(screen);
 
         // Act
         var result = _locationFixer.FixLocation(location, size);
@@ -114,7 +124,7 @@ public class LocationFixerTests
         var screen1 = new Rectangle(0, 0, 1920, 1080);
         var screen2 = new Rectangle(1920, 0, 1920, 1080);
         
-        _mockScreens.Screens.Returns(new[] { screen1, screen2 });
+        _screens.Set(screen1, screen2);
 
         // Act
         var result = _locationFixer.FixLocation(location, size);
@@ -133,7 +143,7 @@ public class LocationFixerTests
         var screen1 = new Rectangle(0, 0, 1920, 1080);
         var screen2 = new Rectangle(1920, 0, 1920, 1080);
         
-        _mockScreens.Screens.Returns(new[] { screen1, screen2 });
+        _screens.Set(screen1, screen2);
 
         // Act
         var result = _locationFixer.FixLocation(location, size);
@@ -149,7 +159,7 @@ public class LocationFixerTests
         var location = new Point(100, 100);
         var size = new Size(200, 200);
         
-        _mockScreens.Screens.Returns(Array.Empty<Rectangle>());
+        _screens.Set();
 
         // Act
         var result = _locationFixer.FixLocation(location, size);
