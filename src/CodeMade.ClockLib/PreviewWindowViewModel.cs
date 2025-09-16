@@ -153,7 +153,7 @@ public class PreviewWindowViewModel : ViewModel<PreviewWindowViewModel>, ITimePr
         _skinFilePaths = new Dictionary<string, string>();
         _screenProvider = screenProvider;
 
-        AvailableSkins = new List<string>();
+        _availableSkins = new List<string>();
         BackgroundOptions = new List<string>
         {
             "Transparent",

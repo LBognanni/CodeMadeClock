@@ -93,8 +93,8 @@ public class SettingsViewModel : ViewModel<SettingsViewModel>, ITimeProvider, ID
         _selectedSkin = _settings.SelectedSkin;
         _screenProvider = screenProvider;
 
-        SkinPackList = new List<string>();
-        Skins = new List<SkinItemViewModel>();
+        _skinPackList = new List<string>();
+        _skins = new List<SkinItemViewModel>();
 
         LoadSkinPacks();
 
@@ -411,7 +411,7 @@ public class SkinItemViewModel : ViewModel<SkinItemViewModel>, IDisposable
     private bool _isSelected;
     private float _scaling;
 
-    public Skin Skin { get; set; }
+    public required Skin Skin { get; init; }
 
     /// <summary>
     /// Name of the skin.

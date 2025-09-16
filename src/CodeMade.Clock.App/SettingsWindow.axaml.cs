@@ -22,7 +22,7 @@ public partial class SettingsWindow : Window
     {
         // Window Position is not bindable in XAML.
         // boo :(
-        this.PositionChanged += (_, p) => _viewModel.UpdateDpi(p.Point);
+        this.PositionChanged += (_, p) => _viewModel?.UpdateDpi(p.Point);
         base.OnOpened(e);
     }
 

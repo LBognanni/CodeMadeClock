@@ -22,7 +22,7 @@ public partial class PreviewWindow : Window
 
     protected override void OnOpened(EventArgs e)
     {
-        this.PositionChanged += (_, p) => _viewModel.UpdateScaling(p.Point);
+        this.PositionChanged += (_, p) => _viewModel?.UpdateScaling(p.Point);
         base.OnOpened(e);
     }
 
@@ -54,13 +54,13 @@ public partial class PreviewWindow : Window
         }
     }
 
-    private string? GetInitialDirectory()
+    private string GetInitialDirectory()
     {
         if (!string.IsNullOrEmpty(_filePath))
         {
             if (File.Exists(_filePath))
             {
-                return Path.GetDirectoryName(_filePath);
+                return Path.GetDirectoryName(_filePath)!;
             }
             else if (Directory.Exists(_filePath))
             {

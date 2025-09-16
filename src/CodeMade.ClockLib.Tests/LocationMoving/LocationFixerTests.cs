@@ -18,12 +18,17 @@ public class LocationFixerTests
 
     class FakeScreenProvider : IScreenProvider
     {
+        public FakeScreenProvider()
+        {
+            AllScreens = new List<Screen>();
+        }
+        
         public void Set(params Rectangle[] rectangles)
         {
             AllScreens = rectangles.Select(r => new Screen(r, 1));
         }
         
-        public IEnumerable<Screen> AllScreens { get; set; }
+        public IEnumerable<Screen> AllScreens { get; private set; }
     }
 
     [Test]

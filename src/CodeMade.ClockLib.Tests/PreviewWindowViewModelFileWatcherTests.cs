@@ -93,7 +93,7 @@ public class PreviewWindowViewModelFileWatcherTests
     public void Dispose_ShouldUnsubscribeFromFileWatcher()
     {
         // Act
-        _viewModel.Dispose();
+        _viewModel?.Dispose();
         
         Assert.IsFalse(_fileWatcher?.IsWatching);
     }
