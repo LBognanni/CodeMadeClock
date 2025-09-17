@@ -31,7 +31,7 @@ public abstract class TimedText : TimedLayer
     /// <summary>
     /// Color of the text. It should be a simple color, gradients are not supported.
     /// </summary>
-    /// <see cref="CodeMade.Graphics.ColorParser"/>
+    /// <see cref="CodeMade.Graphics.Colors"/>
     public string Color { get => _textShape.Color ; set => _textShape.Color  = value; }
 
     /// <summary>

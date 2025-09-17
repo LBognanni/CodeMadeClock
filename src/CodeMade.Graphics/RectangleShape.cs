@@ -76,7 +76,7 @@ public class RectangleShape : IShape
 
         var rect = new SKRect((float)Left, (float)Top, (float)(Left + Width), (float)(Top + Height));
 
-        using var paint = ColorParser.ParseColor(Color, rect);
+        using var paint = Colors.ParseColor(Color, rect);
         paint.Style = SKPaintStyle.Fill;
         paint.IsAntialias = Smooth || CornerRadius > 0;
 

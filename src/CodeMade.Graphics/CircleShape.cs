@@ -65,7 +65,7 @@ public class CircleShape : IShape
         var rect = new SKRect(center.X - (float)Radius, center.Y - (float)Radius, 
                              center.X + (float)Radius, center.Y + (float)Radius);
 
-        using var paint = ColorParser.ParseColor(Color, rect);
+        using var paint = Colors.ParseColor(Color, rect);
         paint.Style = SKPaintStyle.Fill;
         paint.IsAntialias = true;
 

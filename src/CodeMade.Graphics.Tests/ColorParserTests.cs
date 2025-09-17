@@ -3,7 +3,7 @@ using SkiaSharp;
 namespace CodeMade.Graphics.Tests;
 
 [TestFixture]
-public class ColorParserTests
+public class ColorsTests
 {
     private SKRect _bounds;
 
@@ -17,7 +17,7 @@ public class ColorParserTests
     public void ParseColor_WithNullString_ShouldReturnTransparentPaint()
     {
         // Act
-        using var result = ColorParser.ParseColor(null, _bounds);
+        using var result = Colors.ParseColor(null, _bounds);
 
         // Assert
         Assert.That(result.Color, Is.EqualTo(SKColors.Transparent));
@@ -28,7 +28,7 @@ public class ColorParserTests
     public void ParseColor_WithEmptyString_ShouldReturnTransparentPaint()
     {
         // Act
-        using var result = ColorParser.ParseColor("", _bounds);
+        using var result = Colors.ParseColor("", _bounds);
 
         // Assert
         Assert.That(result.Color, Is.EqualTo(SKColors.Transparent));
@@ -39,7 +39,7 @@ public class ColorParserTests
     public void ParseColor_WithHexColor_ShouldReturnPaintWithCorrectColor()
     {
         // Act
-        using var result = ColorParser.ParseColor("#ff0000", _bounds);
+        using var result = Colors.ParseColor("#ff0000", _bounds);
 
         // Assert
         Assert.That(result.Color, Is.EqualTo(new SKColor(255, 0, 0, 255)));
@@ -50,7 +50,7 @@ public class ColorParserTests
     public void ParseColor_WithNamedColor_ShouldReturnPaintWithCorrectColor()
     {
         // Act
-        using var result = ColorParser.ParseColor("red", _bounds);
+        using var result = Colors.ParseColor("red", _bounds);
 
         // Assert
         Assert.That(result.Color, Is.EqualTo(SKColors.Red));
@@ -65,7 +65,7 @@ public class ColorParserTests
     public void ParseHexColor_WithFullHexColors_ShouldReturnCorrectColor(string hex, byte r, byte g, byte b, byte a)
     {
         // Act
-        var result = ColorParser.ParseHexColor(hex);
+        var result = Colors.ParseHexColor(hex);
 
         // Assert
         Assert.That(result.Red, Is.EqualTo(r));
@@ -82,7 +82,7 @@ public class ColorParserTests
     public void ParseHexColor_WithShortHexColors_ShouldReturnCorrectColor(string hex, byte r, byte g, byte b, byte a)
     {
         // Act
-        var result = ColorParser.ParseHexColor(hex);
+        var result = Colors.ParseHexColor(hex);
 
         // Assert
         Assert.That(result.Red, Is.EqualTo(r));
@@ -97,7 +97,7 @@ public class ColorParserTests
     public void ParseHexColor_WithAlphaChannel_ShouldReturnCorrectColor(string hex, byte r, byte g, byte b, byte a)
     {
         // Act
-        var result = ColorParser.ParseHexColor(hex);
+        var result = Colors.ParseHexColor(hex);
 
         // Assert
         Assert.That(result.Red, Is.EqualTo(r));
@@ -112,7 +112,7 @@ public class ColorParserTests
     public void ParseHexColor_WithShortAlphaChannel_ShouldReturnCorrectColor(string hex, byte r, byte g, byte b, byte a)
     {
         // Act
-        var result = ColorParser.ParseHexColor(hex);
+        var result = Colors.ParseHexColor(hex);
 
         // Assert
         Assert.That(result.Red, Is.EqualTo(r));
@@ -128,7 +128,7 @@ public class ColorParserTests
     public void ParseHexColor_WithInvalidHex_ShouldReturnTransparent(string hex)
     {
         // Act
-        var result = ColorParser.ParseHexColor(hex);
+        var result = Colors.ParseHexColor(hex);
 
         // Assert
         Assert.That(result, Is.EqualTo(SKColors.Transparent));
@@ -146,7 +146,7 @@ public class ColorParserTests
     public void ParseNamedColor_WithValidNames_ShouldReturnCorrectColor(string colorName)
     {
         // Act
-        var result = ColorParser.ParseNamedColor(colorName);
+        var result = Colors.ParseNamedColor(colorName);
 
         // Assert
         Assert.That(result, Is.Not.EqualTo(SKColors.Empty));
@@ -175,7 +175,7 @@ public class ColorParserTests
     public void ParseNamedColor_WithDifferentCasing_ShouldReturnCorrectColor(string colorName)
     {
         // Act
-        var result = ColorParser.ParseNamedColor(colorName);
+        var result = Colors.ParseNamedColor(colorName);
 
         // Assert
         Assert.That(result, Is.Not.EqualTo(SKColors.Empty));
@@ -191,7 +191,7 @@ public class ColorParserTests
     public void ParseNamedColor_WithAlternativeSpellings_ShouldReturnCorrectColor(string colorName)
     {
         // Act
-        var result = ColorParser.ParseNamedColor(colorName);
+        var result = Colors.ParseNamedColor(colorName);
 
         // Assert
         Assert.That(result, Is.Not.EqualTo(SKColors.Empty));
@@ -205,7 +205,7 @@ public class ColorParserTests
     public void ParseNamedColor_WithInvalidNames_ShouldReturnTransparent(string colorName)
     {
         // Act
-        var result = ColorParser.ParseNamedColor(colorName);
+        var result = Colors.ParseNamedColor(colorName);
 
         // Assert
         Assert.That(result, Is.EqualTo(SKColors.Transparent));
@@ -215,11 +215,11 @@ public class ColorParserTests
     public void ParseColor_WithValidHexAndNamedColors_ShouldReturnSameResults()
     {
         // Act
-        using var hexRed = ColorParser.ParseColor("#ff0000", _bounds);
-        using var namedRed = ColorParser.ParseColor("red", _bounds);
+        using var hexRed = Colors.ParseColor("#ff0000", _bounds);
+        using var namedRed = Colors.ParseColor("red", _bounds);
         
-        using var hexBlue = ColorParser.ParseColor("#0000ff", _bounds);
-        using var namedBlue = ColorParser.ParseColor("blue", _bounds);
+        using var hexBlue = Colors.ParseColor("#0000ff", _bounds);
+        using var namedBlue = Colors.ParseColor("blue", _bounds);
 
         // Assert
         Assert.That(hexRed.Color, Is.EqualTo(namedRed.Color));
@@ -230,7 +230,7 @@ public class ColorParserTests
     public void ParseColor_WithLinearGradient_ShouldReturnPaintWithShader()
     {
         // Act
-        using var result = ColorParser.ParseColor("0-red-blue", _bounds);
+        using var result = Colors.ParseColor("0-red-blue", _bounds);
 
         // Assert
         Assert.That(result.Shader, Is.Not.Null);
@@ -241,7 +241,7 @@ public class ColorParserTests
     public void ParseColor_WithLinearGradient_MultipleColors_ShouldReturnPaintWithShader()
     {
         // Act
-        using var result = ColorParser.ParseColor("45-red-green-blue", _bounds);
+        using var result = Colors.ParseColor("45-red-green-blue", _bounds);
 
         // Assert
         Assert.That(result.Shader, Is.Not.Null);
@@ -252,7 +252,7 @@ public class ColorParserTests
     public void ParseColor_WithLinearGradient_HexColors_ShouldReturnPaintWithShader()
     {
         // Act
-        using var result = ColorParser.ParseColor("90-#ff0000-#0000ff", _bounds);
+        using var result = Colors.ParseColor("90-#ff0000-#0000ff", _bounds);
 
         // Assert
         Assert.That(result.Shader, Is.Not.Null);
@@ -263,7 +263,7 @@ public class ColorParserTests
     public void ParseColor_WithInvalidGradient_TooFewColors_ShouldReturnSolidColor()
     {
         // Act
-        using var result = ColorParser.ParseColor("45-red", _bounds);
+        using var result = Colors.ParseColor("45-red", _bounds);
 
         // Assert
         Assert.That(result.Shader, Is.Null);
@@ -274,7 +274,7 @@ public class ColorParserTests
     public void ParseColor_WithInvalidGradient_NonNumericAngle_ShouldReturnSolidColor()
     {
         // Act
-        using var result = ColorParser.ParseColor("abc-red-blue", _bounds);
+        using var result = Colors.ParseColor("abc-red-blue", _bounds);
 
         // Assert
         Assert.That(result.Shader, Is.Null);
@@ -285,17 +285,17 @@ public class ColorParserTests
     public void ParseSolidColor_ShouldReturnCorrectColor()
     {
         // Act & Assert
-        Assert.That(ColorParser.ParseSolidColor("#ff0000"), Is.EqualTo(new SKColor(255, 0, 0, 255)));
-        Assert.That(ColorParser.ParseSolidColor("red"), Is.EqualTo(SKColors.Red));
-        Assert.That(ColorParser.ParseSolidColor(null), Is.EqualTo(SKColors.Transparent));
-        Assert.That(ColorParser.ParseSolidColor(""), Is.EqualTo(SKColors.Transparent));
+        Assert.That(Colors.ParseSolidColor("#ff0000"), Is.EqualTo(new SKColor(255, 0, 0, 255)));
+        Assert.That(Colors.ParseSolidColor("red"), Is.EqualTo(SKColors.Red));
+        Assert.That(Colors.ParseSolidColor(null), Is.EqualTo(SKColors.Transparent));
+        Assert.That(Colors.ParseSolidColor(""), Is.EqualTo(SKColors.Transparent));
     }
 
     [Test]
     public void ParseColor_WithRadialGradient_CenterPosition_ShouldReturnPaintWithShader()
     {
         // Act
-        using var result = ColorParser.ParseColor("(0.5,0.5)-red-green-blue", _bounds);
+        using var result = Colors.ParseColor("(0.5,0.5)-red-green-blue", _bounds);
 
         // Assert
         Assert.That(result.Shader, Is.Not.Null);
@@ -305,7 +305,7 @@ public class ColorParserTests
     public void ParseColor_WithRadialGradient_WithSize_ShouldReturnPaintWithShader()
     {
         // Act
-        using var result = ColorParser.ParseColor("(0.5,0,2)-#fff-#000", _bounds);
+        using var result = Colors.ParseColor("(0.5,0,2)-#fff-#000", _bounds);
 
         // Assert
         Assert.That(result.Shader, Is.Not.Null);
@@ -315,7 +315,7 @@ public class ColorParserTests
     public void ParseColor_WithRadialGradient_TwoColors_ShouldReturnPaintWithShader()
     {
         // Act
-        using var result = ColorParser.ParseColor("(0.75,0.25)-white-black", _bounds);
+        using var result = Colors.ParseColor("(0.75,0.25)-white-black", _bounds);
 
         // Assert
         Assert.That(result.Shader, Is.Not.Null);
@@ -325,7 +325,7 @@ public class ColorParserTests
     public void ParseColor_WithInvalidRadialGradient_MissingClosingParen_ShouldReturnSolidColor()
     {
         // Act
-        using var result = ColorParser.ParseColor("(0.5,0.5-red-blue", _bounds);
+        using var result = Colors.ParseColor("(0.5,0.5-red-blue", _bounds);
 
         // Assert
         Assert.That(result.Shader, Is.Null);
@@ -338,7 +338,7 @@ public class ColorParserTests
         // Act & Assert
         Assert.Throws<ArgumentException>(() => 
         {
-            using var result = ColorParser.ParseColor("(abc,0.5)-red-blue", _bounds);
+            using var result = Colors.ParseColor("(abc,0.5)-red-blue", _bounds);
         });
     }
 
@@ -348,7 +348,7 @@ public class ColorParserTests
         // Act & Assert
         Assert.Throws<ArgumentException>(() => 
         {
-            using var result = ColorParser.ParseColor("(0.5)-red-blue", _bounds);
+            using var result = Colors.ParseColor("(0.5)-red-blue", _bounds);
         });
     }
 
@@ -356,7 +356,7 @@ public class ColorParserTests
     public void ParseColor_WithConicalGradient_BasicFormat_ShouldReturnPaintWithShader()
     {
         // Act
-        using var result = ColorParser.ParseColor("c-red-green-blue", _bounds);
+        using var result = Colors.ParseColor("c-red-green-blue", _bounds);
 
         // Assert
         Assert.That(result.Shader, Is.Not.Null);
@@ -366,7 +366,7 @@ public class ColorParserTests
     public void ParseColor_WithConicalGradient_WithSmoothTransition_ShouldReturnPaintWithShader()
     {
         // Act
-        using var result = ColorParser.ParseColor("c-red-green-blue-red", _bounds);
+        using var result = Colors.ParseColor("c-red-green-blue-red", _bounds);
 
         // Assert
         Assert.That(result.Shader, Is.Not.Null);
@@ -376,7 +376,7 @@ public class ColorParserTests
     public void ParseColor_WithConicalGradient_WithCenter_ShouldReturnPaintWithShader()
     {
         // Act
-        using var result = ColorParser.ParseColor("c-(.75,.25)-#fff-#000", _bounds);
+        using var result = Colors.ParseColor("c-(.75,.25)-#fff-#000", _bounds);
 
         // Assert
         Assert.That(result.Shader, Is.Not.Null);
@@ -386,7 +386,7 @@ public class ColorParserTests
     public void ParseColor_WithConicalGradient_WithCenterAndAngle_ShouldReturnPaintWithShader()
     {
         // Act
-        using var result = ColorParser.ParseColor("c-(.5,.5)-45-#fff-#000", _bounds);
+        using var result = Colors.ParseColor("c-(.5,.5)-45-#fff-#000", _bounds);
 
         // Assert
         Assert.That(result.Shader, Is.Not.Null);
@@ -396,7 +396,7 @@ public class ColorParserTests
     public void ParseColor_WithConicalGradient_WithAngleOnly_ShouldReturnPaintWithShader()
     {
         // Act
-        using var result = ColorParser.ParseColor("c-90-red-blue", _bounds);
+        using var result = Colors.ParseColor("c-90-red-blue", _bounds);
 
         // Assert
         Assert.That(result.Shader, Is.Not.Null);
@@ -406,7 +406,7 @@ public class ColorParserTests
     public void ParseColor_WithConicalGradient_AlternativeFormat_ShouldReturnPaintWithShader()
     {
         // Act
-        using var result = ColorParser.ParseColor("c(.5,.5)-red-blue", _bounds);
+        using var result = Colors.ParseColor("c(.5,.5)-red-blue", _bounds);
 
         // Assert
         Assert.That(result.Shader, Is.Not.Null);
@@ -418,7 +418,7 @@ public class ColorParserTests
         // Act & Assert
         Assert.Throws<ArgumentException>(() => 
         {
-            using var result = ColorParser.ParseColor("c-(abc,0.5)-red-blue", _bounds);
+            using var result = Colors.ParseColor("c-(abc,0.5)-red-blue", _bounds);
         });
     }
 
@@ -428,7 +428,7 @@ public class ColorParserTests
         // Act & Assert
         Assert.Throws<ArgumentException>(() => 
         {
-            using var result = ColorParser.ParseColor("c-(0.5,0.5-red-blue", _bounds);
+            using var result = Colors.ParseColor("c-(0.5,0.5-red-blue", _bounds);
         });
     }
 
@@ -438,7 +438,7 @@ public class ColorParserTests
         // Act & Assert
         Assert.Throws<ArgumentException>(() => 
         {
-            using var result = ColorParser.ParseColor("c-(0.5,0.5,0.3)-red-blue", _bounds);
+            using var result = Colors.ParseColor("c-(0.5,0.5,0.3)-red-blue", _bounds);
         });
     }
 
@@ -446,7 +446,7 @@ public class ColorParserTests
     public void ParseColor_WithInvalidConicalGradient_JustC_ShouldReturnSolidColor()
     {
         // Act
-        using var result = ColorParser.ParseColor("c", _bounds);
+        using var result = Colors.ParseColor("c", _bounds);
 
         // Assert
         Assert.That(result.Shader, Is.Null);
@@ -459,7 +459,7 @@ public class ColorParserTests
         // Act & Assert
         Assert.Throws<ArgumentException>(() => 
         {
-            using var result = ColorParser.ParseColor("c-90-red", _bounds);
+            using var result = Colors.ParseColor("c-90-red", _bounds);
         });
     }
 }

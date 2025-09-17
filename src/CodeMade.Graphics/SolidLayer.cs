@@ -55,7 +55,7 @@ public class SolidLayer : Layer
         // Draw background color if specified
         if (!string.IsNullOrEmpty(BackgroundColor) && BackgroundColor != "transparent")
         {
-            var paint = ColorParser.ParseColor(BackgroundColor, canvas.LocalClipBounds);
+            var paint = Colors.ParseColor(BackgroundColor, canvas.LocalClipBounds);
 
             // Fill the entire canvas with the background color
             canvas.DrawPaint(paint);

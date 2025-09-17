@@ -8,7 +8,7 @@ namespace CodeMade.Graphics.Timed.TimedText;
 /// 
 /// Shares the same properties as the TextShape, however the `Text` property is ignored.
 /// </summary>
-/// <see cref="CodeMade.ScriptedGraphics.TextShape"/>"/>
+/// <see cref="CodeMade.Graphics.TextShape"/>"/>
 /// <example>
 ///	{	
 ///	    "$type": "HourText",

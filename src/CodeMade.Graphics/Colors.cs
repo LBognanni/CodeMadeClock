@@ -7,7 +7,7 @@ namespace CodeMade.Graphics;
 /// <summary>
 /// Provides static methods for parsing color strings into SKPaint objects.
 /// </summary>
-public static class ColorParser
+public static class Colors
 {
     /// <summary>
     /// Parses a color string into an SKPaint with appropriate color or gradient.

@@ -112,7 +112,7 @@ public class TextShape : IShape
         using var font = new SKFont(typeface, FontSize);
         using var paint = new SKPaint
         {
-            Color = ColorParser.ParseSolidColor(Color),
+            Color = Colors.ParseSolidColor(Color),
             IsAntialias = true
         };
 

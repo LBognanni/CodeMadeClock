@@ -75,7 +75,7 @@ public class Shape : IShape
         path.Close(); // Close the path to form a complete shape
 
         var bounds = path.Bounds;
-        using var paint = ColorParser.ParseColor(Color, bounds);
+        using var paint = Colors.ParseColor(Color, bounds);
         paint.Style = SKPaintStyle.Fill;
         paint.IsAntialias = true;
 
