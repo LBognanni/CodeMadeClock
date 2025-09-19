@@ -13,37 +13,37 @@ This is because the rectangle will be drawn 12 times, each time rotated by 30 de
 ## Properties
 ### RepeatCount
 
-Number of times the content will be repeated
+Number of times the content will be repeated.
 
 
 
 ### RepeatRotate
 
-The angle(deg) at which to repeat the contents
+The angle(deg) at which to repeat the contents.
 
 
 
 ### Start
 
-The angle(deg) at which to start repeating the contents 
+The angle(deg) at which to start repeating the contents.
 
 
 
 ### Shapes
 
-A list of all the shapes contained in this layer
+A list of all the shapes contained in this layer.
 
 
 
 ### Rotate
 
-Layer rotation, in degrees
+Layer rotation, in degrees.
 
 
 
 ### Offset
 
-Layer offset in Canvas Units
+Layer offset in Canvas Units.
 
 
 

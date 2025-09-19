@@ -7,6 +7,19 @@ namespace CodeMade.Graphics;
 /// Represents the base container of Shapes.
 /// Because a Layer is also a Shape, layers can contain other layers.
 /// </summary>
+/// <example>
+/// {
+///     "$type": "Layer",
+///     "Rotate": 45.2,
+///     "Offset": {
+///         "X": 30,
+///         "Y": 0
+///     },
+///     "Shapes": [
+///         // ... shapes ...
+///     ]
+/// }
+/// </example>
 public class Layer : IShape
 {
     private static int _counter = 0;
@@ -27,6 +40,7 @@ public class Layer : IShape
     /// <summary>
     /// Layer offset in Canvas Units.
     /// </summary>
+    /// <see cref="Canvas"/>
     public Vertex Offset { get; set; } = new Vertex();
 
     /// <summary>
@@ -93,9 +107,6 @@ public class Layer : IShape
         canvas.Save();
     }
 
-    /// <summary>
-    /// Gets the bounding rectangle of the layer.
-    /// </summary>
     public virtual SKRect Bounds
     {
         get

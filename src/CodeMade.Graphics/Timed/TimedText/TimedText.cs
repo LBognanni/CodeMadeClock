@@ -4,6 +4,9 @@ using SkiaSharp;
 
 namespace CodeMade.Graphics.Timed.TimedText;
 
+/// <summary>
+/// For internal use only
+/// </summary>
 public abstract class TimedText : TimedLayer
 {
     private TextShape _textShape;

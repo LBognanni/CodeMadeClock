@@ -8,7 +8,7 @@ namespace CodeMade.Graphics.Timed.TimedText;
 /// 
 /// Shares the same properties as the TextShape, however the `Text` property is ignored.
 /// </summary>
-/// <see cref="CodeMade.ScriptedGraphics.TextShape"/>"/>
+/// <see cref="CodeMade.Graphics.TextShape"/>"/>
 /// <example>
 ///	{	
 ///	    "$type": "MinuteText",
@@ -22,6 +22,7 @@ namespace CodeMade.Graphics.Timed.TimedText;
 ///     }
 ///	},
 /// </example>
+/// <inheritdoc cref="TimedText"/>
 public class MinuteText : TimedText
 {
     public MinuteText(IFontCache fontCache) : base(fontCache)

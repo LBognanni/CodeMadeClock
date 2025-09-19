@@ -15,6 +15,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "CodeMade.Clock.App", "CodeM
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "CodeMade.Clock.App.Tests", "CodeMade.Clock.App.Tests\CodeMade.Clock.App.Tests.csproj", "{B7D4A1F2-8E6C-4C7A-9F5D-1A2B3C4D5E6F}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MakeDocs", "..\scripts\MakeDocs\MakeDocs.csproj", "{F47D5866-287B-418C-A190-5E3CFCFE3BC6}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -48,5 +50,9 @@ Global
 		{B7D4A1F2-8E6C-4C7A-9F5D-1A2B3C4D5E6F}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{B7D4A1F2-8E6C-4C7A-9F5D-1A2B3C4D5E6F}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{B7D4A1F2-8E6C-4C7A-9F5D-1A2B3C4D5E6F}.Release|Any CPU.Build.0 = Release|Any CPU
+		{F47D5866-287B-418C-A190-5E3CFCFE3BC6}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{F47D5866-287B-418C-A190-5E3CFCFE3BC6}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{F47D5866-287B-418C-A190-5E3CFCFE3BC6}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{F47D5866-287B-418C-A190-5E3CFCFE3BC6}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 EndGlobal

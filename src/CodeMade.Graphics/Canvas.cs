@@ -6,7 +6,21 @@ namespace CodeMade.Graphics;
 /// <summary>
 /// This is the starting block of any rendered image. It contains one or more layers, which in turn contain various shapes
 /// that make up the final image.
+/// 
+/// Most importantly, it defines the Width and Height properties, which represent the Canvas Units that are used everywhere else. 
+/// Canvas Units don't necessarily match with pixels because skins can be rendered at any size.
+/// 
+/// There is no need to specify $type because Canvas is only to be used as the root element.
 /// </summary>
+/// <example>
+/// {
+///     "Width": 101,
+///     "Height": 101,
+///     "Layers": [
+///        // ... layers ...
+///     ]
+/// }
+/// </example>
 public class Canvas
 {
     /// <summary>
@@ -24,6 +38,10 @@ public class Canvas
     /// <summary>
     /// A collection of layers that make up the image.
     /// </summary>
+    /// <see cref="Layer" />
+    /// <see cref="SolidLayer"/>
+    /// <see cref="GaussianBlurLayer"/>
+    /// <see cref="RotateRepeatLayer"/>
     public List<Layer> Layers { get; set; } = new List<Layer>();
 
     /// <summary>

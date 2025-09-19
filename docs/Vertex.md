@@ -1,19 +1,19 @@
 # Vertex
 
-A point
+Represents a point with X and Y coordinates.
 
 
 
 ## Properties
 ### X
 
-X Coordinate
+X Coordinate.
 
 
 
 ### Y
 
-Y Coordinate
+Y Coordinate.
 
 
 

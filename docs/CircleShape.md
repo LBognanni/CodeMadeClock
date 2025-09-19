@@ -7,14 +7,14 @@ Represents a circle with position, radius and color
 ## Properties
 ### Position
 
-Represents the center of the circle
+Represents the center of the circle.
 
 
 
 See [Vertex](Vertex.md)
 ### Radius
 
-Circle radius
+Circle radius.
 
 
 

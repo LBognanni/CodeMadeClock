@@ -3,13 +3,25 @@ using SkiaSharp;
 namespace CodeMade.Graphics;
 
 /// <summary>
-/// A circle shape that can be drawn on a canvas.
+/// Represents a circle with position, radius and color
 /// </summary>
+/// <example>
+/// {
+///     "$type": "CircleShape",
+///     "Position": {
+///         "X": 49,
+///         "Y": 49
+///     },
+///     "Radius": 43,
+///     "Color": "30-#59fb-#358b"
+/// }
+/// </example>
 public class CircleShape : IShape
 {
     /// <summary>
     /// Represents the center of the circle.
     /// </summary>
+    /// <see cref="Vertex"/>
     public Vertex Position { get; set; } = new();
 
     /// <summary>
@@ -20,6 +32,7 @@ public class CircleShape : IShape
     /// <summary>
     /// Circle color. Can be a solid color or a gradient.
     /// </summary>
+    /// <see cref="Colors"/>
     public string Color { get; set; } = "black";
 
     /// <summary>
@@ -72,9 +85,6 @@ public class CircleShape : IShape
         canvas.DrawCircle(center, (float)Radius, paint);
     }
 
-    /// <summary>
-    /// Gets the bounding rectangle of the shape.
-    /// </summary>
     public SKRect Bounds => new SKRect((float)(Position.X - Radius), (float)(Position.Y - Radius), 
                                       (float)(Position.X + Radius), (float)(Position.Y + Radius));
 }

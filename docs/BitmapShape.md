@@ -3,6 +3,7 @@
 Draws a rectangle containing the specified image
 
 
+See [RectangleShape](RectangleShape.md)
 
 ## Properties
 ### Path

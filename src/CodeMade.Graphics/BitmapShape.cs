@@ -17,6 +17,7 @@ namespace CodeMade.Graphics;
 ///     "Height": 86
 /// }
 /// </example>
+/// <see cref="RectangleShape"/>
 public class BitmapShape : RectangleShape
 {
     private readonly IFileReader? _fileReader;

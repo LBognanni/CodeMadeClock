@@ -27,19 +27,19 @@ If set to `true`, the layer's rotation will be updated more frequently
 
 ### Shapes
 
-A list of all the shapes contained in this layer
+A list of all the shapes contained in this layer.
 
 
 
 ### Rotate
 
-Layer rotation, in degrees
+Layer rotation, in degrees.
 
 
 
 ### Offset
 
-Layer offset in Canvas Units
+Layer offset in Canvas Units.
 
 
 

@@ -3,6 +3,12 @@ namespace CodeMade.Graphics;
 /// <summary>
 /// Represents a point with X and Y coordinates.
 /// </summary>
+/// <example>
+/// {
+///     "X": 20,
+///     "Y": 33.5
+/// }
+/// </example>
 public class Vertex
 {
     /// <summary>

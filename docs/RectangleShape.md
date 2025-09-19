@@ -1,44 +1,44 @@
 # RectangleShape
 
-A rectangle
+A rectangle shape that can be drawn on a canvas.
 
 
 
 ## Properties
 ### Left
 
-X coordinate of the leftmost side
+X coordinate of the leftmost side.
 
 
 
 ### Top
 
-Y coordinate of the top side
+Y coordinate of the top side.
 
 
 
 ### Width
 
-Width of the rectangle
+Width of the rectangle.
 
 
 
 ### Height
 
-Height of the rectangle
+Height of the rectangle.
 
 
 
 ### Color
 
-Fill color
+Fill color.
 
 
 
 See [Colors](Colors.md)
 ### Smooth
 
-True to enable anti-aliasing on this rectangle. Set this to `true` if the rectangle is going to be rotated. 
+True to enable anti-aliasing on this rectangle. Set this to true if the rectangle is going to be rotated.
 
 
 

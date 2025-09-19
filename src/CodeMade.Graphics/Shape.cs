@@ -9,11 +9,19 @@ namespace CodeMade.Graphics;
 /// <summary>
 /// A generic shape composed of a series of points.
 /// </summary>
+/// <example>
+/// {
+///     "$type": "Shape",
+///     "Color": "#8bf",
+///     "Path": "-1.75,6.5 -1.75,-20.5 1.75,-20.5 1.75,6.5"
+/// }
+/// </example>
 public class Shape : IShape
 {
     /// <summary>
     /// Fill color or gradient.
     /// </summary>
+    /// <see cref="Colors"/>
     public string Color { get; set; } = "black";
 
     /// <summary>

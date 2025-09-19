@@ -56,7 +56,7 @@ public class NumbersLayer : Layer
     /// <summary>
     /// Text color. Cannot be a gradient.
     /// </summary>
-    /// <see cref="CodeMade.ScriptedGraphics.Colors.Colors"/>
+    /// <see cref="CodeMade.Graphics.Colors"/>
     public required string Color { get; set; }
 
     /// <summary>

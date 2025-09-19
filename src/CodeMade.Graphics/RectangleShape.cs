@@ -5,6 +5,16 @@ namespace CodeMade.Graphics;
 /// <summary>
 /// A rectangle shape that can be drawn on a canvas.
 /// </summary>
+/// <example>
+/// {
+///     "$type": "RectangleShape",
+///     "Left": -1.5,
+///     "Top": -60,
+///     "Width": 3,
+///     "Height": 11,
+///     "Color": "#0008"
+/// }
+/// </example>
 public class RectangleShape : IShape
 {
     /// <summary>
@@ -30,6 +40,7 @@ public class RectangleShape : IShape
     /// <summary>
     /// Fill color.
     /// </summary>
+    /// <see cref="Colors"/>
     public string Color { get; set; } = "black";
 
     /// <summary>

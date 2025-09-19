@@ -3,3 +3,6 @@ obj
 *.received.*
 *.user
 .idea
+output
+.version
+src/CodeMade.Graphics/CodeMade.Graphics.xml

@@ -14,6 +14,7 @@ namespace CodeMade.Graphics.Timed.TimedLayers;
 ///     ]
 ///	},
 /// </example>
+/// <inheritdoc cref="TimedLayer"/>
 public class HoursLayer : TimedLayer
 {
     /// <summary>

@@ -5,6 +5,20 @@ namespace CodeMade.Graphics;
 /// <summary>
 /// A circle shape that deletes/clears the circular area on the canvas.
 /// </summary>
+/// <example>
+/// {
+///     "$type": "DeleteCircleShape",
+///     "Position": {
+///         "X": 49,
+///         "Y": 49
+///     },
+///     "Radius": 43
+/// }
+/// </example>
+/// <remarks>
+/// The DeleteCircleShape clears the circular area to transparent, effectively "erasing" any content within the specified radius from the center position. This is useful for creating cutout effects or removing portions of previously drawn content.
+/// </remarks>
+/// <inheritdoc cref="CircleShape"/>
 public class DeleteCircleShape : CircleShape
 {
     /// <summary>
@@ -52,4 +66,10 @@ public class DeleteCircleShape : CircleShape
         canvas.Clear(SKColors.Transparent);
         canvas.Restore();
     }
+
+
+    /// <summary>
+    /// Ignored. Circle color is always transparent for DeleteCircleShape.
+    /// </summary>
+    public new string Color { get; set; } = "transparent";
 }

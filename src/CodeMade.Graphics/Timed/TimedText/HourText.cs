@@ -22,6 +22,7 @@ namespace CodeMade.Graphics.Timed.TimedText;
 ///     }
 ///	},
 /// </example>
+/// <inheritdoc cref="TimedText"/>
 public class HourText : TimedText
 {
     public HourText(IFontCache fontCache) : base(fontCache)

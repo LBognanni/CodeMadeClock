@@ -6,6 +6,20 @@ namespace CodeMade.Graphics;
 /// Draws a string of text at the specified coordinates.
 /// The text will be either printed using a system font specified in FontName or a specific .ttf font file specified in FontFile.
 /// </summary>
+/// <example>
+/// {
+///     "$type": "TextShape",
+///     "Text": "codemade.net",
+///     "Font": "Tahoma",
+///     "FontSize": 6,
+///     "Color": "#cefc",
+///     "Centered": true,
+///     "Position": {
+///         "X": 50,
+///         "Y": 67
+///     }
+/// }
+/// </example>
 public class TextShape : IShape
 {
     private readonly IFontCache _fontCache;

@@ -1,7 +1,6 @@
 # Layer
 
 Represents the base container of Shapes.
-
 Because a Layer is also a Shape, layers can contain other layers.
 
 
@@ -9,19 +8,19 @@ Because a Layer is also a Shape, layers can contain other layers.
 ## Properties
 ### Shapes
 
-A list of all the shapes contained in this layer
+A list of all the shapes contained in this layer.
 
 
 
 ### Rotate
 
-Layer rotation, in degrees
+Layer rotation, in degrees.
 
 
 
 ### Offset
 
-Layer offset in Canvas Units
+Layer offset in Canvas Units.
 
 
 
