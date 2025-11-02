@@ -1,11 +1,11 @@
-using System.ComponentModel;
+using System.Reflection;
 using Avalonia;
 using Avalonia.Media;
 using CodeMade.ClockLib.Reactive;
 using CodeMade.ClockLib.Reactive.Throttling;
 using CodeMade.ClockLib.SkinPacks;
-using CodeMade.Graphics;
 using CodeMade.Graphics.Timed;
+using CommunityToolkit.Mvvm.Input;
 using NodaTime;
 using SkiaSharp;
 
@@ -14,7 +14,7 @@ namespace CodeMade.ClockLib;
 /// <summary>
 /// ViewModel for the SettingsWindow that provides properties for skin pack and skin selection.
 /// </summary>
-public class SettingsViewModel : ViewModel<SettingsViewModel>, ITimeProvider, IDisposable
+public partial class SettingsViewModel : ViewModel<SettingsViewModel>, ITimeProvider, IDisposable
 {
     private readonly ISettings _settings;
     private readonly SkinPackCollection _skinPacks;
@@ -348,15 +348,19 @@ public class SettingsViewModel : ViewModel<SettingsViewModel>, ITimeProvider, ID
     }
 
     public string MidnightExpressUrl => "https://www.buymeacoffee.com/codemade/e/194709";
+    public string GitHubUrl => "https://github.com/LBognanni/CodeMadeClock";
+    public string CodeMadeUrl => "https://codemade.net";
+    public string IssuesUrl => "https://github.com/LBognanni/CodeMadeClock/issues";
+    public string BuyMeACoffeeUrl => "https://buymeacoffee.com/codemade";
+    public string Version => "Version " +
+                             (Assembly.GetExecutingAssembly().GetName().Version?.ToString() ?? "Development");
+    public string? HasUpdateText { get; }
 
-    /// <summary>
-    /// Opens the skin packs download page.
-    /// </summary>
-    public void OpenDownloadPage()
+
+    private void OpenUrl(string url)
     {
         try
         {
-            var url = MidnightExpressUrl;
             var psi = new System.Diagnostics.ProcessStartInfo(url)
             {
                 UseShellExecute = true
@@ -365,9 +369,31 @@ public class SettingsViewModel : ViewModel<SettingsViewModel>, ITimeProvider, ID
         }
         catch (Exception ex)
         {
-            Console.WriteLine($"Error opening download page: {ex.Message}");
+            Console.WriteLine($"Error opening {url}: {ex.Message}");
         }
     }
+    
+    /// <summary>
+    /// Opens the Midnight Express download page.
+    /// </summary>
+    [RelayCommand]
+    public void OpenDownloadPage() => OpenUrl(MidnightExpressUrl);
+    
+    /// <summary>
+    /// Opens the BuyMeACoffee page for donations
+    /// </summary>
+    [RelayCommand]
+    public void BuyMeACoffee() => OpenUrl(BuyMeACoffeeUrl);
+    
+    [RelayCommand]
+    public void OpenIssues() => OpenUrl(IssuesUrl);
+    
+    [RelayCommand]
+    public void OpenGithub() => OpenUrl(GitHubUrl);
+    
+    [RelayCommand]
+    public void OpenCodeMade() => OpenUrl(CodeMadeUrl);
+    
 
     public new void Dispose()
     {

@@ -22,7 +22,6 @@
             <Setter Property="Background" Value="Transparent" />
             <Setter Property="TextBlock.TextDecorations" Value="Underline" />
         </Style>
-        
         <Style Selector="StackPanel.Breathe > StackPanel, StackPanel.Breathe > HyperlinkButton">
             <Setter Property="Margin" Value="20 8"></Setter>
         </Style>
@@ -31,8 +30,9 @@
         </Style>
         
         <Style Selector="Image.GithubLogo">
-            <Setter Property="MaxHeight" Value="16"></Setter>
-            <Setter Property="Margin" Value="0 0 4 0"></Setter>
+            <Setter Property="MaxHeight" Value="17"></Setter>
+            <Setter Property="Margin" Value="0"></Setter>
+            <Setter Property="Source" Value="{DynamicResource GitHubLogo}"></Setter>
         </Style>
         
         <Style Selector="Border.Box">
@@ -44,6 +44,9 @@
         <Style Selector="TextBlock.Link">
             <Setter Property="Cursor" Value="Hand"></Setter>
             <Setter Property="Foreground" Value="{DynamicResource LinkColor}"></Setter>
+        </Style>
+        
+        <Style Selector="TextBlock.Link:pointerover">
             <Setter Property="TextDecorations" Value="Underline"></Setter>
         </Style>
         
@@ -51,6 +54,20 @@
             <Setter Property="FontSize" Value="30"></Setter>
             <Setter Property="FontWeight" Value="Bold"></Setter>
         </Style>
+        
+        
+        <Style Selector="Button.BuyMeACoffee">
+            <Setter Property="Background" Value="#ffdd00"  />
+            <Setter Property="Foreground" Value="#222" />
+            <Setter Property="Padding" Value="10" />
+            <Setter Property="Margin" Value="20" />
+            <Setter Property="FontWeight" Value="Bold" />
+            <Setter Property="Cursor" Value="Hand" />
+        </Style>
+        <Style Selector="Button.BuyMeACoffee:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="#ffee11" />
+            <Setter Property="Foreground" Value="#333"/>
+        </Style>        
     </Window.Styles>
     
     
@@ -59,9 +76,11 @@
             <ResourceDictionary.ThemeDictionaries>
                 <ResourceDictionary x:Key="Light">
                     <SolidColorBrush x:Key="LinkColor">Blue</SolidColorBrush>
+                    <Bitmap x:Key="GitHubLogo">Assets/github-mark.png</Bitmap>
                 </ResourceDictionary>
                 <ResourceDictionary x:Key="Dark">
                     <SolidColorBrush x:Key="LinkColor">LightSkyBlue</SolidColorBrush>
+                    <Bitmap x:Key="GitHubLogo">Assets/github-mark_dark.png</Bitmap>
                 </ResourceDictionary>
             </ResourceDictionary.ThemeDictionaries>
         </ResourceDictionary>
@@ -228,54 +247,73 @@
             </TabItem>
 
             <!-- About Tab -->
-            <TabItem Header="About" Name="AboutTab" >
-                
-                <StackPanel 
+            <TabItem Header="About" Name="AboutTab" IsSelected="True" >
+
+                <Grid
                     Classes.Hide="{Binding !#AboutTab.IsSelected}"
-                    Classes.Show="{Binding #AboutTab.IsSelected}"
-                    Orientation="Horizontal" 
-                    VerticalAlignment="Center">
-                
-                    <Image VerticalAlignment="Top" Source="Assets/logo.png" Margin="0 10 " Width="128"></Image>
+                    Classes.Show="{Binding #AboutTab.IsSelected}">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+
+                    <Image Grid.Column="0" VerticalAlignment="Top" Source="Assets/logo.png" Margin="0 10 " Width="128"></Image>
                     
-                    <StackPanel Classes="Breathe" Name="AboutPanel">
+                    <StackPanel Grid.Column="1" Classes="Breathe" Name="AboutPanel" Width="{Binding}">
                         <TextBlock Classes="h1" Text="CodeMade Clock"></TextBlock>
-                        <TextBlock Text="\{Binding Version}"></TextBlock>
-                        <TextBlock Classes="Link" Text="\{Binding HasUpdateText\}"></TextBlock>
-                        <TextBlock Text="CodeMade.Clock is free software "></TextBlock>
-                        <HyperlinkButton>
-                            <Image Source="Assets/bmc-button-128.png"></Image>
-                        </HyperlinkButton>
+                        <TextBlock Text="{Binding Version}"></TextBlock>
+                        <TextBlock Classes="Link" Text="{Binding HasUpdateText}"></TextBlock>
+                        <TextBlock   TextWrapping="Wrap" Text="CodeMade.Clock is free software distributed under the GPL license. if you find this useful, please consider donating by clicking the button below"></TextBlock>
+                        <Button 
+                            Classes="BuyMeACoffee"
+                            Command="{Binding BuyMeACoffeeCommand}"
+                            >🧋Buy me a bubble tea</Button>
                         <StackPanel Orientation="Horizontal">
-                            <Image Classes="GithubLogo" Source="Assets/logo.png" Stretch="Uniform" />
-                            <TextBlock Classes="Link" Text="GitHub"></TextBlock>
+                            <HyperlinkButton
+                                Command="{Binding OpenGithubCommand}"
+                                >
+                                <TextBlock 
+                                    Classes="Link"
+                                    >
+                                    <Image Classes="GithubLogo" Stretch="Uniform" /> Github
+                                </TextBlock>
+                            </HyperlinkButton>
                             <TextBlock Text="  |  "></TextBlock>
-                            <TextBlock Classes="Link" Text="More software at codemade.net"></TextBlock>
+                            <HyperlinkButton
+                                Command="{Binding OpenCodeMadeCommand}"
+                                >
+                                <TextBlock Classes="Link" Text="More software at codemade.net"></TextBlock>
+                            </HyperlinkButton>
                         </StackPanel>
                         <StackPanel Orientation="Horizontal">
                             <TextBlock Text="Found a bug? Want to suggest a feature?  "></TextBlock>
-                            <Image Classes="GithubLogo" Source="Assets/logo.png" Stretch="Uniform" />
-                            <TextBlock Classes="Link" Text="Open an issue"></TextBlock>
+                            <HyperlinkButton
+                                Command="{Binding OpenIssuesCommand}"
+                            >
+                                <TextBlock Classes="Link">
+                                    <Image Classes="GithubLogo" Stretch="Uniform" /> Open an issue
+                                </TextBlock>
+                            </HyperlinkButton>
                         </StackPanel>
                     </StackPanel>
                     
                     
-                    <StackPanel.Styles>
-                        <Style Selector="StackPanel.Show">
+                    <Grid.Styles>
+                        <Style Selector="Grid.Show">
                             <Setter Property="Opacity" Value="1" />
                             <Setter Property="RenderTransform" Value="translateY(0px)" />
                         </Style>
-                        <Style Selector="StackPanel.Hide">
+                        <Style Selector="Grid.Hide">
                             <Setter Property="Opacity" Value="0" />
                             <Setter Property="RenderTransform" Value="translateY(20px)" />
                         </Style>
-                    </StackPanel.Styles>
-                    <StackPanel.Transitions>
+                    </Grid.Styles>
+                    <Grid.Transitions>
                         <Transitions>
                             <DoubleTransition Property="Opacity" Duration="00:00:00.5"></DoubleTransition>
                         </Transitions>
-                    </StackPanel.Transitions>
-                </StackPanel>
+                    </Grid.Transitions>
+                </Grid>
             </TabItem>
         </TabControl>
 

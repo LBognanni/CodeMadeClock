@@ -16,6 +16,7 @@
 
     <ItemGroup>
       <PackageReference Include="Avalonia" Version="12.0.999-cibuild0057974-alpha" />
+      <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.0" />
     </ItemGroup>
 
     <ItemGroup>
