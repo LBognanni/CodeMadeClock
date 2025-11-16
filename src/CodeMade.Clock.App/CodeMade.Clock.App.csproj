@@ -19,6 +19,7 @@
     <PackageReference Include="Avalonia.Skia" Version="12.0.999-cibuild0057974-alpha" />
     <PackageReference Include="Avalonia.Themes.Fluent" Version="12.0.999-cibuild0057974-alpha" />
     <PackageReference Include="Avalonia.Fonts.Inter" Version="12.0.999-cibuild0057974-alpha" />
+    <PackageReference Include="CodeMade.GithubUpdateChecker" Version="1.1.0" />
     <PackageReference Include="SkiaSharp" Version="3.119.0" />
     <PackageReference Include="System.CommandLine" Version="2.0.0-beta4.22272.1" />
     <!--Condition below is needed to remove Avalonia.Diagnostics package from build output in Release configuration.-->

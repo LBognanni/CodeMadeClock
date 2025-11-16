@@ -1,6 +1,11 @@
+using System;
+using System.Threading.Tasks;
 using Avalonia;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
+using CodeMade.GithubUpdateChecker;
+using NativeNotification;
+using NativeNotification.Interface;
 
 namespace CodeMade.Clock.App;
 
@@ -13,8 +18,21 @@ public partial class App : Application
         AvaloniaXamlLoader.Load(this);
     }
 
+    private void CheckForUpdates()
+    {
+        var checker = VersionChecker.Create(
+            "LBognanni", 
+            "CodeMadeClock", 
+            new Version(1, 3, 7), 
+            "CodeMade Clock",
+            "v",
+            v => $"{v.Major}.{v.Minor}.{v.Build}.{v.Revision}");
+        Task.Run(async () => await checker.NotifyIfNewVersion());
+    }
+
     public override void OnFrameworkInitializationCompleted()
     {
+        
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
             if (!string.IsNullOrEmpty(_previewFilePath))
@@ -23,6 +41,7 @@ public partial class App : Application
             }
             else
             {
+                CheckForUpdates();
                 desktop.MainWindow = new MainWindow();
             }
         }
