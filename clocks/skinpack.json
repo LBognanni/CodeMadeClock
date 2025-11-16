@@ -1,0 +1,57 @@
+{
+	"Version": "1.2.1",
+	"Name": "Default Pack",
+	"Description": "Default Clock pack",
+	"Skins": [
+		{
+			"Name": "Classic White",
+			"Description": "",
+			"Definition": "white.json"
+		},
+		{
+			"Name": "Classic Blue",
+			"Description": "",
+			"Definition": "blue2.json"
+		},
+		{
+			"Name": "Blue",
+			"Description": "",
+			"Definition": "blue.json"
+		},
+		{
+			"Name": "Red",
+			"Description": "",
+			"Definition": "red.json"
+		},
+		{
+			"Name": "Cube",
+			"Description": "",
+			"Definition": "cube.json"
+		},
+		{
+			"Name": "Transparent",
+			"Description": "",
+			"Definition": "transparent.json"
+		},
+		{
+			"Name": "Chronograph",
+			"Description": "",
+			"Definition": "chronograph.json"
+		},
+		{
+			"Name": "Flat",
+			"Description": "",
+			"Definition": "flat.json"
+		},
+		{
+			"Name": "Digital",
+			"Description": "",
+			"Definition": "digital.json"
+		},
+		{
+			"Name": "Digital Dark",
+			"Description": "...will it explode?",
+			"Definition": "digital2.json"
+		}		
+	]
+}
