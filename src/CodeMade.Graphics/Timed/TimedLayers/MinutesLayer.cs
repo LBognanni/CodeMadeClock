@@ -8,6 +8,11 @@ namespace CodeMade.Graphics.Timed.TimedLayers;
 /// <inheritdoc cref="TimedLayer"/>
 public class MinutesLayer : TimedLayer
 {
+    public MinutesLayer()
+    {
+        Smooth = true;
+    }
+    
     /// <summary>
     /// [Optional] the angle of rotation
     /// </summary>

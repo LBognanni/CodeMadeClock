@@ -17,6 +17,11 @@ namespace CodeMade.Graphics.Timed.TimedLayers;
 /// <inheritdoc cref="TimedLayer"/>
 public class HoursLayer : TimedLayer
 {
+    public HoursLayer()
+    {
+        Smooth = true;
+    }
+    
     /// <summary>
     /// [Optional] The angle this layer will rotate by at the hour interval
     /// </summary>

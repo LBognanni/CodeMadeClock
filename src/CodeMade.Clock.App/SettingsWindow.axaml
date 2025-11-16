@@ -247,7 +247,7 @@
             </TabItem>
 
             <!-- About Tab -->
-            <TabItem Header="About" Name="AboutTab" IsSelected="True" >
+            <TabItem Header="About" Name="AboutTab" >
 
                 <Grid
                     Classes.Hide="{Binding !#AboutTab.IsSelected}"
