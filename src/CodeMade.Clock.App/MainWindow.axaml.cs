@@ -15,12 +15,16 @@ public partial class MainWindow : Window
 {
     private readonly MainWindowViewModel _model;
 
-    public MainWindow()
+    public MainWindow() : this(null)
+    {
+    }
+
+    public MainWindow(string? skinFilePath)
     {
         InitializeComponent();
         ConfigureTransparentWindow();
 
-        _model = MainWindowViewModel.Create(new LinuxPathsProvider(), new AvaloniaScreens(this.Screens));
+        _model = MainWindowViewModel.Create(new LinuxPathsProvider(), new AvaloniaScreens(this.Screens), skinFilePath);
         DataContext = _model;
     }
 

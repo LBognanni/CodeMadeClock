@@ -84,3 +84,5 @@ cd src/CodeMade.Graphics.Tests/snapshots
 - Nullable reference types enabled
 - XML documentation for public APIs
 - `var` when type is obvious from assignment
+- Write unit tests for all new features and bug fixes
+- Write tests before implementing new functionality (TDD approach)

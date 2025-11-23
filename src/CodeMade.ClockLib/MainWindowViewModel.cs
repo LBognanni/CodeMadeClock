@@ -67,14 +67,14 @@ public class MainWindowViewModel : ViewModel<MainWindowViewModel>, IDisposable
     
     public void ToggleOnTop() => AlwaysOnTop = !AlwaysOnTop;
 
-    public static MainWindowViewModel Create(IPathsProvider pathsProvider, IScreenProvider screens)
+    public static MainWindowViewModel Create(IPathsProvider pathsProvider, IScreenProvider screens, string? skinOverride = null)
     {
         var settings = CodeMade.ClockLib.Settings.Load(pathsProvider.GetSettingsPath());
         var fallbackPath = Path.Combine(pathsProvider.GetCurrentPath(), "clocks");
         var skinPacks = SkinPackCollection.Load(pathsProvider.GetSkinPacksPath(), fallbackPath,
             new Type[] { });
         var timer = new SystemTimeProvider();
-        return new MainWindowViewModel(settings, skinPacks, timer, new LocationFixer(screens), screens, timeProvider: timer, scheduler: new ThrottleService(new AvaloniaDispatcher(), timer));
+        return new MainWindowViewModel(settings, skinPacks, timer, new LocationFixer(screens), screens, skinOverride: skinOverride, timeProvider: timer, scheduler: new ThrottleService(new AvaloniaDispatcher(), timer));
     }
 
     public MainWindowViewModel(ISettings settings, SkinPackCollection skinpacks, ITimeProvider timer,

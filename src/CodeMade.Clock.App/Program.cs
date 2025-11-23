@@ -14,6 +14,13 @@ class Program
     [STAThread]
     public static async Task<int> Main(string[] args)
     {
+        var skinFileArgument = new Argument<FileInfo?>(
+            name: "skinfile",
+            description: "Path to a skin file to load in the main window")
+        {
+            Arity = ArgumentArity.ZeroOrOne
+        };
+
         var previewOption = new Option<FileInfo?>(
             aliases: new[] { "--preview", "-p" },
             description: "Launch in preview mode with the specified file");
@@ -24,11 +31,12 @@ class Program
 
         var rootCommand = new RootCommand("CodeMade Clock Application - A customizable desktop clock")
         {
+            skinFileArgument,
             previewOption,
             verboseOption
         };
 
-        rootCommand.SetHandler((FileInfo? previewFile, bool verbose) =>
+        rootCommand.SetHandler((FileInfo? skinFile, FileInfo? previewFile, bool verbose) =>
         {
             if (verbose)
             {
@@ -42,13 +50,28 @@ class Program
                     Console.WriteLine($"Error: File '{previewFile.FullName}' does not exist.");
                     Environment.Exit(1);
                 }
-                
+
                 if (verbose)
                 {
                     Console.WriteLine($"Launching in preview mode with file: {previewFile.FullName}");
                 }
-                
+
                 App.SetPreviewFile(previewFile.FullName);
+            }
+            else if (skinFile != null)
+            {
+                if (!skinFile.Exists)
+                {
+                    Console.WriteLine($"Error: File '{skinFile.FullName}' does not exist.");
+                    Environment.Exit(1);
+                }
+
+                if (verbose)
+                {
+                    Console.WriteLine($"Loading skin file in main window: {skinFile.FullName}");
+                }
+
+                App.SetMainSkinFile(skinFile.FullName);
             }
             else if (verbose)
             {
@@ -56,7 +79,7 @@ class Program
             }
 
             BuildAvaloniaApp().StartWithClassicDesktopLifetime(Array.Empty<string>());
-        }, previewOption, verboseOption);
+        }, skinFileArgument, previewOption, verboseOption);
 
         return await rootCommand.InvokeAsync(args);
     }

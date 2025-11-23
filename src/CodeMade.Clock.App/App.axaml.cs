@@ -12,6 +12,7 @@ namespace CodeMade.Clock.App;
 public partial class App : Application
 {
     private static string? _previewFilePath;
+    private static string? _mainSkinFilePath;
 
     public override void Initialize()
     {
@@ -32,7 +33,7 @@ public partial class App : Application
 
     public override void OnFrameworkInitializationCompleted()
     {
-        
+
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
             if (!string.IsNullOrEmpty(_previewFilePath))
@@ -42,7 +43,7 @@ public partial class App : Application
             else
             {
                 CheckForUpdates();
-                desktop.MainWindow = new MainWindow();
+                desktop.MainWindow = new MainWindow(_mainSkinFilePath);
             }
         }
 
@@ -52,5 +53,15 @@ public partial class App : Application
     public static void SetPreviewFile(string filePath)
     {
         _previewFilePath = filePath;
+    }
+
+    public static void SetMainSkinFile(string filePath)
+    {
+        _mainSkinFilePath = filePath;
+    }
+
+    public static string? GetMainSkinFile()
+    {
+        return _mainSkinFilePath;
     }
 }
