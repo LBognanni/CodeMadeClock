@@ -123,6 +123,19 @@ tasks:
       - |
         dotnet run --project ./scripts/MakeDocs/MakeDocs.csproj
 
+  icons:
+    desc: Generate PNG icons from SVG
+    cmds:
+      - |
+        rm -rf icons
+        mkdir -p icons
+        for size in 16 32 64 128 256; do
+          echo "Generating ${size}x${size} icon..."
+          docker run --rm -v $PWD:/work -w /work --entrypoint magick dpokidov/imagemagick \
+            -density 1200 -background none icon.min.svg -filter LanczosSharp -resize ${size}x${size} icons/icon-${size}.png
+        done
+        echo "✅ All icons generated successfully!"
+
   setup:
     desc: Create installer using InnoSetup
     deps:
