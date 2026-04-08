@@ -9,6 +9,7 @@
   Title="Preview skin"
   Width="400"
   Height="600"
+  Icon="Assets/logo.png"
   >
     
     <Window.Styles>

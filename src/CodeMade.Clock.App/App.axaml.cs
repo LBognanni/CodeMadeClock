@@ -1,4 +1,5 @@
 using System;
+using System.Reflection;
 using System.Threading.Tasks;
 using Avalonia;
 using Avalonia.Controls.ApplicationLifetimes;
@@ -24,7 +25,7 @@ public partial class App : Application
         var checker = VersionChecker.Create(
             "LBognanni", 
             "CodeMadeClock", 
-            new Version(1, 3, 7), 
+            Assembly.GetExecutingAssembly()?.GetName()?.Version ?? new Version("0.0.0"),
             "CodeMade Clock",
             "v",
             v => $"{v.Major}.{v.Minor}.{v.Build}.{v.Revision}");

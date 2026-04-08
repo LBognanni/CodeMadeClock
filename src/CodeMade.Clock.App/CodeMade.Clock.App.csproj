@@ -40,6 +40,6 @@
   </ItemGroup>
 
   <Target Name="PostBuild" AfterTargets="PostBuildEvent">
-    <Exec Command="cp -r ../../../CodeMadeClock/clocks ./bin/Debug/net8.0/" />
+    <Exec Command="cp -r ../../clocks ./bin/Debug/net8.0/" />
   </Target>
 </Project>
