@@ -1,6 +1,5 @@
-using System.Text.Json.Nodes;
+using System.Text.Json;
 using CodeMade.ClockLib.SkinPacks;
-using Newtonsoft.Json;
 
 namespace CodeMade.ClockLib.Tests.SkinPacks;
 
@@ -33,10 +32,9 @@ public class VariableConverterTests
     public void ReadJson_WithVariableString_ReturnsVariableValue()
     {
         // Act
-        var result = JsonConvert.DeserializeObject<ExampleClass>("{\"Name\": \"$testString\"}",new JsonSerializerSettings
-        {
-            Converters = new List<JsonConverter> { _converter }
-        });
+        var options = new JsonSerializerOptions();
+        options.Converters.Add(_converter);
+        var result = JsonSerializer.Deserialize<ExampleClass>("{\"Name\": \"$testString\"}", options);
 
         // Assert
         Assert.That(result!.Name, Is.EqualTo("Hello World"));

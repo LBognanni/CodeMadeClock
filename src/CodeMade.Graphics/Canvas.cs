@@ -1,4 +1,5 @@
-using Newtonsoft.Json;
+using System.Text.Json;
+using CodeMade.Graphics.Serialization;
 using SkiaSharp;
 
 namespace CodeMade.Graphics;
@@ -125,20 +126,20 @@ public class Canvas
         string json = "";
         TryAgain<IOException>(() => json = fileReader.GetString(fileName));
 
-        var canvas = JsonConvert.DeserializeObject<Canvas>(json, GetSerializerSettings(fileReader, fontCache, knownTypes));
+        var options = GetSerializerOptions(fileReader, fontCache);
+        var canvas = JsonSerializer.Deserialize<Canvas>(json, options);
 
         return canvas!;
     }
 
-    internal static JsonSerializerSettings GetSerializerSettings(IFileReader fileReader, IFontCache fontCache, params Type[]knownTypes)
+    internal static JsonSerializerOptions GetSerializerOptions(IFileReader fileReader, IFontCache fontCache)
     {
-        return new JsonSerializerSettings
+        var options = new JsonSerializerOptions
         {
-            TypeNameAssemblyFormatHandling = TypeNameAssemblyFormatHandling.Simple,
-            TypeNameHandling = TypeNameHandling.Auto,
-            SerializationBinder = new KnownTypesBinder(knownTypes),
-            ContractResolver = new GraphicsDependenciesContractResolver(fileReader, fontCache)
+            TypeInfoResolver = GraphicsJsonContext.Default
         };
+        options.Converters.Add(new DependencyInjectionConverterFactory(fileReader, fontCache));
+        return options;
     }
 
     private static void TryAgain<TException>(Func<string> fn) where TException : Exception

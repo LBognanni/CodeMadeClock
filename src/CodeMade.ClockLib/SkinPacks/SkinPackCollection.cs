@@ -1,4 +1,5 @@
-﻿using Newtonsoft.Json;
+using System.Text.Json;
+using System.Text.Json.Serialization;
 
 namespace CodeMade.ClockLib.SkinPacks;
 
@@ -15,7 +16,7 @@ public class SkinPackCollection
         Packs = new Dictionary<string, SkinPack>();
         _fileWriter = fileWriter;
         _knownTypes = knownTypes;
-        var skinPacks = JsonConvert.DeserializeObject<string[]>(fileReader.GetString(SkinpacksIndex)) ?? 
+        var skinPacks = JsonSerializer.Deserialize(fileReader.GetString(SkinpacksIndex), SkinPackCollectionJsonContext.Default.StringArray) ??
                         throw new Exception("Skinpack index is empty or not valid json");
 
         if (skinPacks.Length == 0)
@@ -37,7 +38,7 @@ public class SkinPackCollection
         }
     }
 
-    public SkinPack? Find(string name) => 
+    public SkinPack? Find(string name) =>
         Packs.FirstOrDefault(p => (p.Value?.Name?.Equals(name, StringComparison.OrdinalIgnoreCase) ?? false) || p.Key.Equals(name, StringComparison.OrdinalIgnoreCase)).Value;
 
     public IEnumerable<string> PackNames => Packs.Where(p => !string.IsNullOrEmpty(p.Value?.Name)).Select(p => p.Value.Name!);
@@ -64,18 +65,18 @@ public class SkinPackCollection
     {
         var fallbackFileReader = new FileReader(fallbackPath);
         var localFileReader = new FileReader(localPath);
-        var fallbackSP = LoadSkinPack(knownTypes, fallbackFileReader);
-        var localSP = LoadSkinPack(knownTypes, localFileReader);
+        var fallbackSP = LoadSkinPackMetadata(fallbackFileReader);
+        var localSP = LoadSkinPackMetadata(localFileReader);
         if (fallbackSP.Version > localSP.Version)
         {
             FileWriter.CopyFolder(fallbackPath, localPath);
         }
     }
 
-    private static SkinPack LoadSkinPack(Type[] knownTypes, FileReader reader)
+    private static SkinPack LoadSkinPackMetadata(FileReader reader)
     {
-        var sp = new SkinPack(knownTypes);
-        JsonConvert.PopulateObject(reader.GetString("skinpack.json"), sp);
+        var sp = new SkinPack();
+        SkinPack.PopulateFrom(reader.GetString("skinpack.json"), sp);
         return sp;
     }
 
@@ -109,11 +110,16 @@ public class SkinPackCollection
             Packs.Add(packFileName, pack);
         }
 
-        _fileWriter.Write(SkinpacksIndex, JsonConvert.SerializeObject(Packs.Keys));
+        _fileWriter.Write(SkinpacksIndex, JsonSerializer.Serialize(Packs.Keys.ToArray(), SkinPackCollectionJsonContext.Default.StringArray));
     }
 
-    public class DuplicatePackException : Exception 
+    public class DuplicatePackException : Exception
     {
         public DuplicatePackException(string message): base(message) { }
     }
+}
+
+[JsonSerializable(typeof(string[]))]
+internal partial class SkinPackCollectionJsonContext : JsonSerializerContext
+{
 }

@@ -1,7 +1,6 @@
-using System.Runtime.CompilerServices;
+using System.Text.Json;
 using CodeMade.ClockLib.SkinPacks;
 using CodeMade.Graphics;
-using Newtonsoft.Json;
 using NSubstitute;
 
 namespace CodeMade.ClockLib.Tests.SkinPacks;
@@ -39,10 +38,10 @@ public class SkinPackCollectionTests
         }
     ]
 }";
-        
+
         _fakeFileReader = new FakeFileReader(new Dictionary<string, string>()
         {
-            ["pack_1/skinpack.json"] = JsonConvert.SerializeObject(skinPack),
+            ["pack_1/skinpack.json"] = JsonSerializer.Serialize(skinPack, SkinPackJsonContext.Default.SkinPack),
             ["pack_1/skin.json"] = simpleJson,
             ["skinpacks.json"] = "[\"pack_1\"]"
         });
@@ -65,6 +64,6 @@ public class SkinPackCollectionTests
         Assert.That(skin, Is.Not.Null);
         Assert.That(skin.Skins.Count, Is.EqualTo(1));
         Assert.That(skin.Skins.First().Name, Is.EqualTo("Skin1"));
-        
+
     }
 }

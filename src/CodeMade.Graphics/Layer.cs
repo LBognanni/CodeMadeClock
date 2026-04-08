@@ -1,4 +1,7 @@
-using Newtonsoft.Json;
+using System.Text.Json.Serialization;
+using CodeMade.Graphics.Timed;
+using CodeMade.Graphics.Timed.TimedLayers;
+using CodeMade.Graphics.Timed.TimedText;
 using SkiaSharp;
 
 namespace CodeMade.Graphics;
@@ -20,6 +23,19 @@ namespace CodeMade.Graphics;
 ///     ]
 /// }
 /// </example>
+[JsonPolymorphic(TypeDiscriminatorPropertyName = "$type")]
+[JsonDerivedType(typeof(Layer), "Layer")]
+[JsonDerivedType(typeof(SolidLayer), "SolidLayer")]
+[JsonDerivedType(typeof(GaussianBlurLayer), "GaussianBlurLayer")]
+[JsonDerivedType(typeof(RotateRepeatLayer), "RotateRepeatLayer")]
+[JsonDerivedType(typeof(HoursLayer), "HoursLayer")]
+[JsonDerivedType(typeof(MinutesLayer), "MinutesLayer")]
+[JsonDerivedType(typeof(SecondsLayer), "SecondsLayer")]
+[JsonDerivedType(typeof(NumbersLayer), "NumbersLayer")]
+[JsonDerivedType(typeof(BlinkLayer), "BlinkLayer")]
+[JsonDerivedType(typeof(HourText), "HourText")]
+[JsonDerivedType(typeof(MinuteText), "MinuteText")]
+[JsonDerivedType(typeof(SecondText), "SecondText")]
 public class Layer : IShape
 {
     private static int _counter = 0;

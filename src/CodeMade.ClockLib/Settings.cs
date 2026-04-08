@@ -1,4 +1,5 @@
-using Newtonsoft.Json;
+using System.Text.Json;
+using System.Text.Json.Serialization;
 
 namespace CodeMade.ClockLib;
 
@@ -30,7 +31,21 @@ public class Settings : ISettings
 
         if (File.Exists(fileName))
         {
-            JsonConvert.PopulateObject(File.ReadAllText(fileName), settings);
+            var json = File.ReadAllText(fileName);
+            using var doc = JsonDocument.Parse(json);
+            var root = doc.RootElement;
+
+            if (root.TryGetProperty(nameof(Size), out var sizeEl))
+                settings.Size = JsonSerializer.Deserialize(sizeEl.GetRawText(), SettingsJsonContext.Default.Size);
+            if (root.TryGetProperty(nameof(Location), out var locEl))
+                settings.Location = JsonSerializer.Deserialize(locEl.GetRawText(), SettingsJsonContext.Default.Point);
+            if (root.TryGetProperty(nameof(SelectedSkinpack), out var spEl))
+                settings.SelectedSkinpack = spEl.GetString() ?? settings.SelectedSkinpack;
+            if (root.TryGetProperty(nameof(SelectedSkin), out var ssEl))
+                settings.SelectedSkin = ssEl.GetString() ?? settings.SelectedSkin;
+            if (root.TryGetProperty(nameof(ZPosition), out var zpEl))
+                settings.ZPosition = JsonSerializer.Deserialize(zpEl.GetRawText(), SettingsJsonContext.Default.ZPositionType);
+
             settings.HasSettings = true;
         }
 
@@ -39,6 +54,31 @@ public class Settings : ISettings
 
     public void Save()
     {
-        File.WriteAllText(_fileName, JsonConvert.SerializeObject(this));
+        var dto = new SettingsData
+        {
+            Size = Size,
+            Location = Location,
+            SelectedSkinpack = SelectedSkinpack,
+            SelectedSkin = SelectedSkin,
+            ZPosition = ZPosition
+        };
+        File.WriteAllText(_fileName, JsonSerializer.Serialize(dto, SettingsJsonContext.Default.SettingsData));
     }
+}
+
+internal class SettingsData
+{
+    public Size Size { get; set; }
+    public Point Location { get; set; }
+    public string SelectedSkinpack { get; set; } = "";
+    public string SelectedSkin { get; set; } = "";
+    public ZPositionType ZPosition { get; set; }
+}
+
+[JsonSerializable(typeof(SettingsData))]
+[JsonSerializable(typeof(Size))]
+[JsonSerializable(typeof(Point))]
+[JsonSerializable(typeof(ZPositionType))]
+internal partial class SettingsJsonContext : JsonSerializerContext
+{
 }

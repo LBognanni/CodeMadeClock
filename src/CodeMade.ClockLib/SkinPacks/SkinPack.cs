@@ -1,4 +1,5 @@
-﻿using Newtonsoft.Json;
+using System.Text.Json;
+using System.Text.Json.Serialization;
 
 namespace CodeMade.ClockLib.SkinPacks;
 
@@ -29,7 +30,7 @@ public class SkinPack
     }
 
     public static SkinPack Load(string path, params Type[] knownTypes) => Load(new FileReader(path), knownTypes);
-       
+
     public static SkinPack Load(IFileReader fileReader, params Type[] knownTypes)
     {
         const string skinPackFileName = "skinpack.json";
@@ -40,13 +41,29 @@ public class SkinPack
         }
 
         var skinPack = new SkinPack(knownTypes);
-        JsonConvert.PopulateObject(fileReader.GetString(skinPackFileName), skinPack);
+        PopulateFrom(fileReader.GetString(skinPackFileName), skinPack);
 
         skinPack.LoadSkins(fileReader, new FontCache(fileReader));
 
         skinPack.Verify();
 
         return skinPack;
+    }
+
+    internal static void PopulateFrom(string json, SkinPack target)
+    {
+        var data = JsonSerializer.Deserialize(json, SkinPackJsonContext.Default.SkinPackData);
+        if (data == null) return;
+
+        target.Name = data.Name ?? target.Name;
+        target.Description = data.Description ?? target.Description;
+        target.Version = data.Version ?? target.Version;
+        if (data.Skins != null)
+        {
+            var list = (List<Skin>)target.Skins;
+            list.Clear();
+            list.AddRange(data.Skins);
+        }
     }
 
     private void LoadSkins(IFileReader fileReader, IFontCache fontCache)
@@ -74,4 +91,18 @@ public class SkinPack
         {
         }
     }
+}
+
+internal class SkinPackData
+{
+    public string? Name { get; set; }
+    public string? Description { get; set; }
+    public Version? Version { get; set; }
+    public List<Skin>? Skins { get; set; }
+}
+
+[JsonSerializable(typeof(SkinPackData))]
+[JsonSerializable(typeof(SkinPack))]
+internal partial class SkinPackJsonContext : JsonSerializerContext
+{
 }

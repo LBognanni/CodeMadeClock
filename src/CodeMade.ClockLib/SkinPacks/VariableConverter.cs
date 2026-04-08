@@ -1,8 +1,9 @@
-﻿using Newtonsoft.Json;
+using System.Text.Json;
+using System.Text.Json.Serialization;
 
 namespace CodeMade.ClockLib.SkinPacks;
 
-public class VariableConverter : JsonConverter
+public class VariableConverter : JsonConverterFactory
 {
     private readonly IDictionary<string, object> _variables;
     static readonly Type[] AcceptedTypes =
@@ -20,29 +21,50 @@ public class VariableConverter : JsonConverter
         _variables = variables;
     }
 
-    public override bool CanConvert(Type objectType)
+    public override bool CanConvert(Type typeToConvert)
     {
-        return AcceptedTypes.Contains(objectType);
+        return AcceptedTypes.Contains(typeToConvert);
     }
 
-    public override object? ReadJson(JsonReader reader, Type objectType, object? existingValue, JsonSerializer serializer)
+    public override JsonConverter? CreateConverter(Type typeToConvert, JsonSerializerOptions options)
     {
-        if (reader.Value is string s)
+        var converterType = typeof(VariableConverterInner<>).MakeGenericType(typeToConvert);
+        return (JsonConverter)Activator.CreateInstance(converterType, _variables)!;
+    }
+
+    private class VariableConverterInner<T> : JsonConverter<T>
+    {
+        private readonly IDictionary<string, object> _variables;
+
+        public VariableConverterInner(IDictionary<string, object> variables)
         {
-            if (s.StartsWith("$"))
-            {
-                if (_variables.TryGetValue(s, out var value))
-                {
-                    return Convert.ChangeType(value, objectType);
-                }
-            }
+            _variables = variables;
         }
 
-        return reader.Value;
-    }
+        public override T? Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
+        {
+            if (reader.TokenType == JsonTokenType.String)
+            {
+                var s = reader.GetString();
+                if (s != null && s.StartsWith("$"))
+                {
+                    if (_variables.TryGetValue(s, out var value))
+                    {
+                        return (T)Convert.ChangeType(value, typeToConvert);
+                    }
+                }
 
-    public override void WriteJson(JsonWriter writer, object? value, JsonSerializer serializer)
-    {
-        throw new NotImplementedException();
+                if (typeToConvert == typeof(string))
+                    return (T)(object)s!;
+            }
+
+            // Fall back to default deserialization
+            return JsonSerializer.Deserialize<T>(ref reader);
+        }
+
+        public override void Write(Utf8JsonWriter writer, T value, JsonSerializerOptions options)
+        {
+            JsonSerializer.Serialize(writer, value);
+        }
     }
 }
