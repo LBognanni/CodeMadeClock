@@ -24,7 +24,7 @@ public partial class MainWindow : Window
         InitializeComponent();
         ConfigureTransparentWindow();
 
-        _model = MainWindowViewModel.Create(new LinuxPathsProvider(), new AvaloniaScreens(this.Screens), skinFilePath);
+        _model = MainWindowViewModel.Create(PathsProviderFactory.Create(), new AvaloniaScreens(this.Screens), skinFilePath);
         DataContext = _model;
     }
 

@@ -69,7 +69,7 @@ public partial class PreviewWindow : Window
         }
 
         // Fallback to current directory or common clock locations
-        var pathsProvider = new LinuxPathsProvider();
+        var pathsProvider = PathsProviderFactory.Create();
         var fallbackPath = Path.Combine(pathsProvider.GetCurrentPath(), "clocks");
         
         return Directory.Exists(fallbackPath) ? fallbackPath : pathsProvider.GetCurrentPath();
