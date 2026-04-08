@@ -6,6 +6,7 @@
         mc:Ignorable="d" d:DesignWidth="650" d:DesignHeight="540"
         x:Class="CodeMade.Clock.App.SettingsWindow"
         x:DataType="vm:SettingsViewModel"
+        x:CompileBindings="True"
         Title="Clock Settings"
         Width="650"
         Height="540"

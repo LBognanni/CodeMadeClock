@@ -6,6 +6,7 @@
   mc:Ignorable="d" d:DesignWidth="400" d:DesignHeight="600"
   x:Class="CodeMade.Clock.App.PreviewWindow"
   x:DataType="vm:PreviewWindowViewModel"
+  x:CompileBindings="True"
   Title="Preview skin"
   Width="400"
   Height="600"

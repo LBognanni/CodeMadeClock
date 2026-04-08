@@ -9,6 +9,11 @@
     <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
   </PropertyGroup>
 
+  <PropertyGroup>
+    <PublishAot>true</PublishAot>
+    <BuiltInComInteropSupport>false</BuiltInComInteropSupport>
+  </PropertyGroup>
+
   <ItemGroup>
     <InternalsVisibleTo Include="CodeMade.Clock.App.Tests" />
   </ItemGroup>
