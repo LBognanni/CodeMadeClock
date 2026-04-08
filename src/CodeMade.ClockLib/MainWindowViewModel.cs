@@ -69,9 +69,13 @@ public class MainWindowViewModel : ViewModel<MainWindowViewModel>, IDisposable
 
     public static MainWindowViewModel Create(IPathsProvider pathsProvider, IScreenProvider screens, string? skinOverride = null)
     {
-        var settings = CodeMade.ClockLib.Settings.Load(pathsProvider.GetSettingsPath());
+        var settingsPath = pathsProvider.GetSettingsPath();
+        Console.WriteLine($"Settings path: {settingsPath}");
+        var settings = CodeMade.ClockLib.Settings.Load(settingsPath);
         var fallbackPath = Path.Combine(pathsProvider.GetCurrentPath(), "clocks");
-        var skinPacks = SkinPackCollection.Load(pathsProvider.GetSkinPacksPath(), fallbackPath,
+        var skinPacksPath = pathsProvider.GetSkinPacksPath();
+        Console.WriteLine($"SkinPacksPath: {skinPacksPath}");
+        var skinPacks = SkinPackCollection.Load(skinPacksPath, fallbackPath,
             new Type[] { });
         var timer = new SystemTimeProvider();
         return new MainWindowViewModel(settings, skinPacks, timer, new LocationFixer(screens), screens, skinOverride: skinOverride, timeProvider: timer, scheduler: new ThrottleService(new AvaloniaDispatcher(), timer));

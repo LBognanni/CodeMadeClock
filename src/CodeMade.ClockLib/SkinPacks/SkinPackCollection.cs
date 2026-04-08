@@ -5,7 +5,6 @@ namespace CodeMade.ClockLib.SkinPacks;
 public class SkinPackCollection
 {
     private const string SkinpacksIndex = "skinpacks.json";
-    private readonly IFileReader _fileReader;
     private readonly IFileWriter _fileWriter;
     private readonly Type[] _knownTypes;
 
@@ -14,17 +13,26 @@ public class SkinPackCollection
     public SkinPackCollection(IFileReader fileReader, IFileWriter fileWriter, Type[] knownTypes)
     {
         Packs = new Dictionary<string, SkinPack>();
-        _fileReader = fileReader;
         _fileWriter = fileWriter;
         _knownTypes = knownTypes;
-        var skinPacks = JsonConvert.DeserializeObject<string[]>(_fileReader.GetString(SkinpacksIndex)) ?? 
+        var skinPacks = JsonConvert.DeserializeObject<string[]>(fileReader.GetString(SkinpacksIndex)) ?? 
                         throw new Exception("Skinpack index is empty or not valid json");
+
+        if (skinPacks.Length == 0)
+        {
+            throw new Exception("No skinpacks found.");
+        }
 
         foreach (var pack in skinPacks)
         {
-            if (_fileReader.PackExists(pack))
+            if (fileReader.PackExists(pack))
             {
-                Packs.Add(pack, SkinPack.Load(_fileReader.GetPack(pack), knownTypes));
+                Console.WriteLine($"Loading pack {pack}");
+                Packs.Add(pack, SkinPack.Load(fileReader.GetPack(pack), knownTypes));
+            }
+            else
+            {
+                Console.WriteLine($"Skipping pack {pack} because it doesn't exist.");
             }
         }
     }
