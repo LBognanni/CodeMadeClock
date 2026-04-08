@@ -55,6 +55,41 @@ public class FontCache : IDisposable, IFontCache
     };
 
     /// <summary>
+    /// Mapping of Windows/web-safe font names to macOS font equivalents.
+    /// </summary>
+    private static readonly Dictionary<string, string> WindowsToMacOSFontMap = new(StringComparer.OrdinalIgnoreCase)
+    {
+        // Serif fonts
+        ["Times New Roman"] = "Times",
+        ["Times"] = "Times",
+        ["Georgia"] = "Georgia",
+
+        // Sans-serif fonts
+        ["Arial"] = "Helvetica Neue",
+        ["Helvetica"] = "Helvetica Neue",
+        ["Verdana"] = "Verdana",
+        ["Tahoma"] = "Helvetica Neue",
+        ["Trebuchet MS"] = "Helvetica Neue",
+        ["Arial Black"] = "Helvetica Neue",
+        ["Impact"] = "Helvetica Neue",
+
+        // Monospace fonts
+        ["Courier New"] = "Menlo",
+        ["Courier"] = "Menlo",
+        ["Consolas"] = "Menlo",
+        ["Monaco"] = "Monaco",
+
+        // Decorative fonts
+        ["Comic Sans MS"] = "Helvetica Neue",
+        ["Papyrus"] = "Helvetica Neue",
+
+        // System fonts
+        ["MS Sans Serif"] = "Helvetica Neue",
+        ["MS Serif"] = "Times",
+        ["System"] = ".AppleSystemUIFont"
+    };
+
+    /// <summary>
     /// Mapping of generic font family names to platform-specific font names.
     /// Used on non-Linux platforms where generic families need explicit mapping.
     /// </summary>
@@ -123,6 +158,13 @@ public class FontCache : IDisposable, IFontCache
                  WindowsToLinuxFontMap.TryGetValue(fontNameToLoad, out var linuxFontName))
         {
             fontNameToLoad = linuxFontName;
+        }
+
+        // On macOS, check if we should use a mapped font name
+        if (RuntimeInformation.IsOSPlatform(OSPlatform.OSX) &&
+            WindowsToMacOSFontMap.TryGetValue(fontNameToLoad, out var macOSFontName))
+        {
+            fontNameToLoad = macOSFontName;
         }
 
         // Try to load the font
