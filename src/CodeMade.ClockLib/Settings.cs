@@ -1,5 +1,6 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using CodeMade.Graphics.Serialization;
 
 namespace CodeMade.ClockLib;
 
@@ -32,7 +33,7 @@ public class Settings : ISettings
         if (File.Exists(fileName))
         {
             var json = File.ReadAllText(fileName);
-            using var doc = JsonDocument.Parse(json);
+            using var doc = JsonDocument.Parse(json, JsonDefaults.DocumentOptions);
             var root = doc.RootElement;
 
             if (root.TryGetProperty(nameof(Size), out var sizeEl))

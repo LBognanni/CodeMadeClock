@@ -1,5 +1,6 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using CodeMade.Graphics.Serialization;
 
 namespace CodeMade.ClockLib.SkinPacks;
 
@@ -52,7 +53,9 @@ public class SkinPack
 
     internal static void PopulateFrom(string json, SkinPack target)
     {
-        var data = JsonSerializer.Deserialize(json, SkinPackJsonContext.Default.SkinPackData);
+        var options = JsonDefaults.CreateOptions();
+        options.TypeInfoResolver = SkinPackJsonContext.Default;
+        var data = JsonSerializer.Deserialize<SkinPackData>(json, options);
         if (data == null) return;
 
         target.Name = data.Name ?? target.Name;

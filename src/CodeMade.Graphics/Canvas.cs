@@ -126,6 +126,7 @@ public class Canvas
         string json = "";
         TryAgain<IOException>(() => json = fileReader.GetString(fileName));
 
+        json = JsonDefaults.NormalizeLegacyTypeDiscriminators(json);
         var options = GetSerializerOptions(fileReader, fontCache);
         var canvas = JsonSerializer.Deserialize<Canvas>(json, options);
 
@@ -134,11 +135,8 @@ public class Canvas
 
     internal static JsonSerializerOptions GetSerializerOptions(IFileReader fileReader, IFontCache fontCache)
     {
-        var options = new JsonSerializerOptions
-        {
-            TypeInfoResolver = GraphicsJsonContext.Default
-        };
-        options.Converters.Add(new DependencyInjectionConverterFactory(fileReader, fontCache));
+        var options = JsonDefaults.CreateOptions();
+        options.TypeInfoResolver = new DependencyInjectionTypeInfoResolver(GraphicsJsonContext.Default, fileReader, fontCache);
         return options;
     }
 

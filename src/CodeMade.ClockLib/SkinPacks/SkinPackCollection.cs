@@ -1,5 +1,6 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using CodeMade.Graphics.Serialization;
 
 namespace CodeMade.ClockLib.SkinPacks;
 
@@ -16,7 +17,9 @@ public class SkinPackCollection
         Packs = new Dictionary<string, SkinPack>();
         _fileWriter = fileWriter;
         _knownTypes = knownTypes;
-        var skinPacks = JsonSerializer.Deserialize(fileReader.GetString(SkinpacksIndex), SkinPackCollectionJsonContext.Default.StringArray) ??
+        var indexOptions = JsonDefaults.CreateOptions();
+        indexOptions.TypeInfoResolver = SkinPackCollectionJsonContext.Default;
+        var skinPacks = JsonSerializer.Deserialize<string[]>(fileReader.GetString(SkinpacksIndex), indexOptions) ??
                         throw new Exception("Skinpack index is empty or not valid json");
 
         if (skinPacks.Length == 0)

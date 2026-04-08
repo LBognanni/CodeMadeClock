@@ -1,5 +1,5 @@
-﻿using System.Xml.Serialization;
-using JetBrains.Annotations;
+﻿using System.Text.Json.Serialization;
+using System.Xml.Serialization;
 using SkiaSharp;
 
 namespace CodeMade.Graphics;
@@ -25,7 +25,7 @@ public class BitmapShape : RectangleShape
     /// <summary>
     /// Path to the .bmp, .png or .jpg image, that should be redistributed with this skin
     /// </summary>
-    public string? Path { get; [UsedImplicitly] init; }
+    public string? Path { get; set; }
 
     public BitmapShape(IFileReader? fileReader)
     {
@@ -33,10 +33,10 @@ public class BitmapShape : RectangleShape
         _fileReader = fileReader;
     }
 
-    [XmlIgnore]
+    [XmlIgnore, JsonIgnore]
     public Lazy<DisposableWrapper<SKBitmap>> Image { get; set; }
 
-    [XmlIgnore]
+    [XmlIgnore, JsonIgnore]
     public DisposableWrapper<SKBitmap>? FixedImage { get; init; }
 
     private DisposableWrapper<SKBitmap> ImageFactory()
