@@ -22,6 +22,7 @@
     <PackageReference Include="Nodatime" Version="3.2.2" />
     <PackageReference Include="SkiaSharp" Version="3.119.0" />
     <PackageReference Include="SkiaSharp.NativeAssets.Linux.NoDependencies" Version="3.119.0" />
+    <PackageReference Include="SkiaSharp.NativeAssets.macOS" Version="3.119.0" />
   </ItemGroup>
 
 </Project>
