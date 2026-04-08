@@ -136,6 +136,42 @@ tasks:
         done
         echo "✅ All icons generated successfully!"
 
+  publish-macos:
+    desc: Publish for macOS (Apple Silicon)
+    deps:
+      - clean
+      - restore
+      - version
+    cmds:
+      - |
+        source .version
+        dotnet publish {{.MAIN_PROJECT}} \
+          --configuration {{.CONFIGURATION}} \
+          --no-restore \
+          -r osx-arm64 \
+          --self-contained true \
+          --output {{.OUTPUT_DIR}}/macos-arm64 \
+          --verbosity minimal \
+          -p:AssemblyVersion=$ASSEMBLY_VERSION \
+          -p:FileVersion=$FILE_VERSION \
+          -p:InformationalVersion=$INFORMATIONAL_VERSION
+
+  macos-app:
+    desc: Create macOS .app bundle (run after publish-macos)
+    deps:
+      - publish-macos
+    cmds:
+      - chmod +x scripts/build-macos-app.sh
+      - ./scripts/build-macos-app.sh
+
+  macos-dmg:
+    desc: Create macOS DMG (must run on macOS)
+    deps:
+      - macos-app
+    cmds:
+      - chmod +x scripts/build-dmg.sh
+      - ./scripts/build-dmg.sh
+
   setup:
     desc: Create installer using InnoSetup
     deps:
