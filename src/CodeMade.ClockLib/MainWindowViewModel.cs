@@ -145,7 +145,18 @@ public class MainWindowViewModel : ViewModel<MainWindowViewModel>, IDisposable
         }
     }
 
-    private float GetCurrentScaling() => _screenProvider.AllScreens.FirstOrDefault(x => x.Bounds.Contains(_position.X, _position.Y))?.Scaling ?? 1;
+    private float _renderScaling = 1f;
+
+    public void UpdateRenderScaling(float scaling)
+    {
+        if (Math.Abs(scaling - _renderScaling) > 0.01f)
+        {
+            _renderScaling = scaling;
+            ForceUpdateImage();
+        }
+    }
+
+    private float GetCurrentScaling() => _renderScaling;
 
     private void UpdateImage()
     {

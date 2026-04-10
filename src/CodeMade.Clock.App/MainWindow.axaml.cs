@@ -30,6 +30,8 @@ public partial class MainWindow : Window
         // boo :(
         this.Position = _model.WindowPosition;
         this.PositionChanged += (_, p) => _model.WindowPosition = p.Point;
+        _model.UpdateRenderScaling((float)this.RenderScaling);
+        this.ScalingChanged += (_, _) => _model.UpdateRenderScaling((float)this.RenderScaling);
         this.PointerPressed += (_, args) =>
         {
             if (args.GetCurrentPoint(this).Properties.IsLeftButtonPressed)
