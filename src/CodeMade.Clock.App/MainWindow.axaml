@@ -11,7 +11,7 @@
         WindowDecorations="None"
         Background="Transparent"
         TransparencyLevelHint="Transparent"
-        ExtendClientAreaToDecorationsHint="True"
+        ExtendClientAreaToDecorationsHint="{OnPlatform False, macOS=True}"
         WindowStartupLocation="Manual"
         Width="{Binding Width}"
         Height="{Binding Height}"
