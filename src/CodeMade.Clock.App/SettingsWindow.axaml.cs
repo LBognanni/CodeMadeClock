@@ -20,9 +20,8 @@ public partial class SettingsWindow : Window
 
     protected override void OnOpened(EventArgs e)
     {
-        // Window Position is not bindable in XAML.
-        // boo :(
-        this.PositionChanged += (_, p) => _viewModel?.UpdateDpi(p.Point);
+        _viewModel?.UpdateRenderScaling((float)this.RenderScaling);
+        this.ScalingChanged += (_, _) => _viewModel?.UpdateRenderScaling((float)this.RenderScaling);
         base.OnOpened(e);
     }
 
@@ -40,7 +39,7 @@ public partial class SettingsWindow : Window
             var dialogService = new AvaloniaService();
             var timeProvider = new SystemTimeProvider();
             
-            _viewModel = new SettingsViewModel(settings, skinPacks, dialogService, new AvaloniaScreens(Screens), timeProvider);
+            _viewModel = new SettingsViewModel(settings, skinPacks, dialogService, timeProvider);
             DataContext = _viewModel;
         }
         catch (Exception ex)

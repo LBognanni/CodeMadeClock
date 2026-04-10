@@ -19,7 +19,6 @@ public partial class SettingsViewModel : ViewModel<SettingsViewModel>, ITimeProv
     private readonly ISettings _settings;
     private readonly SkinPackCollection _skinPacks;
     private readonly IDialogService _dialogService;
-    private readonly IScreenProvider _screenProvider;
     private string? _selectedSkinPack;
     private string? _selectedSkin;
     private readonly Dictionary<string, List<SkinItemViewModel>> _skinsByPack;
@@ -83,7 +82,7 @@ public partial class SettingsViewModel : ViewModel<SettingsViewModel>, ITimeProv
         return previewLocalTime.InZoneStrictly(DateTimeZoneProviders.Tzdb.GetSystemDefault()).ToInstant();
     }
 
-    public SettingsViewModel(ISettings settings, SkinPackCollection skinPacks, IDialogService dialogService, IScreenProvider screenProvider, ITimeProvider? timeProvider = null)
+    public SettingsViewModel(ISettings settings, SkinPackCollection skinPacks, IDialogService dialogService, ITimeProvider? timeProvider = null)
     {
         _settings = settings;
         _skinPacks = skinPacks;
@@ -91,7 +90,6 @@ public partial class SettingsViewModel : ViewModel<SettingsViewModel>, ITimeProv
         _skinsByPack = new Dictionary<string, List<SkinItemViewModel>>();
         _selectedSkinPack = _settings.SelectedSkinpack;
         _selectedSkin = _settings.SelectedSkin;
-        _screenProvider = screenProvider;
 
         _skinPackList = new List<string>();
         _skins = new List<SkinItemViewModel>();
@@ -411,10 +409,9 @@ public partial class SettingsViewModel : ViewModel<SettingsViewModel>, ITimeProv
 
     float _scaling = 1;
 
-    public void UpdateDpi(PixelPoint point)
+    public void UpdateRenderScaling(float scaling)
     {
-        var scaling = _screenProvider.AllScreens.FirstOrDefault(x => x.Bounds.Contains(point.X, point.Y))?.Scaling ?? 1;
-        if (scaling != _scaling)
+        if (Math.Abs(scaling - _scaling) > 0.01f)
         {
             _scaling = scaling;
             foreach (var skin in Skins)
