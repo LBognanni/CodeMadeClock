@@ -11,7 +11,7 @@
         WindowDecorations="None"
         Background="Transparent"
         TransparencyLevelHint="Transparent"
-        ExtendClientAreaToDecorationsHint="False"
+        ExtendClientAreaToDecorationsHint="True"
         WindowStartupLocation="Manual"
         Width="{Binding Width}"
         Height="{Binding Height}"

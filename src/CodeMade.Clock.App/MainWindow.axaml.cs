@@ -1,10 +1,7 @@
 using Avalonia.Controls;
-using Avalonia.Media;
-using Avalonia.Platform;
 using Avalonia.Media.Imaging;
+using Avalonia.Platform;
 using System;
-using System.IO;
-using System.ComponentModel;
 using CodeMade.ClockLib;
 using CodeMade.ClockLib.SkinPacks;
 using CodeMade.Graphics.Timed;
@@ -22,7 +19,6 @@ public partial class MainWindow : Window
     public MainWindow(string? skinFilePath)
     {
         InitializeComponent();
-        ConfigureTransparentWindow();
 
         _model = MainWindowViewModel.Create(PathsProviderFactory.Create(), new AvaloniaScreens(this.Screens), skinFilePath);
         DataContext = _model;
@@ -34,33 +30,14 @@ public partial class MainWindow : Window
         // boo :(
         this.Position = _model.WindowPosition;
         this.PositionChanged += (_, p) => _model.WindowPosition = p.Point;
+        this.PointerPressed += (_, args) =>
+        {
+            if (args.GetCurrentPoint(this).Properties.IsLeftButtonPressed)
+                BeginMoveDrag(args);
+        };
         base.OnOpened(e);
     }
 
-
-    private void ConfigureTransparentWindow()
-    {
-        // Set the window to be transparent
-        Background = Brushes.Transparent;
-        
-        // Enable transparency
-        TransparencyLevelHint = new[] { WindowTransparencyLevel.Transparent };
-        
-        // Remove window decorations (borderless)
-        WindowDecorations = WindowDecorations.None;
-        
-        // Set window to not resize
-        CanResize = false;
-        
-        // Optional: Allow dragging the window by clicking anywhere on it
-        PointerPressed += (sender, e) =>
-        {
-            if (e.GetCurrentPoint(this).Properties.IsLeftButtonPressed)
-            {
-                BeginMoveDrag(e);
-            }
-        };
-    }
 
     /// <summary>
     /// Handle the Exit context menu item click
