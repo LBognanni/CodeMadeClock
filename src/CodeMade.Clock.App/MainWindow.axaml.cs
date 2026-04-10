@@ -47,7 +47,7 @@ public partial class MainWindow : Window
         TransparencyLevelHint = new[] { WindowTransparencyLevel.Transparent };
         
         // Remove window decorations (borderless)
-        SystemDecorations = SystemDecorations.None;
+        WindowDecorations = WindowDecorations.None;
         
         // Set window to not resize
         CanResize = false;

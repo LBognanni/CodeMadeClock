@@ -1,10 +1,13 @@
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Input;
+using Avalonia.Input.Platform;
+using Avalonia.Media.Imaging;
 using Avalonia.Platform.Storage;
 using CodeMade.ClockLib;
 using SkiaSharp;
@@ -26,12 +29,12 @@ public class AvaloniaService : IClipboardService, IDialogService
         using var data = image.Encode();
         var bytes = data.ToArray();
         
-        // Create a data object with the image
-        var dataObject = new DataObject();
-        dataObject.Set("image/png", bytes);
-        
-        // Set the image data
-        await topLevel.Clipboard.SetDataObjectAsync(dataObject);
+        // Convert to Avalonia Bitmap via stream
+        using var stream = new MemoryStream(bytes);
+        var avaloniaBitmap = new Bitmap(stream);
+
+        // 3. Write to clipboard using the extension method
+        await topLevel.Clipboard.SetBitmapAsync(avaloniaBitmap);
     }
 
     /// <summary>

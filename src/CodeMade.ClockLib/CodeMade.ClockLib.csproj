@@ -15,12 +15,12 @@
     </ItemGroup>
 
     <ItemGroup>
-      <PackageReference Include="Avalonia" Version="12.0.999-cibuild0057974-alpha" />
+      <PackageReference Include="Avalonia" Version="12.0.0" />
       <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.0" />
     </ItemGroup>
 
     <ItemGroup>
-      <PackageReference Include="Avalonia.Skia" Version="12.0.999-cibuild0057974-alpha" />
+      <PackageReference Include="Avalonia.Skia" Version="12.0.0" />
     </ItemGroup>
 
 </Project>
