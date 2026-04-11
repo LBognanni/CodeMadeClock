@@ -1,0 +1,31 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="using:CodeMade.Clock.App"
+        mc:Ignorable="d"
+        d:DesignWidth="450"
+        d:DesignHeight="150"
+        x:Class="CodeMade.Clock.App.UpdateAlert"
+        x:DataType="local:UpdateAlertViewModel"
+        x:CompileBindings="True"
+        Title="Update Available"
+        SizeToContent="Height"
+        Width="450"
+        CanResize="False"
+        WindowStartupLocation="CenterScreen"
+        Icon="Assets/logo.png"
+        >
+  <StackPanel Margin="16" Spacing="12">
+    <TextBlock Text="🚀 An update is available!" FontWeight="Bold" FontSize="16"/>
+    <TextBlock Text="{Binding Message}" TextWrapping="Wrap"/>
+    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
+      <Button Click="DownloadButton_Click" 
+              Classes="accent"
+              Content="{Binding ButtonText}"
+              >
+      </Button>
+      <Button Click="CloseButton_Click">Close</Button>
+    </StackPanel>
+  </StackPanel>
+</Window>

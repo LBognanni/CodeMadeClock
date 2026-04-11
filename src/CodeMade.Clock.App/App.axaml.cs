@@ -4,6 +4,8 @@ using System.Threading.Tasks;
 using Avalonia;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
+using Avalonia.Threading;
+using CodeMade.ClockLib;
 using CodeMade.GithubUpdateChecker;
 using NativeNotification;
 using NativeNotification.Interface;
@@ -20,16 +22,39 @@ public partial class App : Application
         AvaloniaXamlLoader.Load(this);
     }
 
+    class AvaNotificationSender : INotificationSender
+    {
+        public void Send(string title, string message, string buttonText, string url)
+        {
+            Dispatcher.UIThread.Post(() =>
+            {
+                var window = new UpdateAlert(title, message, buttonText);
+                window.Show();
+            });
+        }
+    }
+
     private void CheckForUpdates()
     {
-        var checker = VersionChecker.Create(
-            "LBognanni", 
-            "CodeMadeClock", 
+        var checker = new VersionChecker(
+            new GitHubVersionGetter(Constants.GitHubUser, Constants.GitHubRepo, prefix: "v"),
             Assembly.GetExecutingAssembly()?.GetName()?.Version ?? new Version("0.0.0"),
-            "CodeMade Clock",
-            "v",
-            v => $"{v.Major}.{v.Minor}.{v.Build}.{v.Revision}");
-        Task.Run(async () => await checker.NotifyIfNewVersion());
+            new AvaNotificationSender(),
+            new FileBasedTempData(),
+            Constants.AppName
+        );
+        
+        Task.Run(async () =>
+        {
+            try
+            {
+                await checker.NotifyIfNewVersion();
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine(ex);
+            }
+        });
     }
 
     public override void OnFrameworkInitializationCompleted()

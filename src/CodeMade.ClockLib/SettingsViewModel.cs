@@ -346,9 +346,9 @@ public partial class SettingsViewModel : ViewModel<SettingsViewModel>, ITimeProv
     }
 
     public string MidnightExpressUrl => "https://www.buymeacoffee.com/codemade/e/194709";
-    public string GitHubUrl => "https://github.com/LBognanni/CodeMadeClock";
+    public string GitHubUrl => $"https://github.com/{Constants.GitHubUser}/{Constants.GitHubRepo}";
     public string CodeMadeUrl => "https://codemade.net";
-    public string IssuesUrl => "https://github.com/LBognanni/CodeMadeClock/issues";
+    public string IssuesUrl => $"https://github.com/{Constants.GitHubUser}/{Constants.GitHubRepo}/issues";
     public string BuyMeACoffeeUrl => "https://buymeacoffee.com/codemade";
     public string Version => "Version " +
                              (Assembly.GetExecutingAssembly().GetName().Version?.ToString() ?? "Development");
