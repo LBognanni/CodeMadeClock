@@ -178,7 +178,6 @@ public class MainWindowViewModelIntegrationTests
 
         // Assert
         Assert.That(settings.SaveCount, Is.EqualTo(1));
-        Assert.That(settings.Size.Height, Is.EqualTo(300));
         Assert.That(settings.Size.Width, Is.EqualTo(250));
     }
 

@@ -171,8 +171,9 @@ public class MainWindowViewModel : ViewModel<MainWindowViewModel>, IDisposable
         _renderCanvas.Update();
 
         var oldImage = _image;
-        Image = _renderCanvas.Draw(renderWidth).Wrap();
-        Height = Image.Get().Height;
+        var image = _renderCanvas.Draw(renderWidth).Wrap();
+        _height = image.Get().Height;
+        Image = image;
         oldImage?.Dispose();
     }
 
