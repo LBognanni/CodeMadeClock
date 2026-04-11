@@ -22,9 +22,11 @@ jobs:
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: ${{ env.DOTNET_VERSION }}
-      - run: dotnet restore ${{ env.SOLUTION }} /p:EnableWindowsTargeting=true
-      - run: dotnet build ${{ env.SOLUTION }} --no-restore -c Release /p:EnableWindowsTargeting=true
-      - run: dotnet test ${{ env.SOLUTION }} --no-build -c Release
+      - uses: arduino/setup-task@v2
+        with:
+          version: 3.x
+          repo-token: ${{ secrets.GITHUB_TOKEN }}
+      - run: task test
 
   # ── Windows (.exe installer via InnoSetup) ─────────
   build-windows:
@@ -39,34 +41,21 @@ jobs:
         with:
           dotnet-version: ${{ env.DOTNET_VERSION }}
 
-      - name: Write .version file
-        shell: bash
-        run: |
-          VERSION="${{ github.event.inputs.version }}"
-          cat > .version <<EOF
-          VERSION=$VERSION
-          ASSEMBLY_VERSION=$VERSION
-          FILE_VERSION=$VERSION
-          INFORMATIONAL_VERSION=$VERSION
-          EOF
+      - uses: arduino/setup-task@v2
+        with:
+          version: 3.x
+          repo-token: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Publish win-x64
-        run: |
-          dotnet publish ${{ env.PROJECT_PATH }} `
-            -c Release `
-            -r win-x64 `
-            --self-contained true `
-            -p:AssemblyVersion=${{ github.event.inputs.version }} `
-            -p:FileVersion=${{ github.event.inputs.version }} `
-            -p:InformationalVersion=${{ github.event.inputs.version }} `
-            -o output/windows
+      - name: Write .version file
+        run: task version-set
+        env:
+          VERSION: ${{ github.event.inputs.version }}
 
       - name: Install InnoSetup
         run: choco install innosetup -y --no-progress
 
       - name: Build installer
-        run: |
-          iscc /DAppVersion="${{ github.event.inputs.version }}" setup.iss
+        run: task windows-installer
 
       - uses: actions/upload-artifact@v4
         with:
@@ -86,26 +75,15 @@ jobs:
         with:
           dotnet-version: ${{ env.DOTNET_VERSION }}
 
-      - name: Write .version file
-        run: |
-          VERSION="${{ github.event.inputs.version }}"
-          cat > .version <<EOF
-          VERSION=$VERSION
-          ASSEMBLY_VERSION=$VERSION
-          FILE_VERSION=$VERSION
-          INFORMATIONAL_VERSION=$VERSION
-          EOF
+      - uses: arduino/setup-task@v2
+        with:
+          version: 3.x
+          repo-token: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Publish linux-x64
-        run: |
-          dotnet publish ${{ env.PROJECT_PATH }} \
-            -c Release \
-            -r linux-x64 \
-            --self-contained true \
-            -p:AssemblyVersion=${{ github.event.inputs.version }} \
-            -p:FileVersion=${{ github.event.inputs.version }} \
-            -p:InformationalVersion=${{ github.event.inputs.version }} \
-            -o output/linux
+      - name: Write .version file
+        run: task version-set
+        env:
+          VERSION: ${{ github.event.inputs.version }}
 
       - name: Install FUSE (required by appimagetool)
         run: |
@@ -114,9 +92,7 @@ jobs:
           sudo apt-get install -y libfuse2
 
       - name: Build AppImage
-        run: |
-          chmod +x scripts/build-appimage.sh
-          ./scripts/build-appimage.sh
+        run: task appimage
 
       - uses: actions/upload-artifact@v4
         with:
@@ -136,39 +112,21 @@ jobs:
         with:
           dotnet-version: ${{ env.DOTNET_VERSION }}
 
+      - uses: arduino/setup-task@v2
+        with:
+          version: 3.x
+          repo-token: ${{ secrets.GITHUB_TOKEN }}
+
       - name: Write .version file
-        run: |
-          VERSION="${{ github.event.inputs.version }}"
-          cat > .version <<EOF
-          VERSION=$VERSION
-          ASSEMBLY_VERSION=$VERSION
-          FILE_VERSION=$VERSION
-          INFORMATIONAL_VERSION=$VERSION
-          EOF
-
-      - name: Publish osx-arm64
-        run: |
-          dotnet publish ${{ env.PROJECT_PATH }} \
-            -c Release \
-            -r osx-arm64 \
-            --self-contained true \
-            -p:AssemblyVersion=${{ github.event.inputs.version }} \
-            -p:FileVersion=${{ github.event.inputs.version }} \
-            -p:InformationalVersion=${{ github.event.inputs.version }} \
-            -o output/macos-arm64
-
-      - name: Create .app bundle
-        run: |
-          chmod +x scripts/build-macos-app.sh
-          ./scripts/build-macos-app.sh
+        run: task version-set
+        env:
+          VERSION: ${{ github.event.inputs.version }}
 
       - name: Install create-dmg
         run: brew install create-dmg
 
-      - name: Create DMG
-        run: |
-          chmod +x scripts/build-dmg.sh
-          ./scripts/build-dmg.sh
+      - name: Build DMG
+        run: task macos-dmg
 
       - uses: actions/upload-artifact@v4
         with:
