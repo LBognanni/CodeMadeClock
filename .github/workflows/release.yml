@@ -1,0 +1,211 @@
+name: Build & Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version tag (e.g. 1.2.3) - will be prefixed with v'
+        required: true
+
+env:
+  DOTNET_VERSION: '8.0.x'
+  PROJECT_PATH: 'src/CodeMade.Clock.App/CodeMade.Clock.App.csproj'
+  SOLUTION: 'src/CodeMade.Clock.sln'
+
+jobs:
+
+  # ── Tests ──────────────────────────────────────────
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: ${{ env.DOTNET_VERSION }}
+      - run: dotnet restore ${{ env.SOLUTION }} /p:EnableWindowsTargeting=true
+      - run: dotnet build ${{ env.SOLUTION }} --no-restore -c Release /p:EnableWindowsTargeting=true
+      - run: dotnet test ${{ env.SOLUTION }} --no-build -c Release
+
+  # ── Windows (.exe installer via InnoSetup) ─────────
+  build-windows:
+    runs-on: windows-latest
+    needs: test
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: ${{ env.DOTNET_VERSION }}
+
+      - name: Write .version file
+        shell: bash
+        run: |
+          VERSION="${{ github.event.inputs.version }}"
+          cat > .version <<EOF
+          VERSION=$VERSION
+          ASSEMBLY_VERSION=$VERSION
+          FILE_VERSION=$VERSION
+          INFORMATIONAL_VERSION=$VERSION
+          EOF
+
+      - name: Publish win-x64
+        run: |
+          dotnet publish ${{ env.PROJECT_PATH }} `
+            -c Release `
+            -r win-x64 `
+            --self-contained true `
+            -p:AssemblyVersion=${{ github.event.inputs.version }} `
+            -p:FileVersion=${{ github.event.inputs.version }} `
+            -p:InformationalVersion=${{ github.event.inputs.version }} `
+            -o output/windows
+
+      - name: Install InnoSetup
+        run: choco install innosetup -y --no-progress
+
+      - name: Build installer
+        run: |
+          iscc /DAppVersion="${{ github.event.inputs.version }}" setup.iss
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-installer
+          path: output/clock-setup.exe
+
+  # ── Linux (.AppImage) ─────────────────────────────
+  build-linux:
+    runs-on: ubuntu-latest
+    needs: test
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: ${{ env.DOTNET_VERSION }}
+
+      - name: Write .version file
+        run: |
+          VERSION="${{ github.event.inputs.version }}"
+          cat > .version <<EOF
+          VERSION=$VERSION
+          ASSEMBLY_VERSION=$VERSION
+          FILE_VERSION=$VERSION
+          INFORMATIONAL_VERSION=$VERSION
+          EOF
+
+      - name: Publish linux-x64
+        run: |
+          dotnet publish ${{ env.PROJECT_PATH }} \
+            -c Release \
+            -r linux-x64 \
+            --self-contained true \
+            -p:AssemblyVersion=${{ github.event.inputs.version }} \
+            -p:FileVersion=${{ github.event.inputs.version }} \
+            -p:InformationalVersion=${{ github.event.inputs.version }} \
+            -o output/linux
+
+      - name: Install FUSE (required by appimagetool)
+        run: |
+          sudo add-apt-repository universe
+          sudo apt-get update
+          sudo apt-get install -y libfuse2
+
+      - name: Build AppImage
+        run: |
+          chmod +x scripts/build-appimage.sh
+          ./scripts/build-appimage.sh
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linux-appimage
+          path: output/*.AppImage
+
+  # ── macOS (.dmg) ──────────────────────────────────
+  build-macos:
+    runs-on: macos-latest
+    needs: test
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: ${{ env.DOTNET_VERSION }}
+
+      - name: Write .version file
+        run: |
+          VERSION="${{ github.event.inputs.version }}"
+          cat > .version <<EOF
+          VERSION=$VERSION
+          ASSEMBLY_VERSION=$VERSION
+          FILE_VERSION=$VERSION
+          INFORMATIONAL_VERSION=$VERSION
+          EOF
+
+      - name: Publish osx-arm64
+        run: |
+          dotnet publish ${{ env.PROJECT_PATH }} \
+            -c Release \
+            -r osx-arm64 \
+            --self-contained true \
+            -p:AssemblyVersion=${{ github.event.inputs.version }} \
+            -p:FileVersion=${{ github.event.inputs.version }} \
+            -p:InformationalVersion=${{ github.event.inputs.version }} \
+            -o output/macos-arm64
+
+      - name: Create .app bundle
+        run: |
+          chmod +x scripts/build-macos-app.sh
+          ./scripts/build-macos-app.sh
+
+      - name: Install create-dmg
+        run: brew install create-dmg
+
+      - name: Create DMG
+        run: |
+          chmod +x scripts/build-dmg.sh
+          ./scripts/build-dmg.sh
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: macos-dmg
+          path: output/*.dmg
+
+  # ── Create GitHub Release ─────────────────────────
+  release:
+    runs-on: ubuntu-latest
+    needs: [build-windows, build-linux, build-macos]
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+
+      - name: List artifacts
+        run: find artifacts -type f
+
+      - name: Create tag
+        run: |
+          git config user.name "github-actions"
+          git config user.email "github-actions@github.com"
+          git tag -a "v${{ github.event.inputs.version }}" -m "Release v${{ github.event.inputs.version }}"
+          git push origin "v${{ github.event.inputs.version }}"
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ github.event.inputs.version }}
+          name: v${{ github.event.inputs.version }}
+          draft: true
+          generate_release_notes: true
+          files: |
+            artifacts/windows-installer/*
+            artifacts/linux-appimage/*
+            artifacts/macos-dmg/*
