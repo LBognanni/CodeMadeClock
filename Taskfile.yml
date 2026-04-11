@@ -62,18 +62,11 @@ tasks:
   version-set:
     desc: Write .version file from VERSION env var (used in CI)
     cmds:
-      - platforms: [linux, darwin]
-        cmd: |
-          echo "VERSION=$VERSION" > .version
-          echo "ASSEMBLY_VERSION=$VERSION" >> .version
-          echo "FILE_VERSION=$VERSION" >> .version
-          echo "INFORMATIONAL_VERSION=$VERSION" >> .version
-      - platforms: [windows]
-        cmd: |
-          echo VERSION=%VERSION%> .version
-          echo ASSEMBLY_VERSION=%VERSION%>> .version
-          echo FILE_VERSION=%VERSION%>> .version
-          echo INFORMATIONAL_VERSION=%VERSION%>> .version
+      - |
+        echo "VERSION=$VERSION" > .version
+        echo "ASSEMBLY_VERSION=$VERSION" >> .version
+        echo "FILE_VERSION=$VERSION" >> .version
+        echo "INFORMATIONAL_VERSION=$VERSION" >> .version
 
   version:
     desc: Get version information from git
@@ -151,37 +144,27 @@ tasks:
       - clean
       - restore
     cmds:
-      - platforms: [linux, darwin]
-        cmd: |
-          source .version
-          dotnet publish {{.MAIN_PROJECT}} \
-            --configuration {{.CONFIGURATION}} \
-            --no-restore \
-            -r win-x64 \
-            --self-contained true \
-            --output {{.OUTPUT_DIR}}/windows \
-            --verbosity minimal \
-            -p:AssemblyVersion=$ASSEMBLY_VERSION \
-            -p:FileVersion=$FILE_VERSION \
-            -p:InformationalVersion=$INFORMATIONAL_VERSION
-      - platforms: [windows]
-        cmd: |
-          for /f "tokens=1,* delims==" %%a in (.version) do if /i "%%a"=="ASSEMBLY_VERSION" set ASSEMBLY_VERSION=%%b & if /i "%%a"=="FILE_VERSION" set FILE_VERSION=%%b & if /i "%%a"=="INFORMATIONAL_VERSION" set INFORMATIONAL_VERSION=%%b
-          dotnet publish {{.MAIN_PROJECT}} --configuration {{.CONFIGURATION}} --no-restore -r win-x64 --self-contained true --output {{.OUTPUT_DIR}}/windows --verbosity minimal -p:AssemblyVersion="%ASSEMBLY_VERSION%" -p:FileVersion="%FILE_VERSION%" -p:InformationalVersion="%INFORMATIONAL_VERSION%"
+      - |
+        source .version
+        dotnet publish {{.MAIN_PROJECT}} \
+          --configuration {{.CONFIGURATION}} \
+          --no-restore \
+          -r win-x64 \
+          --self-contained true \
+          --output {{.OUTPUT_DIR}}/windows \
+          --verbosity minimal \
+          -p:AssemblyVersion=$ASSEMBLY_VERSION \
+          -p:FileVersion=$FILE_VERSION \
+          -p:InformationalVersion=$INFORMATIONAL_VERSION
 
   windows-installer:
     desc: Publish and build Windows installer using InnoSetup
     deps:
       - publish-windows
     cmds:
-      - platforms: [linux, darwin]
-        cmd: |
-          source .version
-          iscc /DAppVersion="$ASSEMBLY_VERSION" setup.iss
-      - platforms: [windows]
-        cmd: |
-          for /f "tokens=1,* delims==" %%a in (.version) do if /i "%%a"=="ASSEMBLY_VERSION" set ASSEMBLY_VERSION=%%b
-          iscc /DAppVersion="%ASSEMBLY_VERSION%" setup.iss
+      - |
+        source .version
+        iscc /DAppVersion="$ASSEMBLY_VERSION" setup.iss
 
   test:
     desc: Run unit tests
