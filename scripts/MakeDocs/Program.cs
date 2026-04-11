@@ -75,7 +75,7 @@ static List<Member> LoadDocsFile(string xmlFile)
 {
     using var fs = File.OpenRead(xmlFile);
     var serializer = new XmlSerializer(typeof(XmlDoc));
-    var doc = (XmlDoc)serializer.Deserialize(fs);
+    var doc = (XmlDoc)serializer.Deserialize(fs)!;
     return doc.Members;
 }
 
@@ -128,13 +128,13 @@ static void WriteProperties(IReadOnlyCollection<Member> members, IEnumerable<Mem
 public class Reference
 {
     [XmlAttribute("cref")]
-    public string To { get; set; }
+    public string To { get; set; } = null!;
 }
 
 public class Member
 {
     [XmlAttribute("name")]
-    public string Name { get; set; }
+    public string Name { get; set; } = null!;
 
     [XmlElement("summary")]
     public string? Summary { get; set; }
@@ -169,8 +169,9 @@ public class Member
 
     public string SanitizedExample => BaseLineString(Example);
 
-    private static string BaseLineString(string text, int minSpaces = 0)
+    private static string BaseLineString(string? text, int minSpaces = 0)
     {
+        if (text == null) return string.Empty;
         var prepend = new String(' ', minSpaces);
         var lines = text.Split("\r\n".ToCharArray()).Skip(1).ToArray();
         if (lines.Length == 1)
@@ -207,5 +208,5 @@ public class XmlDoc
 {
     [XmlArray("members")]
     [XmlArrayItem("member")]
-    public List<Member> Members { get; set; }
+    public List<Member> Members { get; set; } = null!;
 }

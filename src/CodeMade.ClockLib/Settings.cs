@@ -37,9 +37,9 @@ public class Settings : ISettings
             var root = doc.RootElement;
 
             if (root.TryGetProperty(nameof(Size), out var sizeEl))
-                settings.Size = JsonSerializer.Deserialize(sizeEl.GetRawText(), SettingsJsonContext.Default.Size);
+                settings.Size = JsonSerializer.Deserialize(sizeEl.GetRawText(), SettingsJsonContext.Default.Size) ?? settings.Size;
             if (root.TryGetProperty(nameof(Location), out var locEl))
-                settings.Location = JsonSerializer.Deserialize(locEl.GetRawText(), SettingsJsonContext.Default.Point);
+                settings.Location = JsonSerializer.Deserialize(locEl.GetRawText(), SettingsJsonContext.Default.Point) ?? settings.Location;
             if (root.TryGetProperty(nameof(SelectedSkinpack), out var spEl))
                 settings.SelectedSkinpack = spEl.GetString() ?? settings.SelectedSkinpack;
             if (root.TryGetProperty(nameof(SelectedSkin), out var ssEl))
@@ -69,8 +69,8 @@ public class Settings : ISettings
 
 internal class SettingsData
 {
-    public Size Size { get; set; }
-    public Point Location { get; set; }
+    public Size Size { get; set; } = null!;
+    public Point Location { get; set; } = null!;
     public string SelectedSkinpack { get; set; } = "";
     public string SelectedSkin { get; set; } = "";
     public ZPositionType ZPosition { get; set; }
