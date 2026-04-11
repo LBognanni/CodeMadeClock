@@ -21,5 +21,5 @@ class LinuxPathsProvider : IPathsProvider
 
     public string GetSkinPacksPath() => Path.Combine(GetLocalDataPath(), "skinpacks");
 
-    public string GetCurrentPath() => "./";
+    public string GetCurrentPath() => AppContext.BaseDirectory;
 }
