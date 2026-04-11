@@ -86,6 +86,15 @@ tasks:
           -p:AssemblyVersion=$ASSEMBLY_VERSION \
           -p:FileVersion=$FILE_VERSION \
           -p:InformationalVersion=$INFORMATIONAL_VERSION
+
+  publish-windows:
+    desc: Publish the main project to the output directory (Windows)
+    deps:
+      - clean
+      - restore
+      - version
+    cmds:
+      - |
         dotnet publish {{.MAIN_PROJECT}} \
           --configuration {{.CONFIGURATION}} \
           --no-restore \
