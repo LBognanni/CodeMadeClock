@@ -48,6 +48,17 @@ tasks:
         echo "FILE_VERSION=$NEW_VERSION" >> .version
         echo "INFORMATIONAL_VERSION=$NEW_VERSION" >> .version
 
+  release-notes:
+    desc: Print commit subjects since the last git tag (up to 10)
+    cmds:
+      - |
+        LAST_TAG=$(git describe --tags --abbrev=0 2>/dev/null || echo "")
+        if [ -n "$LAST_TAG" ]; then
+          git log "${LAST_TAG}..HEAD" --format="- %s" | head -10
+        else
+          git log HEAD --format="- %s" | head -10
+        fi
+
   version-set:
     desc: Write .version file from VERSION env var (used in CI)
     cmds:
