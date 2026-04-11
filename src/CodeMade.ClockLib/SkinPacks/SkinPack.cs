@@ -53,9 +53,7 @@ public class SkinPack
 
     internal static void PopulateFrom(string json, SkinPack target)
     {
-        var options = JsonDefaults.CreateOptions();
-        options.TypeInfoResolver = SkinPackJsonContext.Default;
-        var data = JsonSerializer.Deserialize<SkinPackData>(json, options);
+        var data = JsonSerializer.Deserialize(json, SkinPackJsonContext.Default.SkinPackData);
         if (data == null) return;
 
         target.Name = data.Name ?? target.Name;
@@ -104,6 +102,7 @@ internal class SkinPackData
     public List<Skin>? Skins { get; set; }
 }
 
+[JsonSourceGenerationOptions(AllowTrailingCommas = true, ReadCommentHandling = JsonCommentHandling.Skip)]
 [JsonSerializable(typeof(SkinPackData))]
 [JsonSerializable(typeof(SkinPack))]
 internal partial class SkinPackJsonContext : JsonSerializerContext

@@ -1,4 +1,5 @@
 using System.Text.Json;
+using System.Text.Json.Serialization.Metadata;
 using CodeMade.Graphics.Serialization;
 using SkiaSharp;
 
@@ -128,7 +129,8 @@ public class Canvas
 
         json = JsonDefaults.NormalizeLegacyTypeDiscriminators(json);
         var options = GetSerializerOptions(fileReader, fontCache);
-        var canvas = JsonSerializer.Deserialize<Canvas>(json, options);
+        var typeInfo = (JsonTypeInfo<Canvas>)options.TypeInfoResolver!.GetTypeInfo(typeof(Canvas), options)!;
+        var canvas = JsonSerializer.Deserialize(json, typeInfo);
 
         return canvas!;
     }

@@ -1,3 +1,4 @@
+using System.Text.Json;
 using System.Text.Json.Serialization;
 using CodeMade.Graphics.Timed;
 using CodeMade.Graphics.Timed.TimedLayers;
@@ -8,7 +9,9 @@ namespace CodeMade.Graphics.Serialization;
 [JsonSourceGenerationOptions(
     PropertyNamingPolicy = JsonKnownNamingPolicy.Unspecified,
     DefaultIgnoreCondition = JsonIgnoreCondition.Never,
-    WriteIndented = true)]
+    WriteIndented = true,
+    AllowTrailingCommas = true,
+    ReadCommentHandling = JsonCommentHandling.Skip)]
 [JsonSerializable(typeof(Canvas))]
 [JsonSerializable(typeof(IShape))]
 [JsonSerializable(typeof(Layer))]
