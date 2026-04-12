@@ -8,7 +8,7 @@ if [[ "$(uname)" != "Darwin" ]]; then
 fi
 
 # Configuration
-APP_NAME="ClockValonia"
+APP_NAME="CodeMade Clock"
 OUTPUT_DIR="${OUTPUT_DIR:-./output}"
 APP_BUNDLE="${OUTPUT_DIR}/${APP_NAME}.app"
 
@@ -20,7 +20,7 @@ else
     VERSION="1.0.0"
 fi
 
-DMG_NAME="${APP_NAME}-${VERSION}-arm64.dmg"
+DMG_NAME="${APP_NAME}.dmg"
 DMG_PATH="${OUTPUT_DIR}/${DMG_NAME}"
 
 echo "Creating DMG: ${DMG_NAME}..."

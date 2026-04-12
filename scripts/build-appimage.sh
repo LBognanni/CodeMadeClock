@@ -20,7 +20,7 @@ if [ ! -f "$APPIMAGETOOL" ]; then
 fi
 
 # Create AppDir
-APP_DIR="ClockValonia.AppDir"
+APP_DIR="CodeMade.Clock.AppDir"
 rm -rf "$APP_DIR"
 mkdir -p "${APP_DIR}/usr/bin"
 
@@ -38,30 +38,30 @@ APPRUN
 chmod +x "${APP_DIR}/AppRun"
 
 # Desktop entry
-cat > "${APP_DIR}/clockvalonia.desktop" << 'DESKTOP'
+cat > "${APP_DIR}/codemade-clock.desktop" << 'DESKTOP'
 [Desktop Entry]
 Type=Application
-Name=ClockValonia
+Name=CodeMade Clock
 Comment=Desktop clock with vector graphics
 Exec=CodeMade.Clock.App
-Icon=clockvalonia
+Icon=codemade-clock
 Terminal=false
 Categories=Utility;Clock;
 DESKTOP
 
 # Icon (use project icon or generate a placeholder)
 if [ -f "icons/icon-256.png" ]; then
-    cp "icons/icon-256.png" "${APP_DIR}/clockvalonia.png"
+    cp "icons/icon-256.png" "${APP_DIR}/codemade-clock.png"
 elif [ -f "icon.png" ]; then
-    cp "icon.png" "${APP_DIR}/clockvalonia.png"
+    cp "icon.png" "${APP_DIR}/codemade-clock.png"
 else
     echo "Warning: No icon found, AppImage will have no icon"
     # create a 1x1 transparent PNG as placeholder
-    printf '\x89PNG\r\n\x1a\n' > "${APP_DIR}/clockvalonia.png"
+    printf '\x89PNG\r\n\x1a\n' > "${APP_DIR}/codemade-clock.png"
 fi
 
 # Build
-APPIMAGE_NAME="ClockValonia-${VERSION}-x86_64.AppImage"
+APPIMAGE_NAME="CodeMade.Clock.AppImage"
 ARCH=x86_64 ./"$APPIMAGETOOL" "$APP_DIR" "${OUTPUT_DIR}/${APPIMAGE_NAME}"
 
 rm -rf "$APP_DIR"

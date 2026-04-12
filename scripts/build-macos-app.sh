@@ -2,7 +2,7 @@
 set -e
 
 # Configuration
-APP_NAME="ClockValonia"
+APP_NAME="CodeMade Clock"
 BUNDLE_ID="com.codemade.clockvalonia"
 EXECUTABLE="CodeMade.Clock.App"
 OUTPUT_DIR="${OUTPUT_DIR:-./output}"
