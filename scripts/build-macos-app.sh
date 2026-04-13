@@ -70,15 +70,37 @@ cat > "${APP_BUNDLE}/Contents/Info.plist" << EOF
 </plist>
 EOF
 
-# Copy icon if it exists (AppIcon.icns)
-if [ -f "AppIcon.icns" ]; then
-    cp "AppIcon.icns" "${APP_BUNDLE}/Contents/Resources/"
+# Generate AppIcon.icns from SVG source
+ICNS_PATH="${APP_BUNDLE}/Contents/Resources/AppIcon.icns"
+if [ -f "icon.min.svg" ] && command -v iconutil &> /dev/null; then
+    echo "Generating AppIcon.icns from icon.min.svg..."
+    ICON_TMP="$(mktemp -d)"
+    ICONSET_DIR="${ICON_TMP}/AppIcon.iconset"
+    mkdir -p "${ICONSET_DIR}"
+    for size in 16 32 64 128 256 512; do
+        sips -s format png --resampleHeightWidth "${size}" "${size}" "icon.min.svg" \
+            --out "${ICON_TMP}/icon-${size}.png" > /dev/null
+    done
+    cp "${ICON_TMP}/icon-16.png"  "${ICONSET_DIR}/icon_16x16.png"
+    cp "${ICON_TMP}/icon-32.png"  "${ICONSET_DIR}/icon_16x16@2x.png"
+    cp "${ICON_TMP}/icon-32.png"  "${ICONSET_DIR}/icon_32x32.png"
+    cp "${ICON_TMP}/icon-64.png"  "${ICONSET_DIR}/icon_32x32@2x.png"
+    cp "${ICON_TMP}/icon-128.png" "${ICONSET_DIR}/icon_128x128.png"
+    cp "${ICON_TMP}/icon-256.png" "${ICONSET_DIR}/icon_128x128@2x.png"
+    cp "${ICON_TMP}/icon-256.png" "${ICONSET_DIR}/icon_256x256.png"
+    cp "${ICON_TMP}/icon-512.png" "${ICONSET_DIR}/icon_256x256@2x.png"
+    cp "${ICON_TMP}/icon-512.png" "${ICONSET_DIR}/icon_512x512.png"
+    iconutil -c icns "${ICONSET_DIR}" -o "${ICNS_PATH}"
+    rm -rf "${ICON_TMP}"
+    echo "Icon generated."
+elif [ -f "AppIcon.icns" ]; then
+    cp "AppIcon.icns" "${ICNS_PATH}"
     echo "Icon copied."
 elif [ -f "src/CodeMade.Clock.App/Assets/AppIcon.icns" ]; then
-    cp "src/CodeMade.Clock.App/Assets/AppIcon.icns" "${APP_BUNDLE}/Contents/Resources/"
+    cp "src/CodeMade.Clock.App/Assets/AppIcon.icns" "${ICNS_PATH}"
     echo "Icon copied from Assets."
 else
-    echo "Warning: No AppIcon.icns found. App will use default icon."
+    echo "Warning: No icon source found. App will use default icon."
 fi
 
 # Create PkgInfo file
