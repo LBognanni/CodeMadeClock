@@ -106,5 +106,10 @@ fi
 # Create PkgInfo file
 echo "APPL????" > "${APP_BUNDLE}/Contents/PkgInfo"
 
+# Ad-hoc code sign the bundle so Gatekeeper doesn't reject it as "damaged"
+echo "Code signing (ad-hoc)..."
+codesign --force --deep --sign - "${APP_BUNDLE}"
+echo "Code signing done."
+
 echo "App bundle created: ${APP_BUNDLE}"
 echo "To test on macOS, copy this .app bundle to a Mac and run it."
