@@ -165,15 +165,16 @@ public class MainWindowViewModel : ViewModel<MainWindowViewModel>, IDisposable
             throw new Exception("Bug: Can't update a null canvas.");
         }
 
-        var renderWidth = (int)(Width * GetCurrentScaling());
+        var scale = GetCurrentScaling();
+        var renderWidth = (int)(Width * scale);
 
         _renderCanvas ??= _canvas.OptimizeFor(renderWidth);
         _renderCanvas.Update();
 
         var oldImage = _image;
         var image = _renderCanvas.Draw(renderWidth).Wrap();
-        _height = image.Get().Height;
         Image = image;
+        _height = (int)(image.Get().Height / scale);
         oldImage?.Dispose();
     }
 
