@@ -2,11 +2,13 @@
 
 ## Next up
 
-- [ ] feat: System Integration - Tray / menu bar icon (required by click-through, see `click-thru.md`)
 - [ ] feat: Window Management - Click-through mode (see `click-thru.md`)
 - [ ] feat: System Integration - Auto-start on system boot option
 - [ ] chore: CI/CD - Build and test on push/PR (`release.yml` only runs manually)
-- [ ] feat: Window Management - Hide from taskbar option (`ShowInTaskbar` is hardcoded to `True`)
+
+## Known limitations
+
+- [ ] feat: System Integration - Tray is only tested on KDE. Plain GNOME has no tray without the AppIndicator extension, so the clock shows no icon and stays in the taskbar. GNOME with AppIndicator may also hide the clock from the overview and Alt+Tab. Cinnamon needs `xapp-sn-watcher`, and if it doesn't report a tray host the clock stays in the taskbar alongside the icon. Windows and macOS have not been run yet.
 
 ## Later
 
