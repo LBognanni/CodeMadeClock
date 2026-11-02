@@ -20,9 +20,13 @@
         Topmost="{Binding AlwaysOnTop}"
         Icon="Assets/logo.png">
     
+    <Window.Styles>
+        <StyleInclude Source="/Styles/ClockContextMenu.axaml" />
+    </Window.Styles>
+
     <Grid x:Name="RootGrid" Background="Transparent">
         <Grid.ContextMenu>
-            <ContextMenu>
+            <ContextMenu Classes="clockContextMenu">
                 <MenuItem Header="Always on Top" ToggleType="CheckBox" IsChecked="{Binding AlwaysOnTop}" Command="{Binding ToggleOnTop}" />
                 <MenuItem Header="Bigger" Command="{Binding Bigger}" />
                 <MenuItem Header="Smaller" Command="{Binding Smaller}" />
