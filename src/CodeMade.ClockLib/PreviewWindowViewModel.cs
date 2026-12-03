@@ -19,6 +19,8 @@ namespace CodeMade.ClockLib;
 public class PreviewWindowViewModel : ViewModel<PreviewWindowViewModel>, ITimeProvider, IDisposable
 {
     private readonly IDialogService _dialogService;
+    private readonly ITimeProvider _timeProvider;
+    private bool _useCurrentTime;
     private string? _selectedSkin;
     private TimeSpan _previewTime;
     private string? _selectedBackground;
@@ -96,6 +98,16 @@ public class PreviewWindowViewModel : ViewModel<PreviewWindowViewModel>, ITimePr
     }
 
     /// <summary>
+    /// When true, the preview shows the current time instead of <see cref="PreviewTime"/>.
+    /// Off by default: 10:10:25 makes for the nicest-looking preview.
+    /// </summary>
+    public bool UseCurrentTime
+    {
+        get => _useCurrentTime;
+        set => this.RaiseAndSetIfChanged(ref _useCurrentTime, value);
+    }
+
+    /// <summary>
     /// Log text for the log TextBox.
     /// </summary>
     public string LogText
@@ -129,10 +141,16 @@ public class PreviewWindowViewModel : ViewModel<PreviewWindowViewModel>, ITimePr
     public IImage? PreviewAvaloniaImage => PreviewImage.ToAvaloniaImage();
 
     /// <summary>
-    /// Implements ITimeProvider.GetTime() to provide the preview time to the ClockCanvas.
+    /// Implements ITimeProvider.GetTime() to provide the preview time to the ClockCanvas:
+    /// either the fixed <see cref="PreviewTime"/> or, with <see cref="UseCurrentTime"/>, the current time.
     /// </summary>
     public Instant GetTime()
     {
+        if (_useCurrentTime)
+        {
+            return _timeProvider.GetTime();
+        }
+
         // Create a fixed time based on the preview time setting using local timezone
         var today = LocalDate.FromDateTime(DateTime.Today);
         var previewLocalTime = today.At(LocalTime.FromTimeOnly(TimeOnly.FromTimeSpan(_previewTime)));
@@ -147,6 +165,7 @@ public class PreviewWindowViewModel : ViewModel<PreviewWindowViewModel>, ITimePr
     public PreviewWindowViewModel(ITimeProvider timeProvider, IDialogService dialogService, string file, IFileWatcher fileWatcher, IScreenProvider screenProvider)
     {
         _dialogService = dialogService;
+        _timeProvider = timeProvider;
         _fileWatcher = fileWatcher;
         _logText = string.Empty;
         _previewTime = new TimeSpan(10, 10, 25); // Default to 10:10:25
@@ -192,6 +211,9 @@ public class PreviewWindowViewModel : ViewModel<PreviewWindowViewModel>, ITimePr
             x => x.PreviewHeight,
             x => x.DrawOptimized,
             x => x.Scaling,
+            ((Action)UpdatePreview).WithUIThrottling(TimeSpan.FromMilliseconds(100)));
+        this.WhenAnyChanges(
+            x => x.UseCurrentTime,
             ((Action)UpdatePreview).WithUIThrottling(TimeSpan.FromMilliseconds(100)));
 
         // Set up reactive updates for loading selected skin

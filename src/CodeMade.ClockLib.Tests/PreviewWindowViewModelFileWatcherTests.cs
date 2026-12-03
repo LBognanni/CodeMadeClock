@@ -119,6 +119,27 @@ public class PreviewWindowViewModelFileWatcherTests
     }
 
     [Test]
+    public void GetTime_ByDefault_ShowsTenTenTwentyFive()
+    {
+        Assert.That(_viewModel!.UseCurrentTime, Is.False);
+
+        var shown = _viewModel.GetTime().InZone(DateTimeZoneProviders.Tzdb.GetSystemDefault()).TimeOfDay;
+
+        Assert.That(shown, Is.EqualTo(new LocalTime(10, 10, 25)));
+    }
+
+    [Test]
+    public void GetTime_WithUseCurrentTime_ReturnsTimeFromTimeProvider()
+    {
+        var now = Instant.FromUtc(2026, 12, 3, 17, 42, 7);
+        _timeProvider!.SetTime(now);
+
+        _viewModel!.UseCurrentTime = true;
+
+        Assert.That(_viewModel.GetTime(), Is.EqualTo(now));
+    }
+
+    [Test]
     public void GetPreviewPng_ReturnsPngOfCurrentPreview()
     {
         var png = _viewModel!.GetPreviewPng();

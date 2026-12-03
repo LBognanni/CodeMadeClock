@@ -96,10 +96,16 @@
                         <TextBlock Grid.Column="0" Grid.Row="0"
                             Text="Time shown"
                         />
-                        <TimePicker Grid.Column="1" Grid.Row="0" 
-                                   SelectedTime="{Binding PreviewTime}" 
-                                   UseSeconds="True" 
-                                   HorizontalAlignment="Left" />
+                        <StackPanel Grid.Column="1" Grid.Row="0"
+                                    Orientation="Horizontal"
+                                    Spacing="10">
+                            <TimePicker SelectedTime="{Binding PreviewTime}" 
+                                        UseSeconds="True" 
+                                        IsEnabled="{Binding !UseCurrentTime}"
+                                        HorizontalAlignment="Left" />
+                            <CheckBox Content="Current time"
+                                      IsChecked="{Binding UseCurrentTime}" />
+                        </StackPanel>
                         <TextBlock Text="Background" Grid.Column="0" Grid.Row="1" />
                         <ComboBox Grid.Column="1" Grid.Row="1" 
                                  HorizontalAlignment="Stretch"
