@@ -177,9 +177,7 @@
                                                     <Border Width="192" 
                                                             Height="192" 
                                                             CornerRadius="3"
-                                                            ClipToBounds="True"
-                                                            Padding="3"
-                                                            >
+                                                            ClipToBounds="True">
                                                         <Border.Background>
                                                             <ImageBrush Source="Assets/generic_bg.png" TileMode="Tile"
                                                                         DestinationRect="0 0 16 16"
