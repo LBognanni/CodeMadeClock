@@ -90,6 +90,34 @@ public class PreviewWindowViewModelFileWatcherTests
     }
 
     [Test]
+    public void Constructor_WithDirectory_LoadsSkinsFromThatDirectory()
+    {
+        var skinsDirectory = Path.Combine(_testDirectory!, "skins");
+        var otherDirectory = Path.Combine(_testDirectory!, "other");
+        Directory.CreateDirectory(skinsDirectory);
+        Directory.CreateDirectory(otherDirectory);
+        File.Copy(_testSkinFile!, Path.Combine(skinsDirectory, "inside.json"));
+        File.Copy(_testSkinFile!, Path.Combine(otherDirectory, "outside.json"));
+
+        using var viewModel = new PreviewWindowViewModel(_timeProvider!, _dialogService!, skinsDirectory, new MockFileWatcher(), Substitute.For<IScreenProvider>());
+
+        Assert.That(viewModel.AvailableSkins, Is.EqualTo(new[] { "inside" }));
+        Assert.That(viewModel.SelectedSkin, Is.EqualTo("inside"));
+        Assert.That(viewModel.PreviewImage, Is.Not.Null);
+    }
+
+    [Test]
+    public void Constructor_WithFile_RendersThatSkin()
+    {
+        File.Copy(_testSkinFile!, Path.Combine(_testDirectory!, "a_first.json"));
+
+        using var viewModel = new PreviewWindowViewModel(_timeProvider!, _dialogService!, _testSkinFile!, new MockFileWatcher(), Substitute.For<IScreenProvider>());
+
+        Assert.That(viewModel.SelectedSkin, Is.EqualTo("test_skin"));
+        Assert.That(viewModel.PreviewImage, Is.Not.Null);
+    }
+
+    [Test]
     public void Dispose_ShouldUnsubscribeFromFileWatcher()
     {
         // Act

@@ -167,14 +167,22 @@ public class PreviewWindowViewModel : ViewModel<PreviewWindowViewModel>, ITimePr
         _previewWidth = 300;
         _previewHeight = 300;
         
-        var initialDirectory = Path.GetDirectoryName(file);
-        
-        if (!string.IsNullOrEmpty(initialDirectory))
+        if (Directory.Exists(file))
         {
-            LoadSkinsFromDirectory(initialDirectory);
+            // A directory was given: show its skins, starting with the first one
+            LoadSkinsFromDirectory(file);
         }
+        else
+        {
+            var initialDirectory = Path.GetDirectoryName(file);
 
-        SelectedSkin = Path.GetFileNameWithoutExtension(file);
+            if (!string.IsNullOrEmpty(initialDirectory))
+            {
+                LoadSkinsFromDirectory(initialDirectory);
+            }
+
+            SelectedSkin = Path.GetFileNameWithoutExtension(file);
+        }
         
         // Set up reactive updates for preview when relevant properties change
         this.WhenAnyChanges(

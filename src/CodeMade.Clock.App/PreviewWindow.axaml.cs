@@ -43,8 +43,11 @@ public partial class PreviewWindow : Window
             var dialogService = new AvaloniaService();
             var avaScreens = new AvaloniaScreens(Screens);
             
-            var initialDirectory = GetInitialDirectory();
-            _viewModel = new PreviewWindowViewModel(timeProvider, dialogService, initialDirectory, avaScreens);
+            // Pass the file itself, so the view model selects it, rather than just its directory
+            var initialPath = !string.IsNullOrEmpty(_filePath) && File.Exists(_filePath)
+                ? _filePath
+                : GetInitialDirectory();
+            _viewModel = new PreviewWindowViewModel(timeProvider, dialogService, initialPath, avaScreens);
             DataContext = _viewModel;
         }
         catch (Exception ex)
@@ -81,9 +84,6 @@ public partial class PreviewWindow : Window
             return;
 
         Title = $"Preview - {_filePath}";
-        
-        // TODO: Load specific file if provided
-        // For now, the ViewModel will load available skins
     }
 
     private async void BrowseButton_Click(object? sender, RoutedEventArgs e)
