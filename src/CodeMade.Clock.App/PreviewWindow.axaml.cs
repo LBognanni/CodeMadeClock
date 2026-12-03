@@ -25,7 +25,13 @@ public partial class PreviewWindow : Window
 
     protected override void OnOpened(EventArgs e)
     {
-        this.PositionChanged += (_, p) => _viewModel?.UpdateScaling(p.Point);
+        if (_viewModel != null)
+            _viewModel.Scaling = (float)RenderScaling;
+        ScalingChanged += (_, _) =>
+        {
+            if (_viewModel != null)
+                _viewModel.Scaling = (float)RenderScaling;
+        };
         base.OnOpened(e);
     }
 
@@ -35,7 +41,8 @@ public partial class PreviewWindow : Window
         InitializeComponent();
         InitializeViewModel();
         LoadFile();
-        PreviewImage.SizeChanged += (_, _) => _viewModel?.UpdatePreviewSize((int)PreviewImage.Bounds.Width, (int)PreviewImage.Bounds.Height);
+        // Size the preview from the panel that holds it, not from the image (whose size follows the preview)
+        PreviewPanel.SizeChanged += (_, _) => _viewModel?.UpdatePreviewSize(PreviewPanel.Bounds.Width, PreviewPanel.Bounds.Height);
     }
 
     private void InitializeViewModel()
@@ -44,13 +51,12 @@ public partial class PreviewWindow : Window
         {
             var timeProvider = new SystemTimeProvider();
             var dialogService = new AvaloniaService();
-            var avaScreens = new AvaloniaScreens(Screens);
             
             // Pass the file itself, so the view model selects it, rather than just its directory
             var initialPath = !string.IsNullOrEmpty(_filePath) && File.Exists(_filePath)
                 ? _filePath
                 : GetInitialDirectory();
-            _viewModel = new PreviewWindowViewModel(timeProvider, dialogService, initialPath, avaScreens);
+            _viewModel = new PreviewWindowViewModel(timeProvider, dialogService, initialPath);
             DataContext = _viewModel;
         }
         catch (Exception ex)

@@ -30,9 +30,8 @@ public class PreviewWindowViewModel : ViewModel<PreviewWindowViewModel>, ITimePr
     private readonly Dictionary<string, string> _skinFilePaths; // DisplayName -> FilePath
     private IFileReader? _currentFileReader;
     private IFontCache? _currentFontCache;
-    private IScreenProvider _screenProvider;
-    private int _previewWidth;
-    private int _previewHeight;
+    private double _previewWidth;
+    private double _previewHeight;
     private bool _isUpdatingPreview;
     private readonly IFileWatcher _fileWatcher;
     private bool _drawOptimized;
@@ -57,18 +56,18 @@ public class PreviewWindowViewModel : ViewModel<PreviewWindowViewModel>, ITimePr
     }
 
     /// <summary>
-    /// Width of the preview image.
+    /// Width of the area available for the preview, in device-independent units.
     /// </summary>
-    public int PreviewWidth
+    public double PreviewWidth
     {
         get => _previewWidth;
         set => this.RaiseAndSetIfChanged(ref _previewWidth, value);
     }
 
     /// <summary>
-    /// Height of the preview image.
+    /// Height of the area available for the preview, in device-independent units.
     /// </summary>
-    public int PreviewHeight
+    public double PreviewHeight
     {
         get => _previewHeight;
         set => this.RaiseAndSetIfChanged(ref _previewHeight, value);
@@ -126,6 +125,8 @@ public class PreviewWindowViewModel : ViewModel<PreviewWindowViewModel>, ITimePr
         {
             this.RaiseAndSetIfChanged(ref _previewImage, value);
             this.OnPropertyChanged(nameof(PreviewAvaloniaImage));
+            this.OnPropertyChanged(nameof(PreviewDisplayWidth));
+            this.OnPropertyChanged(nameof(PreviewDisplayHeight));
         }
     }
 
@@ -134,6 +135,18 @@ public class PreviewWindowViewModel : ViewModel<PreviewWindowViewModel>, ITimePr
         get => _drawOptimized;
         set => this.RaiseAndSetIfChanged(ref _drawOptimized, value);
     }
+
+    /// <summary>
+    /// Width to display the preview at, in device-independent units, so that each bitmap
+    /// pixel maps to exactly one device pixel.
+    /// </summary>
+    public double PreviewDisplayWidth => (_previewImage?.Get().Width ?? 0) / (double)_scaling;
+
+    /// <summary>
+    /// Height to display the preview at, in device-independent units, so that each bitmap
+    /// pixel maps to exactly one device pixel.
+    /// </summary>
+    public double PreviewDisplayHeight => (_previewImage?.Get().Height ?? 0) / (double)_scaling;
 
     /// <summary>
     /// Avalonia image for binding to the preview panel.
@@ -157,12 +170,12 @@ public class PreviewWindowViewModel : ViewModel<PreviewWindowViewModel>, ITimePr
         return previewLocalTime.InZoneStrictly(DateTimeZoneProviders.Tzdb.GetSystemDefault()).ToInstant();
     }
 
-    public PreviewWindowViewModel(ITimeProvider timeProvider, IDialogService dialogService, string file, IScreenProvider screenProvider) 
-        : this(timeProvider, dialogService, file, new FileWatcher(), screenProvider)
+    public PreviewWindowViewModel(ITimeProvider timeProvider, IDialogService dialogService, string file) 
+        : this(timeProvider, dialogService, file, new FileWatcher())
     {
     }
 
-    public PreviewWindowViewModel(ITimeProvider timeProvider, IDialogService dialogService, string file, IFileWatcher fileWatcher, IScreenProvider screenProvider)
+    public PreviewWindowViewModel(ITimeProvider timeProvider, IDialogService dialogService, string file, IFileWatcher fileWatcher)
     {
         _dialogService = dialogService;
         _timeProvider = timeProvider;
@@ -170,7 +183,6 @@ public class PreviewWindowViewModel : ViewModel<PreviewWindowViewModel>, ITimePr
         _logText = string.Empty;
         _previewTime = new TimeSpan(10, 10, 25); // Default to 10:10:25
         _skinFilePaths = new Dictionary<string, string>();
-        _screenProvider = screenProvider;
 
         _availableSkins = new List<string>();
         BackgroundOptions = new List<string>
@@ -343,12 +355,9 @@ public class PreviewWindowViewModel : ViewModel<PreviewWindowViewModel>, ITimePr
             // Update the canvas with the current preview time (GetTime() will be called)
             _clockCanvas.Update();
             
-            // Calculate optimal width based on desired PreviewHeight
-            var canvasAspectRatio = (double)_clockCanvas.Width / _clockCanvas.Height;
-            var targetWidth = (int)(PreviewHeight * canvasAspectRatio);
-            
-            // Use the smaller of targetWidth or PreviewWidth to respect both constraints
-            var actualWidth = (int)(Math.Min(targetWidth, PreviewWidth) * Scaling);
+            var actualWidth = GetPreviewPixelWidth(PreviewWidth, PreviewHeight, Scaling, _clockCanvas.Width, _clockCanvas.Height);
+            if (actualWidth <= 0)
+                return;
             
             // Generate the preview image
             var bitmap = _drawOptimized switch
@@ -504,15 +513,33 @@ public class PreviewWindowViewModel : ViewModel<PreviewWindowViewModel>, ITimePr
         base.Dispose();
     }
 
-  public void UpdatePreviewSize(int width, int height)
-  {
-      _previewWidth = width;
-      PreviewHeight = height;
-  }
-
-    public void UpdateScaling(PixelPoint point)
+    /// <summary>
+    /// Sets the area available for the preview, in device-independent units.
+    /// </summary>
+    public void UpdatePreviewSize(double width, double height)
     {
-        Scaling = _screenProvider.AllScreens.FirstOrDefault(x => x.Bounds.Contains(point.X, point.Y))?.Scaling ?? 1;
+        PreviewWidth = width;
+        PreviewHeight = height;
+    }
+
+    /// <summary>
+    /// Calculates the width in device pixels at which to render a canvas so that it fits the
+    /// preview area while keeping its aspect ratio. Rounds once, in device pixels, so the
+    /// rendered bitmap can be displayed without resampling.
+    /// </summary>
+    public static int GetPreviewPixelWidth(double areaWidth, double areaHeight, double scaling, int canvasWidth, int canvasHeight)
+    {
+        if (canvasWidth <= 0 || canvasHeight <= 0)
+            return 0;
+
+        // Layout rounding puts the area on whole device pixels; Round absorbs floating point error
+        var areaPixelWidth = (int)Math.Round(areaWidth * scaling);
+        var areaPixelHeight = (int)Math.Round(areaHeight * scaling);
+
+        // Widest width whose height (as Canvas.Draw computes it) still fits the area
+        var heightLimitedWidth = (int)Math.Floor(areaPixelHeight * (double)canvasWidth / canvasHeight);
+
+        return Math.Max(0, Math.Min(areaPixelWidth, heightLimitedWidth));
     }
 
     /// <summary>

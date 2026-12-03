@@ -56,7 +56,7 @@ public class PreviewWindowViewModelFileWatcherTests
         """;
         File.WriteAllText(_testSkinFile, testSkinContent);
         
-        _viewModel = new PreviewWindowViewModel(_timeProvider, _dialogService, _testSkinFile, _fileWatcher, Substitute.For<IScreenProvider>());
+        _viewModel = new PreviewWindowViewModel(_timeProvider, _dialogService, _testSkinFile, _fileWatcher);
     }
 
     [TearDown]
@@ -100,7 +100,7 @@ public class PreviewWindowViewModelFileWatcherTests
         File.Copy(_testSkinFile!, Path.Combine(skinsDirectory, "inside.json"));
         File.Copy(_testSkinFile!, Path.Combine(otherDirectory, "outside.json"));
 
-        using var viewModel = new PreviewWindowViewModel(_timeProvider!, _dialogService!, skinsDirectory, new MockFileWatcher(), Substitute.For<IScreenProvider>());
+        using var viewModel = new PreviewWindowViewModel(_timeProvider!, _dialogService!, skinsDirectory, new MockFileWatcher());
 
         Assert.That(viewModel.AvailableSkins, Is.EqualTo(new[] { "inside" }));
         Assert.That(viewModel.SelectedSkin, Is.EqualTo("inside"));
@@ -112,7 +112,7 @@ public class PreviewWindowViewModelFileWatcherTests
     {
         File.Copy(_testSkinFile!, Path.Combine(_testDirectory!, "a_first.json"));
 
-        using var viewModel = new PreviewWindowViewModel(_timeProvider!, _dialogService!, _testSkinFile!, new MockFileWatcher(), Substitute.For<IScreenProvider>());
+        using var viewModel = new PreviewWindowViewModel(_timeProvider!, _dialogService!, _testSkinFile!, new MockFileWatcher());
 
         Assert.That(viewModel.SelectedSkin, Is.EqualTo("test_skin"));
         Assert.That(viewModel.PreviewImage, Is.Not.Null);
@@ -137,6 +137,37 @@ public class PreviewWindowViewModelFileWatcherTests
         _viewModel!.UseCurrentTime = true;
 
         Assert.That(_viewModel.GetTime(), Is.EqualTo(now));
+    }
+
+    [TestCase(486.4, 600, 1.25, 100, 100, 608, TestName = "Width-limited, fractional area at 125%")]
+    [TestCase(486.4, 300, 1.25, 100, 100, 375, TestName = "Height-limited square canvas at 125%")]
+    [TestCase(500, 100, 1.5, 200, 100, 300, TestName = "Height-limited wide canvas at 150%")]
+    [TestCase(355.42857142857144, 600, 1.75, 100, 100, 622, TestName = "Floating point area at 175%")]
+    [TestCase(300, 300, 1.0, 100, 100, 300, TestName = "No scaling")]
+    public void GetPreviewPixelWidth_FitsCanvasIntoAreaInDevicePixels(
+        double areaWidth, double areaHeight, double scaling, int canvasWidth, int canvasHeight, int expected)
+    {
+        var width = PreviewWindowViewModel.GetPreviewPixelWidth(areaWidth, areaHeight, scaling, canvasWidth, canvasHeight);
+
+        Assert.That(width, Is.EqualTo(expected));
+    }
+
+    [Test]
+    public void RefreshPreview_RendersAtDevicePixelSizeAndDisplaysOneToOne()
+    {
+        _viewModel!.Scaling = 1.25f;
+        _viewModel.UpdatePreviewSize(486.4, 600);
+
+        _viewModel.RefreshPreview();
+
+        var bitmap = _viewModel.PreviewImage!.Get();
+        Assert.Multiple(() =>
+        {
+            Assert.That(bitmap.Width, Is.EqualTo(608));
+            Assert.That(bitmap.Height, Is.EqualTo(608));
+            Assert.That(_viewModel.PreviewDisplayWidth, Is.EqualTo(608 / 1.25).Within(1e-9));
+            Assert.That(_viewModel.PreviewDisplayHeight, Is.EqualTo(608 / 1.25).Within(1e-9));
+        });
     }
 
     [Test]
