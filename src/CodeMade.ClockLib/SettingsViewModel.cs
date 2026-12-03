@@ -414,7 +414,8 @@ public partial class SettingsViewModel : ViewModel<SettingsViewModel>, ITimeProv
         if (Math.Abs(scaling - _scaling) > 0.01f)
         {
             _scaling = scaling;
-            foreach (var skin in Skins)
+            // Re-render every pack, not just the visible one: previews are cached per pack
+            foreach (var skin in _skinsByPack.Values.SelectMany(skins => skins))
             {
                 var bmp = RenderSkinPreview(skin.Skin, _scaling);
                 skin.PreviewImage = bmp;
