@@ -3,13 +3,13 @@
   xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
   xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
   xmlns:vm="using:CodeMade.ClockLib"
-  mc:Ignorable="d" d:DesignWidth="400" d:DesignHeight="600"
+  mc:Ignorable="d" d:DesignWidth="540" d:DesignHeight="650"
   x:Class="CodeMade.Clock.App.PreviewWindow"
   x:DataType="vm:PreviewWindowViewModel"
   x:CompileBindings="True"
   Title="Preview skin"
-  Width="400"
-  Height="600"
+  Width="540"
+  Height="650"
   Icon="Assets/logo.png"
   >
     
@@ -68,7 +68,7 @@
         </Border>
         
         <!-- Tab control with Log and Settings tabs -->
-        <TabControl Grid.Row="2" Height="200">
+        <TabControl Grid.Row="2" Height="250">
             <TabItem Header="Log">
                 <ScrollViewer>
                     <TextBox Name="LogTextBox" 
@@ -83,8 +83,15 @@
             </TabItem>
             <TabItem Header="Settings" IsSelected="True">
                 <ScrollViewer>
-                    <Grid ColumnSpacing="10" RowSpacing="10" Margin="0 10 0 0"
+                    <Grid RowSpacing="10" Margin="0 10 0 0"
                           >
+                        <Grid.Styles>
+                            <!-- Margin instead of ColumnSpacing: with fractional scaling, ColumnSpacing
+                                 made the star column round 1 device pixel too wide and clip -->
+                            <Style Selector="Grid > TextBlock">
+                                <Setter Property="Margin" Value="0 0 10 0" />
+                            </Style>
+                        </Grid.Styles>
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="Auto" />
                             <ColumnDefinition Width="*" />
