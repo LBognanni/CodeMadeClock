@@ -17,7 +17,7 @@ The graphics library supports various shapes (Circle, Rectangle, Donut, Text, ge
 ### Building and Testing
 ```bash
 # Build the solution
-dotnet build src/CodeMade.Clock.App.sln
+dotnet build src/CodeMade.Clock.sln
 
 # Run all tests  
 dotnet test src/CodeMade.Graphics.Tests/
