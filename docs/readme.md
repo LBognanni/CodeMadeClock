@@ -7,7 +7,14 @@ You can simply create a new `.json` file somewhere in your computer, and point C
 You can start Clock in Preview Mode by passing the `-p` command line parameter and the path to the skin file you're working on:
 
 ```
-CodeMade.Clock.exe -p [path to the json file]
+# Windows (from the folder Clock is installed in)
+CodeMade.Clock.App.exe -p [path to the json file]
+
+# Linux
+./CodeMade.Clock.AppImage -p [path to the json file]
+
+# MacOS
+"/Applications/CodeMade Clock.app/Contents/MacOS/CodeMade.Clock.App" -p [path to the json file]
 ```
 
 While in preview mode, Clock watches for any changes to the json file and immediately refreshes the preview image. As such, the most productive way to develop skins is to have preview mode side by side with a good text editor, such as Visual Studio Code, Sublime Text or Notepad++:
@@ -17,7 +24,14 @@ While in preview mode, Clock watches for any changes to the json file and immedi
 Once you're happy with your skin, just pass it as a command line parameter (without the `-p`) to use it:
 
 ```
-CodeMade.Clock.exe [path to the json file]
+# Windows
+CodeMade.Clock.App.exe [path to the json file]
+
+# Linux
+./CodeMade.Clock.AppImage [path to the json file]
+
+# MacOS
+"/Applications/CodeMade Clock.app/Contents/MacOS/CodeMade.Clock.App" [path to the json file]
 ```
 
 ## 💫 Basic concepts
