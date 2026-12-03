@@ -51,7 +51,9 @@
                             DestinationRect="0 0 16 16"
                             ></ImageBrush>
             </Border.Background>
-            <Panel Name="PreviewPanel" Background="{Binding SelectedBackground, FallbackValue=LightGray}">
+            <Panel Name="PreviewPanel" Background="{Binding SelectedBackground, FallbackValue=LightGray}"
+                   ToolTip.Tip="Click to redraw"
+                   PointerPressed="PreviewPanel_PointerPressed">
                 <Image Source="{Binding PreviewAvaloniaImage}" 
                        Name="PreviewImage"
                        Stretch="Uniform"

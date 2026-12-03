@@ -374,6 +374,11 @@ public class PreviewWindowViewModel : ViewModel<PreviewWindowViewModel>, ITimePr
     }
 
     /// <summary>
+    /// Redraws the preview, e.g. to bring it up to date when showing the current time.
+    /// </summary>
+    public void RefreshPreview() => UpdatePreview();
+
+    /// <summary>
     /// Encodes the current preview image as PNG.
     /// </summary>
     /// <returns>The PNG bytes, or null if there is no preview image.</returns>

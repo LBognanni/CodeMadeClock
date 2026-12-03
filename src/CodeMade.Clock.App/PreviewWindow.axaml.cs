@@ -1,4 +1,5 @@
 using Avalonia.Controls;
+using Avalonia.Input;
 using Avalonia.Input.Platform;
 using Avalonia.Interactivity;
 using Avalonia.Media.Imaging;
@@ -116,6 +117,11 @@ public partial class PreviewWindow : Window
         {
             Title = $"Preview - Error copying image: {ex.Message}";
         }
+    }
+
+    private void PreviewPanel_PointerPressed(object? sender, PointerPressedEventArgs e)
+    {
+        _viewModel?.RefreshPreview();
     }
 
     protected override void OnClosed(EventArgs e)

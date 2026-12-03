@@ -140,6 +140,17 @@ public class PreviewWindowViewModelFileWatcherTests
     }
 
     [Test]
+    public void RefreshPreview_RendersANewPreviewImage()
+    {
+        var before = _viewModel!.PreviewImage;
+
+        _viewModel.RefreshPreview();
+
+        Assert.That(_viewModel.PreviewImage, Is.Not.Null);
+        Assert.That(_viewModel.PreviewImage, Is.Not.SameAs(before));
+    }
+
+    [Test]
     public void GetPreviewPng_ReturnsPngOfCurrentPreview()
     {
         var png = _viewModel!.GetPreviewPng();
