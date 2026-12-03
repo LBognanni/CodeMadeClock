@@ -94,6 +94,11 @@ public partial class PreviewWindow : Window
         }
     }
 
+    private void SavePreviewButton_Click(object? sender, RoutedEventArgs e)
+    {
+        _viewModel?.SavePreview();
+    }
+
     protected override void OnClosed(EventArgs e)
     {
         _viewModel?.Dispose();

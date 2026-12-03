@@ -6,6 +6,7 @@ using CodeMade.Graphics.Timed;
 using NodaTime;
 using NSubstitute;
 using NUnit.Framework;
+using SkiaSharp;
 
 namespace CodeMade.ClockLib.Tests;
 
@@ -115,6 +116,19 @@ public class PreviewWindowViewModelFileWatcherTests
 
         Assert.That(viewModel.SelectedSkin, Is.EqualTo("test_skin"));
         Assert.That(viewModel.PreviewImage, Is.Not.Null);
+    }
+
+    [Test]
+    public void SavePreview_WritesPngNextToSkinFile()
+    {
+        var savedPath = _viewModel!.SavePreview();
+
+        var expectedPath = Path.Combine(_testDirectory!, "test_skin.png");
+        Assert.That(savedPath, Is.EqualTo(expectedPath));
+        using var saved = SKBitmap.Decode(expectedPath);
+        Assert.That(saved, Is.Not.Null);
+        Assert.That(saved.Width, Is.EqualTo(_viewModel.PreviewImage!.Get().Width));
+        Assert.That(saved.Height, Is.EqualTo(_viewModel.PreviewImage!.Get().Height));
     }
 
     [Test]

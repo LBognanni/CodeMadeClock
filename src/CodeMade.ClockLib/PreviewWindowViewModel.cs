@@ -352,6 +352,53 @@ public class PreviewWindowViewModel : ViewModel<PreviewWindowViewModel>, ITimePr
     }
 
     /// <summary>
+    /// Encodes the current preview image as PNG.
+    /// </summary>
+    /// <returns>The PNG bytes, or null if there is no preview image.</returns>
+    public byte[]? GetPreviewPng()
+    {
+        if (_previewImage is null or { IsDisposed: true })
+            return null;
+
+        using var data = _previewImage.Get().Encode(SKEncodedImageFormat.Png, 100);
+        return data?.ToArray();
+    }
+
+    /// <summary>
+    /// Saves the current preview image as a PNG next to the selected skin file
+    /// (e.g. <c>skin.json</c> is saved as <c>skin.png</c>).
+    /// </summary>
+    /// <returns>The path of the saved file, or null if nothing was saved.</returns>
+    public string? SavePreview()
+    {
+        try
+        {
+            if (string.IsNullOrEmpty(_selectedSkin) || !_skinFilePaths.TryGetValue(_selectedSkin, out var skinPath))
+            {
+                LogMessage("No skin selected, nothing to save", LogLevel.Warning);
+                return null;
+            }
+
+            var png = GetPreviewPng();
+            if (png == null)
+            {
+                LogMessage("No preview image to save", LogLevel.Warning);
+                return null;
+            }
+
+            var pngPath = Path.ChangeExtension(skinPath, "png");
+            File.WriteAllBytes(pngPath, png);
+            LogMessage($"Saved preview to {pngPath}");
+            return pngPath;
+        }
+        catch (Exception ex)
+        {
+            LogMessage($"Error saving preview: {ex.Message}", LogLevel.Error);
+            return null;
+        }
+    }
+
+    /// <summary>
     /// Command to browse for a folder containing skin files.
     /// </summary>
     public async Task BrowseForFolderAsync()
