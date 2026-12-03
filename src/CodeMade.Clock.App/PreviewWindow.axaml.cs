@@ -1,5 +1,7 @@
 using Avalonia.Controls;
+using Avalonia.Input.Platform;
 using Avalonia.Interactivity;
+using Avalonia.Media.Imaging;
 using CodeMade.ClockLib;
 using CodeMade.ClockLib.Reactive;
 using CodeMade.ClockLib.SkinPacks;
@@ -97,6 +99,23 @@ public partial class PreviewWindow : Window
     private void SavePreviewButton_Click(object? sender, RoutedEventArgs e)
     {
         _viewModel?.SavePreview();
+    }
+
+    private async void CopyImageButton_Click(object? sender, RoutedEventArgs e)
+    {
+        try
+        {
+            if (_viewModel?.GetPreviewPng() is not { } png || Clipboard is not { } clipboard)
+                return;
+
+            using var stream = new MemoryStream(png);
+            using var bitmap = new Bitmap(stream);
+            await clipboard.SetBitmapAsync(bitmap);
+        }
+        catch (Exception ex)
+        {
+            Title = $"Preview - Error copying image: {ex.Message}";
+        }
     }
 
     protected override void OnClosed(EventArgs e)

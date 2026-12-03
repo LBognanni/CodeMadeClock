@@ -119,6 +119,17 @@ public class PreviewWindowViewModelFileWatcherTests
     }
 
     [Test]
+    public void GetPreviewPng_ReturnsPngOfCurrentPreview()
+    {
+        var png = _viewModel!.GetPreviewPng();
+
+        Assert.That(png, Is.Not.Null);
+        using var decoded = SKBitmap.Decode(png);
+        Assert.That(decoded, Is.Not.Null);
+        Assert.That(decoded.Width, Is.EqualTo(_viewModel.PreviewImage!.Get().Width));
+    }
+
+    [Test]
     public void SavePreview_WritesPngNextToSkinFile()
     {
         var savedPath = _viewModel!.SavePreview();

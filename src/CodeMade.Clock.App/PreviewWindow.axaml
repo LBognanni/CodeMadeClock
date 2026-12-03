@@ -122,6 +122,9 @@
                             <Button Content="Save Preview"
                                     ToolTip.Tip="Save the preview as a PNG next to the skin file"
                                     Click="SavePreviewButton_Click" />
+                            <Button Content="Copy Image"
+                                    ToolTip.Tip="Copy the preview image to the clipboard"
+                                    Click="CopyImageButton_Click" />
                         </StackPanel>
                     </Grid>
                 </ScrollViewer>
