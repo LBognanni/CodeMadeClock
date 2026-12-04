@@ -3,11 +3,11 @@
 <plist version="1.0">
 <dict>
     <key>CFBundleName</key>
-    <string>ClockValonia</string>
+    <string>CodeMade Clock</string>
     <key>CFBundleDisplayName</key>
-    <string>ClockValonia</string>
+    <string>CodeMade Clock</string>
     <key>CFBundleIdentifier</key>
-    <string>com.codemade.clockvalonia</string>
+    <string>com.codemade.codemade-clock</string>
     <key>CFBundleVersion</key>
     <string>1.0.0</string>
     <key>CFBundleShortVersionString</key>

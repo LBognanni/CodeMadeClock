@@ -3,7 +3,7 @@ set -e
 
 # Configuration
 APP_NAME="CodeMade Clock"
-BUNDLE_ID="com.codemade.clockvalonia"
+BUNDLE_ID="com.codemade.codemade-clock"
 EXECUTABLE="CodeMade.Clock.App"
 OUTPUT_DIR="${OUTPUT_DIR:-./output}"
 PUBLISH_DIR="${OUTPUT_DIR}/macos-arm64"
