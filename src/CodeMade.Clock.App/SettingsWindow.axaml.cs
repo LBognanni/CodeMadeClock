@@ -1,6 +1,7 @@
 using Avalonia.Controls;
 using Avalonia.Interactivity;
 using CodeMade.ClockLib;
+using CodeMade.ClockLib.AutoStart;
 using CodeMade.ClockLib.Reactive;
 using CodeMade.ClockLib.SkinPacks;
 using CodeMade.Graphics.Timed;
@@ -39,7 +40,7 @@ public partial class SettingsWindow : Window
             var dialogService = new AvaloniaService();
             var timeProvider = new SystemTimeProvider();
             
-            _viewModel = new SettingsViewModel(settings, skinPacks, dialogService, timeProvider);
+            _viewModel = new SettingsViewModel(settings, skinPacks, dialogService, timeProvider, AutoStartServiceFactory.Create());
             DataContext = _viewModel;
         }
         catch (Exception ex)

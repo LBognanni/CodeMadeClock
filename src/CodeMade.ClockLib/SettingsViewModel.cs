@@ -1,4 +1,5 @@
 using System.Reflection;
+using CodeMade.ClockLib.AutoStart;
 using Avalonia;
 using Avalonia.Media;
 using CodeMade.ClockLib.Reactive;
@@ -19,6 +20,8 @@ public partial class SettingsViewModel : ViewModel<SettingsViewModel>, ITimeProv
     private readonly ISettings _settings;
     private readonly SkinPackCollection _skinPacks;
     private readonly IDialogService _dialogService;
+    private readonly IAutoStartService _autoStart;
+    private bool _startAtLogin;
     private string? _selectedSkinPack;
     private string? _selectedSkin;
     private readonly Dictionary<string, List<SkinItemViewModel>> _skinsByPack;
@@ -62,6 +65,25 @@ public partial class SettingsViewModel : ViewModel<SettingsViewModel>, ITimeProv
     }
 
     /// <summary>
+    /// Whether the clock can be set to start at login on this platform.
+    /// </summary>
+    public bool IsStartAtLoginSupported => _autoStart.IsSupported;
+
+    /// <summary>
+    /// Why starting at login is not available, if it isn't.
+    /// </summary>
+    public string? StartAtLoginUnavailableReason => _autoStart.UnavailableReason;
+
+    /// <summary>
+    /// Whether the clock should start at login. Applied to the system when the settings are saved.
+    /// </summary>
+    public bool StartAtLogin
+    {
+        get => _startAtLogin;
+        set => this.RaiseAndSetIfChanged(ref _startAtLogin, value);
+    }
+
+    /// <summary>
     /// Implements ITimeProvider.GetTime() to provide a fixed time for preview rendering.
     /// </summary>
     public Instant GetTime()
@@ -72,11 +94,13 @@ public partial class SettingsViewModel : ViewModel<SettingsViewModel>, ITimeProv
         return previewLocalTime.InZoneStrictly(DateTimeZoneProviders.Tzdb.GetSystemDefault()).ToInstant();
     }
 
-    public SettingsViewModel(ISettings settings, SkinPackCollection skinPacks, IDialogService dialogService, ITimeProvider? timeProvider = null)
+    public SettingsViewModel(ISettings settings, SkinPackCollection skinPacks, IDialogService dialogService, ITimeProvider? timeProvider = null, IAutoStartService? autoStart = null)
     {
         _settings = settings;
         _skinPacks = skinPacks;
         _dialogService = dialogService;
+        _autoStart = autoStart ?? new NullAutoStartService("Not available.");
+        _startAtLogin = _autoStart.IsSupported && _autoStart.IsEnabled;
         _skinsByPack = new Dictionary<string, List<SkinItemViewModel>>();
         _selectedSkinPack = _settings.SelectedSkinpack;
         _selectedSkin = _settings.SelectedSkin;
@@ -317,7 +341,28 @@ public partial class SettingsViewModel : ViewModel<SettingsViewModel>, ITimeProv
         }
         
         _settings.Save();
+        ApplyStartAtLogin();
     }
+
+    private void ApplyStartAtLogin()
+    {
+        if (!_autoStart.IsSupported || _startAtLogin == _autoStart.IsEnabled)
+            return;
+
+        try
+        {
+            if (_startAtLogin)
+                _autoStart.Enable();
+            else
+                _autoStart.Disable();
+        }
+        catch (Exception ex)
+        {
+            _ = _dialogService.ShowErrorAsync($"Could not change the start at login setting: {ex.Message}", "Error");
+        }
+    }
+
+
 
     public string MidnightExpressUrl => "https://www.buymeacoffee.com/codemade/e/194709";
     public string GitHubUrl => $"https://github.com/{Constants.GitHubUser}/{Constants.GitHubRepo}";

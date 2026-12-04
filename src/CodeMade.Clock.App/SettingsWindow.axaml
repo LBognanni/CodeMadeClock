@@ -215,6 +215,22 @@
                 </Grid>
             </TabItem>
             
+            <!-- General Tab -->
+            <TabItem Header="General">
+                <StackPanel Margin="10" Spacing="10">
+                    <StackPanel Spacing="2">
+                        <CheckBox Content="Start at login"
+                                  IsChecked="{Binding StartAtLogin}"
+                                  IsEnabled="{Binding IsStartAtLoginSupported}" />
+                        <TextBlock Text="{Binding StartAtLoginUnavailableReason, StringFormat='Not available: {0}'}"
+                                   IsVisible="{Binding !IsStartAtLoginSupported}"
+                                   Foreground="Gray"
+                                   FontSize="11"
+                                   TextWrapping="Wrap" />
+                    </StackPanel>
+                </StackPanel>
+            </TabItem>
+
             <TabItem Header="Get More Skins!" IsVisible="{Binding HasMidnightExpress}">
                 <Border 
                     Classes="Box"

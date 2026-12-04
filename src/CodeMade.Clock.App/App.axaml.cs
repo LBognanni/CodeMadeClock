@@ -6,6 +6,7 @@ using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
 using Avalonia.Threading;
 using CodeMade.ClockLib;
+using CodeMade.ClockLib.AutoStart;
 using CodeMade.GithubUpdateChecker;
 using NativeNotification;
 using NativeNotification.Interface;
@@ -57,6 +58,21 @@ public partial class App : Application
         });
     }
 
+    /// <summary>
+    /// Keeps the start-at-login entry pointing at this executable, in case the app was moved.
+    /// </summary>
+    private static void RefreshStartAtLogin()
+    {
+        try
+        {
+            AutoStartServiceFactory.Create().Refresh();
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine(ex);
+        }
+    }
+
     public override void OnFrameworkInitializationCompleted()
     {
 
@@ -69,6 +85,7 @@ public partial class App : Application
             else
             {
                 CheckForUpdates();
+                RefreshStartAtLogin();
                 desktop.MainWindow = new MainWindow(_mainSkinFilePath);
             }
         }
