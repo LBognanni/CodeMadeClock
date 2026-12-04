@@ -22,7 +22,6 @@ public partial class SettingsViewModel : ViewModel<SettingsViewModel>, ITimeProv
     private string? _selectedSkinPack;
     private string? _selectedSkin;
     private readonly Dictionary<string, List<SkinItemViewModel>> _skinsByPack;
-    private bool _hasChanges;
     private List<string> _skinPackList;
     private List<SkinItemViewModel> _skins;
 
@@ -63,15 +62,6 @@ public partial class SettingsViewModel : ViewModel<SettingsViewModel>, ITimeProv
     }
 
     /// <summary>
-    /// Indicates whether there are unsaved changes.
-    /// </summary>
-    public bool HasChanges
-    {
-        get => _hasChanges;
-        set => this.RaiseAndSetIfChanged(ref _hasChanges, value);
-    }
-
-    /// <summary>
     /// Implements ITimeProvider.GetTime() to provide a fixed time for preview rendering.
     /// </summary>
     public Instant GetTime()
@@ -105,12 +95,6 @@ public partial class SettingsViewModel : ViewModel<SettingsViewModel>, ITimeProv
         this.WhenAnyChanges(
             x => x.SelectedSkin,
             ((Action)UpdateSelectedSkin).WithUIThrottling(TimeSpan.FromMilliseconds(100)));
-
-        // Track changes
-        this.WhenAnyChanges(
-            x => x.SelectedSkinPack,
-            x => x.SelectedSkin,
-            () => HasChanges = CheckForChanges());
 
         LoadSkinsForSelectedPack();
     }
@@ -333,16 +317,6 @@ public partial class SettingsViewModel : ViewModel<SettingsViewModel>, ITimeProv
         }
         
         _settings.Save();
-        HasChanges = false;
-    }
-
-    /// <summary>
-    /// Checks if there are unsaved changes.
-    /// </summary>
-    private bool CheckForChanges()
-    {
-        return _selectedSkinPack != _settings.SelectedSkinpack ||
-               _selectedSkin != _settings.SelectedSkin;
     }
 
     public string MidnightExpressUrl => "https://www.buymeacoffee.com/codemade/e/194709";
