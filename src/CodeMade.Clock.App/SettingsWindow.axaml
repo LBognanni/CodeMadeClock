@@ -26,13 +26,17 @@
         <Style Selector="StackPanel.Breathe > StackPanel, StackPanel.Breathe > HyperlinkButton">
             <Setter Property="Margin" Value="20 8"></Setter>
         </Style>
+        <!-- Rows of text and links: line them up on their centres -->
+        <Style Selector="StackPanel.Breathe > StackPanel > :is(Control)">
+            <Setter Property="VerticalAlignment" Value="Center"></Setter>
+        </Style>
         <Style Selector="StackPanel.Breathe > TextBlock">
             <Setter Property="Margin" Value="20 4"></Setter>
         </Style>
         
         <Style Selector="Image.GithubLogo">
-            <Setter Property="MaxHeight" Value="17"></Setter>
-            <Setter Property="Margin" Value="0"></Setter>
+            <Setter Property="Height" Value="16"></Setter>
+            <Setter Property="VerticalAlignment" Value="Center"></Setter>
             <Setter Property="Source" Value="{DynamicResource GitHubLogo}"></Setter>
         </Style>
         
@@ -287,11 +291,10 @@
                             <HyperlinkButton
                                 Command="{Binding OpenGithubCommand}"
                                 >
-                                <TextBlock 
-                                    Classes="Link"
-                                    >
-                                    <Image Classes="GithubLogo" Stretch="Uniform" /> Github
-                                </TextBlock>
+                                <StackPanel Orientation="Horizontal" Spacing="5">
+                                    <Image Classes="GithubLogo" Stretch="Uniform" />
+                                    <TextBlock Classes="Link" Text="Github"></TextBlock>
+                                </StackPanel>
                             </HyperlinkButton>
                             <TextBlock Text="  |  "></TextBlock>
                             <HyperlinkButton
@@ -305,9 +308,10 @@
                             <HyperlinkButton
                                 Command="{Binding OpenIssuesCommand}"
                             >
-                                <TextBlock Classes="Link">
-                                    <Image Classes="GithubLogo" Stretch="Uniform" /> Open an issue
-                                </TextBlock>
+                                <StackPanel Orientation="Horizontal" Spacing="5">
+                                    <Image Classes="GithubLogo" Stretch="Uniform" />
+                                    <TextBlock Classes="Link" Text="Open an issue"></TextBlock>
+                                </StackPanel>
                             </HyperlinkButton>
                         </StackPanel>
                     </StackPanel>
