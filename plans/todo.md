@@ -3,6 +3,7 @@
 ## Next up
 
 - [ ] feat: Window Management - Click-through mode (see `click-thru.md`)
+- [ ] feat: Window Management - Always on bottom: keep the clock behind other windows (see `always-on-bottom.md`)
 - [ ] test: System Integration - Start at login: implemented, needs a run from a real AppImage, on Windows and on macOS
 - [ ] chore: CI/CD - Build and test on pushes to `main` and on PRs (`release.yml` only runs on tags and other branches, and publishes a release each time)
 
