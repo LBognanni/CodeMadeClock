@@ -58,14 +58,36 @@ public class MainWindowViewModel : ViewModel<MainWindowViewModel>, IDisposable
         set => this.RaiseAndSetIfChanged(ref _position, value);
     }
 
-    private bool _alwaysOnTop;
-    public bool AlwaysOnTop
+    private ZPositionType _zPosition;
+
+    /// <summary>
+    /// Where the clock sits among the other windows
+    /// </summary>
+    public ZPositionType Position
     {
-        get => _alwaysOnTop;
-        set =>  this.RaiseAndSetIfChanged(ref _alwaysOnTop, value);
+        get => _zPosition;
+        set
+        {
+            if (!RaiseAndSetIfChanged(ref _zPosition, value)) return;
+            OnPropertyChanged(nameof(IsAlwaysOnTop));
+            OnPropertyChanged(nameof(IsNormal));
+            OnPropertyChanged(nameof(IsOnDesktop));
+        }
     }
-    
-    public void ToggleOnTop() => AlwaysOnTop = !AlwaysOnTop;
+
+    /// <summary>Whether the clock is in front of all other windows</summary>
+    public bool IsAlwaysOnTop => _zPosition == ZPositionType.AlwaysOnTop;
+
+    /// <summary>Whether the clock is an ordinary window</summary>
+    public bool IsNormal => _zPosition == ZPositionType.Normal;
+
+    /// <summary>Whether the clock is behind all other windows</summary>
+    public bool IsOnDesktop => _zPosition == ZPositionType.AlwaysOnBottom;
+
+    /// <summary>
+    /// Moves the clock in front of, among or behind the other windows
+    /// </summary>
+    public void SetPosition(ZPositionType position) => Position = position;
 
     public static MainWindowViewModel Create(IPathsProvider pathsProvider, IScreenProvider screens, string? skinOverride = null)
     {
@@ -91,7 +113,7 @@ public class MainWindowViewModel : ViewModel<MainWindowViewModel>, IDisposable
         _locationFixer = locationFixer;
         _screenProvider = screenProvider;
         scheduler ??= ThrottleServiceProvider.Instance;
-        _alwaysOnTop = _settings.ZPosition == ZPositionType.AlwaysOnTop;
+        _zPosition = _settings.ZPosition;
 
         LoadSkin(skinOverride, knownTypes);
         LoadSize();
@@ -101,7 +123,7 @@ public class MainWindowViewModel : ViewModel<MainWindowViewModel>, IDisposable
             ((Action)ForceUpdateImage).WithUIThrottling(TimeSpan.FromMilliseconds(throttleTimeInMs), scheduler));
 
 
-        this.WhenAnyChanges(x => x.Width, x => x.Height, x => x.WindowPosition, x=>x.AlwaysOnTop,
+        this.WhenAnyChanges(x => x.Width, x => x.Height, x => x.WindowPosition, x => x.Position,
             ((Action)UpdateSettings).WithUIThrottling(TimeSpan.FromMilliseconds(throttleTimeInMs), scheduler));
 
         this.Every(TimeSpan.FromMilliseconds(250), UpdateImage, timeProvider: timeProvider);
@@ -111,7 +133,7 @@ public class MainWindowViewModel : ViewModel<MainWindowViewModel>, IDisposable
     {
         _settings.Size = new Size(_width, _height);
         _settings.Location = new  Point(_position.X, _position.Y);
-        _settings.ZPosition = _alwaysOnTop ? ZPositionType.AlwaysOnTop : ZPositionType.Normal;
+        _settings.ZPosition = _zPosition;
         _settings.Save();
     }
     

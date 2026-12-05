@@ -1,8 +1,10 @@
 using System;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 using System.Windows.Input;
 using Avalonia;
 using Avalonia.Controls;
+using CodeMade.ClockLib;
 
 namespace CodeMade.Clock.App;
 
@@ -10,7 +12,8 @@ namespace CodeMade.Clock.App;
 /// The commands available from the tray menu
 /// </summary>
 internal sealed record ClockTrayActions(
-    Action ToggleOnTop,
+    Action ShowClock,
+    Action<ZPositionType> SetPosition,
     Action Bigger,
     Action Smaller,
     Action ShowSettings,
@@ -22,38 +25,65 @@ internal sealed record ClockTrayActions(
 /// </summary>
 internal sealed class ClockTray : IDisposable
 {
-    private readonly NativeMenuItem _alwaysOnTop;
+    private readonly Action _showClock;
+    private readonly Dictionary<ZPositionType, NativeMenuItem> _positionItems;
+    private ZPositionType _position;
     private TrayIcon? _icon;
     private TrayIcons? _icons;
 
     public ClockTray(ClockTrayActions actions)
     {
-        _alwaysOnTop = new NativeMenuItem("Always on Top")
+        _showClock = actions.ShowClock;
+        _positionItems = new Dictionary<ZPositionType, NativeMenuItem>
         {
-            ToggleType = MenuItemToggleType.CheckBox,
-            Command = new ActionCommand(actions.ToggleOnTop),
+            [ZPositionType.AlwaysOnTop] = PositionItem("Always on Top", ZPositionType.AlwaysOnTop, actions.SetPosition),
+            [ZPositionType.Normal] = PositionItem("Normal", ZPositionType.Normal, actions.SetPosition),
+            [ZPositionType.AlwaysOnBottom] = PositionItem("On Desktop", ZPositionType.AlwaysOnBottom, actions.SetPosition),
         };
 
         Menu = new NativeMenu
         {
-            _alwaysOnTop,
+            new NativeMenuItem("Show Clock") { Command = new ActionCommand(actions.ShowClock) },
+            new NativeMenuItemSeparator(),
+            _positionItems[ZPositionType.AlwaysOnTop],
+            _positionItems[ZPositionType.Normal],
+            _positionItems[ZPositionType.AlwaysOnBottom],
+            new NativeMenuItemSeparator(),
             new NativeMenuItem("Bigger") { Command = new ActionCommand(actions.Bigger) },
             new NativeMenuItem("Smaller") { Command = new ActionCommand(actions.Smaller) },
             new NativeMenuItemSeparator(),
             new NativeMenuItem("Settings...") { Command = new ActionCommand(actions.ShowSettings) },
             new NativeMenuItem("Exit") { Command = new ActionCommand(actions.Exit) },
         };
+        UpdatePositionItems();
     }
 
     public NativeMenu Menu { get; }
 
     /// <summary>
-    /// Whether the "Always on Top" item is checked
+    /// The position whose item is checked
     /// </summary>
-    public bool AlwaysOnTop
+    public ZPositionType Position
     {
-        get => _alwaysOnTop.IsChecked;
-        set => _alwaysOnTop.IsChecked = value;
+        get => _position;
+        set
+        {
+            _position = value;
+            UpdatePositionItems();
+        }
+    }
+
+    private static NativeMenuItem PositionItem(string header, ZPositionType position, Action<ZPositionType> setPosition) =>
+        new(header)
+        {
+            ToggleType = MenuItemToggleType.Radio,
+            Command = new ActionCommand(() => setPosition(position)),
+        };
+
+    private void UpdatePositionItems()
+    {
+        foreach (var (position, item) in _positionItems)
+            item.IsChecked = position == _position;
     }
 
     /// <summary>
@@ -62,6 +92,8 @@ internal sealed class ClockTray : IDisposable
     public void Show(Application application, WindowIcon? icon)
     {
         _icon = new TrayIcon { Icon = icon, ToolTipText = "CodeMade Clock", Menu = Menu, IsVisible = true };
+        // On macOS a click opens the menu instead
+        _icon.Clicked += OnIconClicked;
         _icons = TrayIcon.GetIcons(application);
         if (_icons is null)
         {
@@ -82,10 +114,13 @@ internal sealed class ClockTray : IDisposable
     {
         if (_icon is null) return;
 
+        _icon.Clicked -= OnIconClicked;
         _icons?.Remove(_icon);
         _icon.Dispose();
         _icon = null;
     }
+
+    private void OnIconClicked(object? sender, EventArgs e) => _showClock();
 
     private sealed class ActionCommand(Action action) : ICommand
     {

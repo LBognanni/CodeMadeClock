@@ -4,6 +4,7 @@ using Avalonia.Platform;
 using System;
 using System.ComponentModel;
 using System.Threading.Tasks;
+using CodeMade.Clock.App.Platform;
 using CodeMade.ClockLib;
 using CodeMade.ClockLib.SkinPacks;
 using CodeMade.Graphics.Timed;
@@ -14,6 +15,7 @@ public partial class MainWindow : Window
 {
     private readonly MainWindowViewModel _model;
     private ClockTray? _tray;
+    private IWindowLayerService? _layerService;
     private SettingsWindow? _settingsWindow;
 
     public MainWindow() : this(null)
@@ -41,6 +43,8 @@ public partial class MainWindow : Window
             if (args.GetCurrentPoint(this).Properties.IsLeftButtonPressed)
                 BeginMoveDrag(args);
         };
+        _layerService = WindowLayerServiceFactory.Create(this);
+        _layerService.Apply(_model.Position);
         ShowTray();
         base.OnOpened(e);
     }
@@ -49,18 +53,20 @@ public partial class MainWindow : Window
     {
         _model.PropertyChanged -= OnModelPropertyChanged;
         _tray?.Dispose();
+        _layerService?.Dispose();
         base.OnClosed(e);
     }
 
     private void ShowTray()
     {
         _tray = new ClockTray(new ClockTrayActions(
-            _model.ToggleOnTop,
+            BringBack,
+            _model.SetPosition,
             _model.Bigger,
             _model.Smaller,
             ShowSettings,
             Close));
-        _tray.AlwaysOnTop = _model.AlwaysOnTop;
+        _tray.Position = _model.Position;
         _model.PropertyChanged += OnModelPropertyChanged;
 
         if (Avalonia.Application.Current is { } application)
@@ -77,9 +83,17 @@ public partial class MainWindow : Window
 
     private void OnModelPropertyChanged(object? sender, PropertyChangedEventArgs e)
     {
-        if (e.PropertyName == nameof(MainWindowViewModel.AlwaysOnTop))
-            _tray!.AlwaysOnTop = _model.AlwaysOnTop;
+        if (e.PropertyName == nameof(MainWindowViewModel.Position))
+        {
+            _tray!.Position = _model.Position;
+            _layerService?.Apply(_model.Position);
+        }
     }
+
+    /// <summary>
+    /// Brings the clock back after "Show desktop" or from behind other windows, then puts it back where it belongs
+    /// </summary>
+    private void BringBack() => _layerService?.BringBack();
 
     /// <summary>
     /// Handle the Exit context menu item click

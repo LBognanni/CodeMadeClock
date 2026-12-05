@@ -239,6 +239,71 @@ public class MainWindowViewModelIntegrationTests
     }
 
 
+    [TestCase(ZPositionType.AlwaysOnTop)]
+    [TestCase(ZPositionType.Normal)]
+    [TestCase(ZPositionType.AlwaysOnBottom)]
+    public void Position_IsLoadedFromSettings(ZPositionType position)
+    {
+        var settings = new FakeSettings { ZPosition = position };
+
+        var (viewModel, _) = BuildClockViewModel(settings);
+
+        Assert.That(viewModel.Position, Is.EqualTo(position));
+    }
+
+    [TestCase(ZPositionType.AlwaysOnTop)]
+    [TestCase(ZPositionType.Normal)]
+    [TestCase(ZPositionType.AlwaysOnBottom)]
+    public void SetPosition_SavesThePosition(ZPositionType position)
+    {
+        // Start from a different position, so that every case is a change
+        var initial = position == ZPositionType.Normal ? ZPositionType.AlwaysOnTop : ZPositionType.Normal;
+        var settings = new FakeSettings { ZPosition = initial };
+        var (viewModel, time) = BuildClockViewModel(settings);
+        time.AdvanceTime(500);
+        settings.SaveCount = 0;
+
+        viewModel.SetPosition(position);
+        time.AdvanceTime(5000);
+
+        Assert.That(viewModel.Position, Is.EqualTo(position));
+        Assert.That(settings.ZPosition, Is.EqualTo(position));
+        Assert.That(settings.SaveCount, Is.EqualTo(1));
+    }
+
+    [TestCase(ZPositionType.AlwaysOnTop, true, false, false)]
+    [TestCase(ZPositionType.Normal, false, true, false)]
+    [TestCase(ZPositionType.AlwaysOnBottom, false, false, true)]
+    public void SetPosition_ChecksExactlyOnePosition(ZPositionType position, bool onTop, bool normal, bool onDesktop)
+    {
+        var (viewModel, _) = BuildClockViewModel();
+
+        viewModel.SetPosition(position);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(viewModel.IsAlwaysOnTop, Is.EqualTo(onTop));
+            Assert.That(viewModel.IsNormal, Is.EqualTo(normal));
+            Assert.That(viewModel.IsOnDesktop, Is.EqualTo(onDesktop));
+        });
+    }
+
+    [Test]
+    public void SetPosition_RaisesPropertyChangedForThePositionAndTheCheckMarks()
+    {
+        var (viewModel, _) = BuildClockViewModel();
+        var changed = new List<string?>();
+        viewModel.PropertyChanged += (_, args) => changed.Add(args.PropertyName);
+
+        viewModel.SetPosition(ZPositionType.AlwaysOnBottom);
+
+        Assert.That(changed, Is.SupersetOf(new[]
+        {
+            nameof(viewModel.Position), nameof(viewModel.IsAlwaysOnTop),
+            nameof(viewModel.IsNormal), nameof(viewModel.IsOnDesktop),
+        }));
+    }
+
     private (MainWindowViewModel, ManualTimeProvider) BuildClockViewModel(ISettings? settings = null,
         ILocationFixer? fixer = null)
     {

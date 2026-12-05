@@ -20,8 +20,10 @@ public class ClockContextMenuTests
         await session.Dispatch(() =>
         {
             var menu = new ContextMenu { Classes = { "clockContextMenu" } };
-            foreach (var header in new[] { "Always on Top", "Bigger", "Smaller", "Settings...", "Exit" })
+            // Mirrors the context menu in MainWindow.axaml
+            foreach (var header in new[] { "Always on Top", "Normal", "On Desktop", "Bigger", "Smaller", "Settings...", "Exit" })
                 menu.Items.Add(new MenuItem { Header = header });
+            menu.Items.Insert(5, new Separator());
             menu.Items.Insert(3, new Separator());
 
             var target = new Border { ContextMenu = menu };
@@ -43,7 +45,7 @@ public class ClockContextMenuTests
                 {
                     Assert.That(scroller.VerticalScrollBarVisibility, Is.EqualTo(ScrollBarVisibility.Disabled));
                     Assert.That(scroller.GetVisualDescendants().OfType<RepeatButton>().Any(button => button.IsVisible), Is.False);
-                    Assert.That(menu.GetVisualDescendants().OfType<MenuItem>().Count(item => item.Bounds.Height > 0), Is.EqualTo(5));
+                    Assert.That(menu.GetVisualDescendants().OfType<MenuItem>().Count(item => item.Bounds.Height > 0), Is.EqualTo(7));
                     Assert.That(scroller.Extent.Height, Is.LessThanOrEqualTo(scroller.Viewport.Height));
                 });
             }
