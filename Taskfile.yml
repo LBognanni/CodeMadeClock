@@ -5,8 +5,12 @@ vars:
   OUTPUT_DIR: ./output
   SOLUTION: src/CodeMade.Clock.sln
   MAIN_PROJECT: src/CodeMade.Clock.App/CodeMade.Clock.App.csproj
-  GIT_OWNER: LBognanni
-  GIT_REPO: CodeMadeClock
+  # The version lives in src/Directory.Build.props. Beta builds pass VERSION_SUFFIX=beta.N.
+  VERSION_PREFIX:
+    sh: sed -n 's:.*<VersionPrefix>\(.*\)</VersionPrefix>.*:\1:p' src/Directory.Build.props
+  VERSION_SUFFIX: '{{.VERSION_SUFFIX | default ""}}'
+  VERSION: '{{.VERSION_PREFIX}}{{if .VERSION_SUFFIX}}-{{.VERSION_SUFFIX}}{{end}}'
+  VERSION_PROPS: '-p:VersionSuffix={{.VERSION_SUFFIX}}'
 
 tasks:
   default:
@@ -25,83 +29,22 @@ tasks:
     cmds:
       - dotnet restore {{.SOLUTION}} /p:EnableWindowsTargeting=true
 
-  version-bump:
-    desc: Compute next semver from latest git tag and write .version (BUMP=major|minor|patch)
-    vars:
-      BUMP: '{{.BUMP | default "patch"}}'
-    cmds:
-      - |
-        LATEST=$(git describe --tags --abbrev=0 2>/dev/null || echo "v0.0.0")
-        VERSION=${LATEST#v}
-        MAJOR=$(echo $VERSION | cut -d. -f1)
-        MINOR=$(echo $VERSION | cut -d. -f2)
-        PATCH=$(echo $VERSION | cut -d. -f3)
-        case "{{.BUMP}}" in
-          major) MAJOR=$((MAJOR+1)); MINOR=0; PATCH=0 ;;
-          minor) MINOR=$((MINOR+1)); PATCH=0 ;;
-          patch) PATCH=$((PATCH+1)) ;;
-        esac
-        NEW_VERSION="$MAJOR.$MINOR.$PATCH"
-        echo "Bumping {{.BUMP}}: $VERSION → $NEW_VERSION"
-        echo "VERSION=$NEW_VERSION" > .version
-        echo "ASSEMBLY_VERSION=$NEW_VERSION" >> .version
-        echo "FILE_VERSION=$NEW_VERSION" >> .version
-        echo "INFORMATIONAL_VERSION=$NEW_VERSION" >> .version
-
-  release-notes:
-    desc: Print commit subjects since the last git tag (up to 10)
-    cmds:
-      - |
-        LAST_TAG=$(git describe --tags --abbrev=0 2>/dev/null || echo "")
-        if [ -n "$LAST_TAG" ]; then
-          git log "${LAST_TAG}..HEAD" --format="- %s" | head -10
-        else
-          git log HEAD --format="- %s" | head -10
-        fi
-
-  version-set:
-    desc: Write .version file from VERSION env var (used in CI)
-    cmds:
-      - |
-        echo "VERSION=$VERSION" > .version
-        echo "ASSEMBLY_VERSION=$VERSION" >> .version
-        echo "FILE_VERSION=$VERSION" >> .version
-        echo "INFORMATIONAL_VERSION=$VERSION" >> .version
-
   version:
-    desc: Get version information from git
+    desc: Print the version that will be built
     cmds:
-      - |
-        VERSION=$(git describe --tags --abbrev=0 2>/dev/null || echo "1.0.0")
-        ASSEMBLY_VERSION=${VERSION#v}
-        FILE_VERSION=$ASSEMBLY_VERSION
-        INFORMATIONAL_VERSION=$VERSION-$(git rev-parse --short HEAD)
-        echo "VERSION=$VERSION" > .version
-        echo "ASSEMBLY_VERSION=$ASSEMBLY_VERSION" >> .version
-        echo "FILE_VERSION=$FILE_VERSION" >> .version
-        echo "INFORMATIONAL_VERSION=$INFORMATIONAL_VERSION" >> .version
-        echo "Version: $VERSION"
-        echo "Assembly_version: $ASSEMBLY_VERSION"
-        echo "File_version: $FILE_VERSION"
-        echo "Informational_version: $INFORMATIONAL_VERSION"
-    generates:
-      - .version
+      - echo "{{.VERSION}}"
 
   compile:
     desc: Build the solution
     deps:
       - restore
-      - version
     cmds:
       - |
-        source .version
         dotnet build {{.SOLUTION}} \
           --configuration {{.CONFIGURATION}} \
           --no-restore \
           --verbosity minimal \
-          -p:AssemblyVersion=$ASSEMBLY_VERSION \
-          -p:FileVersion=$FILE_VERSION \
-          -p:InformationalVersion=$INFORMATIONAL_VERSION \
+          {{.VERSION_PROPS}} \
           /p:EnableWindowsTargeting=true
 
   run:
@@ -118,7 +61,6 @@ tasks:
       - restore
     cmds:
       - |
-        source .version
         dotnet publish {{.MAIN_PROJECT}} \
           --configuration {{.CONFIGURATION}} \
           --no-restore \
@@ -126,12 +68,10 @@ tasks:
           --self-contained true \
           --output {{.OUTPUT_DIR}}/linux \
           --verbosity minimal \
-          -p:AssemblyVersion=$ASSEMBLY_VERSION \
-          -p:FileVersion=$FILE_VERSION \
-          -p:InformationalVersion=$INFORMATIONAL_VERSION
+          {{.VERSION_PROPS}}
 
   appimage:
-    desc: Build Linux AppImage (requires .version file)
+    desc: Build Linux AppImage
     deps:
       - publish
     cmds:
@@ -145,7 +85,6 @@ tasks:
       - restore
     cmds:
       - |
-        source .version
         dotnet publish {{.MAIN_PROJECT}} \
           --configuration {{.CONFIGURATION}} \
           --no-restore \
@@ -153,18 +92,14 @@ tasks:
           --self-contained true \
           --output {{.OUTPUT_DIR}}/windows \
           --verbosity minimal \
-          -p:AssemblyVersion=$ASSEMBLY_VERSION \
-          -p:FileVersion=$FILE_VERSION \
-          -p:InformationalVersion=$INFORMATIONAL_VERSION
+          {{.VERSION_PROPS}}
 
   windows-installer:
     desc: Publish and build Windows installer using InnoSetup
     deps:
       - publish-windows
     cmds:
-      - |
-        source .version
-        iscc /DAppVersion="$ASSEMBLY_VERSION" setup.iss
+      - iscc /DAppVersion="{{.VERSION}}" setup.iss
 
   test:
     desc: Run unit tests
@@ -172,8 +107,6 @@ tasks:
       - compile
     cmds:
       - |
-        source .version
-        echo "Version $VERSION"
         dotnet test {{.SOLUTION}} \
           --configuration {{.CONFIGURATION}} \
           --no-build \
@@ -213,7 +146,6 @@ tasks:
       - restore
     cmds:
       - |
-        source .version
         dotnet publish {{.MAIN_PROJECT}} \
           --configuration {{.CONFIGURATION}} \
           --no-restore \
@@ -221,9 +153,7 @@ tasks:
           --self-contained true \
           --output {{.OUTPUT_DIR}}/macos-arm64 \
           --verbosity minimal \
-          -p:AssemblyVersion=$ASSEMBLY_VERSION \
-          -p:FileVersion=$FILE_VERSION \
-          -p:InformationalVersion=$INFORMATIONAL_VERSION
+          {{.VERSION_PROPS}}
 
   macos-app:
     desc: Create macOS .app bundle (run after publish-macos)
@@ -231,7 +161,8 @@ tasks:
       - publish-macos
     cmds:
       - chmod +x scripts/build-macos-app.sh
-      - ./scripts/build-macos-app.sh
+      # CFBundleVersion must be numeric, so the bundle gets the version without the beta suffix
+      - VERSION="{{.VERSION_PREFIX}}" ./scripts/build-macos-app.sh
 
   macos-dmg:
     desc: Create macOS DMG (must run on macOS)
@@ -240,111 +171,6 @@ tasks:
     cmds:
       - chmod +x scripts/build-dmg.sh
       - ./scripts/build-dmg.sh
-
-  setup:
-    desc: Create installer using InnoSetup
-    deps:
-      - test
-    cmds:
-      - |
-        docker run --rm -i -v $PWD:/work amake/innosetup setup.iss
-
-  release:
-    desc: Create GitHub release
-    deps:
-      - setup
-    cmds:
-      - |
-        source .version
-        TAG="v$VERSION"
-        
-        echo "Creating GitHub release: $TAG"
-        
-        # Check prerequisites
-        if ! command -v gh >/dev/null 2>&1; then
-          echo "❌ GitHub CLI not found. Please install gh CLI tool."
-          exit 1
-        fi
-        
-        if [ -z "$GITHUB_TOKEN" ]; then
-          echo "❌ GITHUB_TOKEN environment variable not set"
-          exit 1
-        fi
-        
-        # Check if setup file exists
-        SETUP_FILE="{{.OUTPUT_DIR}}/clock-setup.exe"
-        if [ ! -f "$SETUP_FILE" ]; then
-          echo "❌ Setup file not found: $SETUP_FILE"
-          echo "Please run the setup task first."
-          exit 1
-        fi
-        
-        # Check if release already exists
-        if gh release view "$TAG" >/dev/null 2>&1; then
-          echo "❌ Release $TAG already exists"
-          echo "   View at: https://github.com/{{.GIT_OWNER}}/{{.GIT_REPO}}/releases/tag/$TAG"
-          exit 1
-        fi
-        
-        # Create release
-        echo "📦 Creating GitHub release..."
-        gh release create "$TAG" \
-          --title "Version $TAG" \
-          --notes "Please see [the official page](https://www.codemade.co.uk/clock) for release notes." \
-          --draft \
-          "$SETUP_FILE"
-        
-        echo "✅ Release $TAG created successfully!"
-        echo "   View at: https://github.com/{{.GIT_OWNER}}/{{.GIT_REPO}}/releases/tag/$TAG"
-
-  release-beta:
-    desc: Create GitHub beta release
-    deps:
-      - setup
-    cmds:
-      - |
-        source .version
-        TAG="v$VERSION-beta"
-        
-        echo "Creating GitHub beta release: $TAG"
-        
-        # Check prerequisites
-        if ! command -v gh >/dev/null 2>&1; then
-          echo "❌ GitHub CLI not found. Please install gh CLI tool."
-          exit 1
-        fi
-        
-        if [ -z "$GITHUB_TOKEN" ]; then
-          echo "❌ GITHUB_TOKEN environment variable not set"
-          exit 1
-        fi
-        
-        # Check if setup file exists
-        SETUP_FILE="{{.OUTPUT_DIR}}/clock-setup.exe"
-        if [ ! -f "$SETUP_FILE" ]; then
-          echo "❌ Setup file not found: $SETUP_FILE"
-          echo "Please run the setup task first."
-          exit 1
-        fi
-        
-        # Check if release already exists
-        if gh release view "$TAG" >/dev/null 2>&1; then
-          echo "❌ Release $TAG already exists"
-          echo "   View at: https://github.com/{{.GIT_OWNER}}/{{.GIT_REPO}}/releases/tag/$TAG"
-          exit 1
-        fi
-        
-        # Create beta release
-        echo "📦 Creating GitHub beta release..."
-        gh release create "$TAG" \
-          --title "Version $TAG" \
-          --notes "Please see [the official page](https://www.codemade.co.uk/clock) for release notes." \
-          --draft \
-          --prerelease \
-          "$SETUP_FILE"
-        
-        echo "✅ Beta release $TAG created successfully!"
-        echo "   View at: https://github.com/{{.GIT_OWNER}}/{{.GIT_REPO}}/releases/tag/$TAG"
 
   help:
     desc: Show available tasks

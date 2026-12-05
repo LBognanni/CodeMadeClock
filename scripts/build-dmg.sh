@@ -12,14 +12,6 @@ APP_NAME="CodeMade Clock"
 OUTPUT_DIR="${OUTPUT_DIR:-./output}"
 APP_BUNDLE="${OUTPUT_DIR}/${APP_NAME}.app"
 
-# Get version
-if [ -f ".version" ]; then
-    source .version
-    VERSION="${ASSEMBLY_VERSION:-1.0.0}"
-else
-    VERSION="1.0.0"
-fi
-
 DMG_NAME="${APP_NAME}.dmg"
 DMG_PATH="${OUTPUT_DIR}/${DMG_NAME}"
 

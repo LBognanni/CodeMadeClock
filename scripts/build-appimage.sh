@@ -4,14 +4,6 @@ set -e
 OUTPUT_DIR="${OUTPUT_DIR:-./output}"
 PUBLISH_DIR="${OUTPUT_DIR}/linux"
 
-# Get version
-if [ -f ".version" ]; then
-    source .version
-    VERSION="${ASSEMBLY_VERSION:-1.0.0}"
-else
-    VERSION="1.0.0"
-fi
-
 # Download appimagetool
 APPIMAGETOOL="appimagetool-x86_64.AppImage"
 if [ ! -f "$APPIMAGETOOL" ]; then

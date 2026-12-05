@@ -9,13 +9,9 @@ OUTPUT_DIR="${OUTPUT_DIR:-./output}"
 PUBLISH_DIR="${OUTPUT_DIR}/macos-arm64"
 APP_BUNDLE="${OUTPUT_DIR}/${APP_NAME}.app"
 
-# Get version from .version file if it exists
-if [ -f ".version" ]; then
-    source .version
-    VERSION="${ASSEMBLY_VERSION:-1.0.0}"
-else
-    VERSION="1.0.0"
-fi
+# Version for CFBundleVersion, which must be numeric (x.y.z): passed in by the Taskfile,
+# or read from src/Directory.Build.props
+VERSION="${VERSION:-$(sed -n 's:.*<VersionPrefix>\(.*\)</VersionPrefix>.*:\1:p' src/Directory.Build.props)}"
 
 echo "Building ${APP_NAME}.app version ${VERSION}..."
 
