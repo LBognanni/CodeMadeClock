@@ -45,12 +45,27 @@ public class Settings : ISettings
             if (root.TryGetProperty(nameof(SelectedSkin), out var ssEl))
                 settings.SelectedSkin = ssEl.GetString() ?? settings.SelectedSkin;
             if (root.TryGetProperty(nameof(ZPosition), out var zpEl))
-                settings.ZPosition = JsonSerializer.Deserialize(zpEl.GetRawText(), SettingsJsonContext.Default.ZPositionType);
+                settings.ZPosition = ReadZPosition(zpEl);
 
             settings.HasSettings = true;
         }
 
         return settings;
+    }
+
+    /// <summary>
+    /// Reads the stored position, falling back to <see cref="ZPositionType.AlwaysOnTop"/> for anything unknown
+    /// </summary>
+    private static ZPositionType ReadZPosition(JsonElement element)
+    {
+        if (element.ValueKind == JsonValueKind.Number && element.TryGetInt32(out var value))
+        {
+            var position = (ZPositionType)value;
+            if (position is ZPositionType.AlwaysOnTop or ZPositionType.Normal or ZPositionType.AlwaysOnBottom)
+                return position;
+        }
+
+        return ZPositionType.AlwaysOnTop;
     }
 
     public void Save()
@@ -79,7 +94,6 @@ internal class SettingsData
 [JsonSerializable(typeof(SettingsData))]
 [JsonSerializable(typeof(Size))]
 [JsonSerializable(typeof(Point))]
-[JsonSerializable(typeof(ZPositionType))]
 internal partial class SettingsJsonContext : JsonSerializerContext
 {
 }
