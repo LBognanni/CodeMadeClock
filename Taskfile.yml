@@ -34,6 +34,17 @@ tasks:
     cmds:
       - echo "{{.VERSION}}"
 
+  release-notes:
+    desc: Print the commit subjects since the last full release (pass TO=<ref> to end somewhere other than HEAD)
+    vars:
+      TO: '{{.TO | default "HEAD"}}'
+    cmds:
+      - |
+        last="$(git describe --tags --abbrev=0 --match 'v*' --exclude '*-*' '{{.TO}}^' 2>/dev/null || true)"
+        range='{{.TO}}'
+        if [ -n "$last" ]; then range="$last..{{.TO}}"; fi
+        git log --no-merges --format='- %s' "$range" | grep -v '^- :bookmark: Release ' || true
+
   compile:
     desc: Build the solution
     deps:

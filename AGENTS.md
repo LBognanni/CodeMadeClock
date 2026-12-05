@@ -42,10 +42,10 @@ cd src/CodeMade.Graphics.Tests/snapshots
 
 Releases are built by `.github/workflows/release.yml`. The version lives in `<VersionPrefix>` in `src/Directory.Build.props`.
 
-- **Release:** bump `<VersionPrefix>` in a `:bookmark: Release vX.Y.Z` commit and merge it to `main`. Then tag `vX.Y.Z` and push the tag. The build fails if the tag and `<VersionPrefix>` differ. The workflow creates a **draft** release with the Windows installer, Linux AppImage and macOS DMG, and generated release notes; review it and publish it by hand on GitHub.
+- **Release:** bump `<VersionPrefix>` in a `:bookmark: Release vX.Y.Z` commit and merge it to `main`. Then tag `vX.Y.Z` and push the tag. The build fails if the tag and `<VersionPrefix>` differ. The workflow creates a **draft** release with the Windows installer, Linux AppImage and macOS DMG, and release notes listing the commit subjects since the last full release (the `:bookmark:` release commit is left out); review it and publish it by hand on GitHub.
 - **Beta:** every push to a branch other than `main` publishes a `vX.Y.Z-beta.N` prerelease. The in-app update check only looks at the latest full release, so betas never trigger an update notice.
 
-To see the version a local build gets, run `task version` (add `VERSION_SUFFIX=beta.1` to see a beta version).
+To see the version a local build gets, run `task version` (add `VERSION_SUFFIX=beta.1` to see a beta version). To preview the release notes, run `task release-notes`.
 
 ### Project Structure
 - `src/CodeMade.Graphics/`: Core graphics library with shapes, layers, and rendering
