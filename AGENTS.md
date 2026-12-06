@@ -4,7 +4,7 @@ AI agent instructions
 
 ## Project Overview
 
-CodeMade.Clock.App is a vector graphics library and clock application built in C# with .NET 8. The project consists of:
+CodeMade.Clock.App is a vector graphics library and clock application built in C# with .NET 10. The project consists of:
 
 - **CodeMade.Graphics**: Core graphics library built on SkiaSharp for rendering vector shapes, layers, and transformations
 - **CodeMade.Graphics.Tests**: NUnit-based test suite with snapshot testing using Verify.ImageMagick

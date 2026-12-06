@@ -19,7 +19,7 @@ Download the `CodeMade.Clock.dmg` file, open it, and drag the application to you
 
 ### Technologies used:
 
-- C# with .NET 8
+- C# with .NET 10
 - Avalonia UI
 - SkiaSharp
 
