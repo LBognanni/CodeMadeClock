@@ -78,6 +78,9 @@
     
     <Window.Resources>
         <ResourceDictionary>
+            <!-- Smaller tab headers than the Fluent defaults (24 / 48) -->
+            <x:Double x:Key="TabItemHeaderFontSize">16</x:Double>
+            <x:Double x:Key="TabItemMinHeight">36</x:Double>
             <ResourceDictionary.ThemeDictionaries>
                 <ResourceDictionary x:Key="Light">
                     <SolidColorBrush x:Key="LinkColor">Blue</SolidColorBrush>
