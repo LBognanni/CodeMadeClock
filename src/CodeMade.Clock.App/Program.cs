@@ -2,7 +2,6 @@
 using System;
 using System.CommandLine;
 using System.IO;
-using System.Threading.Tasks;
 
 namespace CodeMade.Clock.App;
 
@@ -12,22 +11,23 @@ class Program
     // SynchronizationContext-reliant code before AppMain is called: things aren't initialized
     // yet and stuff might break.
     [STAThread]
-    public static async Task<int> Main(string[] args)
+    public static int Main(string[] args)
     {
-        var skinFileArgument = new Argument<FileInfo?>(
-            name: "skinfile",
-            description: "Path to a skin file to load in the main window")
+        var skinFileArgument = new Argument<FileInfo?>("skinfile")
         {
+            Description = "Path to a skin file to load in the main window",
             Arity = ArgumentArity.ZeroOrOne
         };
 
-        var previewOption = new Option<FileInfo?>(
-            aliases: new[] { "--preview", "-p" },
-            description: "Launch in preview mode with the specified file");
+        var previewOption = new Option<FileInfo?>("--preview", "-p")
+        {
+            Description = "Launch in preview mode with the specified file"
+        };
 
-        var verboseOption = new Option<bool>(
-            aliases: new[] { "--verbose", "-v" },
-            description: "Enable verbose logging");
+        var verboseOption = new Option<bool>("--verbose", "-v")
+        {
+            Description = "Enable verbose logging"
+        };
 
         var rootCommand = new RootCommand("CodeMade Clock Application - A customizable desktop clock")
         {
@@ -36,8 +36,12 @@ class Program
             verboseOption
         };
 
-        rootCommand.SetHandler((FileInfo? skinFile, FileInfo? previewFile, bool verbose) =>
+        rootCommand.SetAction(parseResult =>
         {
+            var skinFile = parseResult.GetValue(skinFileArgument);
+            var previewFile = parseResult.GetValue(previewOption);
+            var verbose = parseResult.GetValue(verboseOption);
+
             if (verbose)
             {
                 Console.WriteLine("Verbose logging enabled");
@@ -48,7 +52,7 @@ class Program
                 if (!previewFile.Exists)
                 {
                     Console.WriteLine($"Error: File '{previewFile.FullName}' does not exist.");
-                    Environment.Exit(1);
+                    return 1;
                 }
 
                 if (verbose)
@@ -63,7 +67,7 @@ class Program
                 if (!skinFile.Exists)
                 {
                     Console.WriteLine($"Error: File '{skinFile.FullName}' does not exist.");
-                    Environment.Exit(1);
+                    return 1;
                 }
 
                 if (verbose)
@@ -78,10 +82,10 @@ class Program
                 Console.WriteLine("Launching in normal mode");
             }
 
-            BuildAvaloniaApp().StartWithClassicDesktopLifetime(Array.Empty<string>());
-        }, skinFileArgument, previewOption, verboseOption);
+            return BuildAvaloniaApp().StartWithClassicDesktopLifetime(Array.Empty<string>());
+        });
 
-        return await rootCommand.InvokeAsync(args);
+        return rootCommand.Parse(args).Invoke();
     }
 
     // Avalonia configuration, don't remove; also used by visual designer.
