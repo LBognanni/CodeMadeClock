@@ -118,6 +118,13 @@ public static class Colors
     }
 
     /// <summary>
+    /// Parses a number in a color string. Skin files always use '.' as the decimal separator,
+    /// so the user's culture must not be used.
+    /// </summary>
+    private static bool TryParseNumber(string s, out float result) =>
+        float.TryParse(s, NumberStyles.Float, CultureInfo.InvariantCulture, out result);
+
+    /// <summary>
     /// Checks if the color string represents a linear gradient.
     /// </summary>
     /// <param name="colorString">The color string to check.</param>
@@ -129,7 +136,7 @@ public static class Colors
         if (parts.Length < 3) return false;
 
         // First part should be a valid angle
-        return float.TryParse(parts[0], out _);
+        return TryParseNumber(parts[0], out _);
     }
 
     /// <summary>
@@ -141,7 +148,7 @@ public static class Colors
     private static SKShader CreateLinearGradient(string colorString, SKRect bounds)
     {
         var parts = colorString.Split('-');
-        var angle = float.Parse(parts[0]);
+        var angle = float.Parse(parts[0], NumberStyles.Float, CultureInfo.InvariantCulture);
         
         // Parse colors
         var colors = new SKColor[parts.Length - 1];
@@ -193,11 +200,11 @@ public static class Colors
         if (coordParts.Length < 2 || coordParts.Length > 3)
             throw new ArgumentException("Invalid radial gradient coordinates format");
 
-        if (!float.TryParse(coordParts[0], out var cx) || !float.TryParse(coordParts[1], out var cy))
+        if (!TryParseNumber(coordParts[0], out var cx) || !TryParseNumber(coordParts[1], out var cy))
             throw new ArgumentException("Invalid radial gradient coordinates");
 
         var sz = 1.0f; // Default size
-        if (coordParts.Length == 3 && !float.TryParse(coordParts[2], out sz))
+        if (coordParts.Length == 3 && !TryParseNumber(coordParts[2], out sz))
             throw new ArgumentException("Invalid radial gradient size");
 
         // Parse colors
@@ -272,7 +279,7 @@ public static class Colors
             if (coordParts.Length != 2)
                 throw new ArgumentException("Invalid conical gradient coordinates format");
 
-            if (!float.TryParse(coordParts[0], out cx) || !float.TryParse(coordParts[1], out cy))
+            if (!TryParseNumber(coordParts[0], out cx) || !TryParseNumber(coordParts[1], out cy))
                 throw new ArgumentException("Invalid conical gradient coordinates");
 
             // Remove coordinates part and continue parsing
@@ -286,7 +293,7 @@ public static class Colors
             if (nextDashIndex > 1)
             {
                 var angleString = gradientString.Substring(1, nextDashIndex - 1);
-                if (float.TryParse(angleString, out angle))
+                if (TryParseNumber(angleString, out angle))
                 {
                     // Remove angle part
                     gradientString = gradientString.Substring(nextDashIndex);
