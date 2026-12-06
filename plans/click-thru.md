@@ -1,466 +1,320 @@
-# Click-Through Functionality
+# Click-Through
 
 ## Context
 
-The clock is a transparent overlay window. Currently all pointer events are captured by the window regardless of which pixels are transparent. We want two modes (always one of them is active — there is no "off"):
+The clock is a transparent window, but today it catches every click inside its rectangle, including clicks on fully transparent pixels around a round clock face. The clock gets two click-through modes, and one of them is always active:
 
-- **Normal mode** (default): clicks on zero-alpha pixels pass through to windows behind; opaque areas still receive input normally (drag, context menu work as today)
-- **Full mode**: all clicks pass through everywhere — the window is purely visual
+- **Empty areas** (default): clicks on transparent pixels go to whatever is behind the clock. Opaque pixels work as today (drag, context menu).
+- **Everything**: every click goes to whatever is behind. The clock can only be reached from the tray.
 
-This requires platform-native input-region/hit-test APIs. Avalonia has no built-in abstraction for this.
+Avalonia has no API for either, so this needs native code per platform, like the [window positions](always-on-bottom.md).
+
+### What already exists
+
+- **Tray:** `ClockTray.cs` builds the tray menu in code ("Show Clock", the three positions, Bigger, Smaller, Settings..., Exit). It is created in `MainWindow.axaml.cs`, which also hides the clock from the taskbar when `ClockTray.IsVisibleAsync()` says the icon is really shown.
+- **Native code:** `src/CodeMade.Clock.App/Platform/` has `IWindowLayerService` with Windows, macOS, X11 and Null implementations, and a factory. Click-through follows the same pattern and shares the native setup with it (see [Shared native code](#shared-native-code)).
+- **Wayland:** Avalonia 12.1.4 has no native Wayland backend, so on Wayland sessions the app runs through XWayland and the X11 code applies.
 
 ---
 
-## Architecture Overview
+## Settings
+
+Add to `src/CodeMade.ClockLib/ISettings.cs`:
+
+```csharp
+/// <summary>
+/// Which clicks on the clock go through to the windows behind it. The settings file stores the number,
+/// so the values must never change.
+/// </summary>
+public enum ClickThroughMode
+{
+    /// <summary>Clicks on transparent pixels go through (the default)</summary>
+    EmptyAreas = 0,
+
+    /// <summary>All clicks go through; the clock is only reachable from the tray</summary>
+    Everything = 1,
+}
+```
+
+- `ISettings` gets `ClickThroughMode ClickThrough { get; set; }`.
+- `Settings.cs` loads and saves it like `ZPosition`: read the number, and fall back to `EmptyAreas` when it's missing or unknown. Add it to `SettingsData`.
+
+The names avoid "Normal", which is already a window position.
+
+## View model (`src/CodeMade.ClockLib/MainWindowViewModel.cs`)
+
+- `ClickThroughMode ClickThrough` property, loaded from settings and added to the `WhenAnyChanges` that calls `UpdateSettings()`.
+- `bool IsClickThroughEverything` for the menu check mark, raised when `ClickThrough` changes, and `ToggleClickThroughEverything()`.
+
+## Menus
+
+- **Context menu** (`MainWindow.axaml`): a "Click Through Everything" check item after the positions, before the separator. Turning it on is the last thing you can do with the context menu: from then on it can't be opened.
+- **Tray menu** (`ClockTray.cs`): the same check item, after the positions. `ClockTray` gets a `ClickThroughEverything` property for the check mark and a `ToggleClickThroughEverything` action, like `Position`.
+- **No tray, no Everything mode.** Without a visible tray icon, Everything mode would leave no way to reach the clock again. So:
+  - The context menu item is hidden until `ClockTray.IsVisibleAsync()` returns true (bind its `IsVisible` to a window property set after the check).
+  - If the saved mode is Everything and the tray turns out not to be visible, apply `EmptyAreas` for this session, without saving it, and log why. The next start with a working tray uses Everything again.
+
+---
+
+## Service
 
 ```
 src/CodeMade.Clock.App/Platform/
-  IClickThroughService.cs           ← interface
-  ClickThroughServiceFactory.cs     ← runtime platform detection + construction
-  AlphaMaskHelper.cs                ← shared bitmap→rectangle list utility
+  IClickThroughService.cs
+  ClickThroughServiceFactory.cs
+  NullClickThroughService.cs        ← does nothing
+  AlphaMask.cs                      ← opaque-area computation, shared
   Windows/WindowsClickThroughService.cs
-  MacOS/MacOSClickThroughService.cs
+  MacOS/MacOsClickThroughService.cs
   Linux/X11ClickThroughService.cs
-  NullClickThroughService.cs        ← no-op fallback
 ```
 
----
-
-## New Enum
-
-Add `ClickThroughMode` to `src/CodeMade.ClockLib/ISettings.cs` (alongside `ZPositionType`):
-
 ```csharp
-public enum ClickThroughMode { Normal, Full }
-```
-
-Default value: `Normal`.
-
----
-
-## Settings Changes
-
-**`src/CodeMade.ClockLib/ISettings.cs`** — add property:
-```csharp
-ClickThroughMode ClickThrough { get; set; }
-```
-
-**`src/CodeMade.ClockLib/Settings.cs`** — add field defaulting to `Normal`, load/save it, and add `ClickThroughMode` to `SettingsJsonContext`.
-
----
-
-## ViewModel Changes (`src/CodeMade.ClockLib/MainWindowViewModel.cs`)
-
-- Add `ClickThroughMode ClickThrough` property (backed by `_settings.ClickThrough`, with `RaiseAndSetIfChanged`)
-- Add `ToggleFullClickThrough()` command — flips between `Normal` and `Full`
-- Add `ClickThroughLabel` computed property → `"Full Click Through: On"` / `"Full Click Through: Off"` for the menu item header
-- Wire `ClickThrough` into `UpdateSettings()` so the choice persists
-- After `ForceUpdateImage()`, the `Image` property change already fires `PropertyChanged` — MainWindow subscribes to that to refresh the Normal-mode input region
-
----
-
-## Service Interface
-
-```csharp
-public interface IClickThroughService : IDisposable
+internal interface IClickThroughService : IDisposable
 {
-    // bitmap required for Normal mode (used to compute input region from alpha channel)
-    void Apply(ClickThroughMode mode, nint windowHandle, SKBitmap? bitmap = null);
+    /// Switches between the two modes.
+    void Apply(ClickThroughMode mode);
+
+    /// Called with each new clock image, so Empty areas mode can follow the shape of the clock.
+    void UpdateImage(SKBitmap image);
 }
 ```
 
----
+### MainWindow (`MainWindow.axaml.cs`)
 
-## MainWindow Integration (`MainWindow.axaml.cs`)
+- **`OnOpened`:** create the service with `ClickThroughServiceFactory.Create(this)`, after the window layer service, then `Apply` the saved mode and pass the current image.
+- **`OnModelPropertyChanged`:**
+  - `ClickThrough` → `Apply`, and update the tray check mark.
+  - `Image` → `UpdateImage` with the new bitmap.
 
-MainWindow owns the service in code-behind. `WhenAnyChanges` is protected on ViewModel, so MainWindow subscribes via `INotifyPropertyChanged.PropertyChanged` instead.
+  `Image` is a `DisposableWrapper<SKBitmap>` that is replaced, and the old one disposed, on the next update. Read the bitmap synchronously in the handler and don't keep it.
+- **`OnClosed`:** dispose the service.
 
-In `OnOpened`:
-1. Instantiate service via `ClickThroughServiceFactory`; store as field
-2. `nint handle = TryGetPlatformHandle()?.Handle ?? IntPtr.Zero`
-3. Apply initial mode with current bitmap immediately
-4. Subscribe to `_model.PropertyChanged`:
-   - On `ClickThrough` change → `_service.Apply(mode, handle, currentBitmap)`
-   - On `Image` change → if current mode is Normal, call `_service.Apply(Normal, handle, newBitmap)` to refresh the input region
-5. Dispose service in `OnClosed`
+### Mapping image pixels to window pixels
 
----
-
-## Platform Implementations
-
-### Windows (`WindowsClickThroughService`)
-P/Invoke: `user32.dll`
-
-- **Normal**: Subclass the window by installing a custom `WndProc` via `SetWindowLongPtr(hwnd, GWLP_WNDPROC, newWndProc)`. The custom `WndProc` intercepts `WM_NCHITTEST` — looks up the pixel alpha in the current bitmap at the hit-test point (converting screen coords to client coords via `ScreenToClient`); if alpha < threshold, returns `HTTRANSPARENT` (the OS forwards the click to the window behind). All other messages are forwarded to the original `WndProc`. The bitmap reference is updated whenever `Apply` is called with a new bitmap.
-- **Full**: Set `WS_EX_TRANSPARENT` via `SetWindowLong(hwnd, GWL_EXSTYLE, style | WS_EX_TRANSPARENT)`. This makes the entire window pass-through for hit-testing. The subclassed `WndProc` remains installed but `WM_NCHITTEST` will not arrive while `WS_EX_TRANSPARENT` is set.
-- **Normal ← Full**: Remove `WS_EX_TRANSPARENT` from the extended style. The `WndProc` subclass resumes handling `WM_NCHITTEST` with pixel-level checks.
-- **Dispose**: Restore the original `WndProc` via `SetWindowLongPtr`.
-
-> **Note**: The window already has `WS_EX_LAYERED` from Avalonia's `TransparencyLevelHint="Transparent"` — do not add or remove it. Only toggle `WS_EX_TRANSPARENT`.
-
-### macOS (`MacOSClickThroughService`)
-P/Invoke: `libobjc.dylib`
-
-- **Normal**: ObjC runtime swizzle of `hitTest:` on the Avalonia root NSView. The target class is discovered at runtime by walking `[[nsWindow contentView] subviews]` to find the first Avalonia-created NSView (do not hardcode class names — Avalonia internal class names vary across versions). Use `class_getInstanceMethod` + `method_exchangeImplementations` to replace `hitTest:` with a C# function pointer (`[UnmanagedCallersOnly(CallConvs = new[] { typeof(CallConvCdecl) })]`). The replacement reads the current bitmap's pixel alpha at the hit point (converting from window coordinates); returns `IntPtr.Zero` (`nil` — click falls to window below) if alpha < threshold, otherwise calls the original implementation via the swizzled selector.
-- **Full**: Unswizzle (restore original `hitTest:`), then call `objc_msgSend(nsWindow, sel_registerName("setIgnoresMouseEvents:"), 1)`.
-- **Normal ← Full**: `objc_msgSend(nsWindow, sel_registerName("setIgnoresMouseEvents:"), 0)`, re-apply swizzle.
-- **Dispose**: Unswizzle if active; ensure `ignoresMouseEvents` is NO.
-
-> **Getting NSWindow**: Avalonia's `TryGetPlatformHandle()` returns an `NSView` pointer on macOS (not `NSWindow`). Get the window via `objc_msgSend(nsView, sel_registerName("window"))`.
-
-> **Coordinate mapping**: `hitTest:` receives a point in the superview's coordinate system. Convert to the view's own bounds, then scale by the backing scale factor (`[window backingScaleFactor]`) to get pixel coordinates into the bitmap.
-
-> **Fallback if swizzle proves too brittle**: Install an `NSEvent` local monitor via `[NSEvent addLocalMonitorForEventsMatchingMask:handler:]` for mouse-down events. In the handler, check pixel alpha; if transparent, return `nil` from the monitor block (swallowing the event) and synthesize the click behind via `CGEventCreateMouseEvent` + `CGEventPost(kCGHIDEventTap, event)`. This avoids touching Avalonia internals but requires macOS Accessibility permissions.
-
-### Linux X11 (`X11ClickThroughService`)
-P/Invoke: `libX11.so.6`, `libXext.so.6`
-
-- **Normal**: Compute a merged rectangle list from non-transparent pixels via `AlphaMaskHelper`. Call `XShapeCombineRectangles(display, window, ShapeInput, 0, 0, rects, nrects, ShapeSet, YXBanded)`. Update on bitmap change only.
-- **Full**: `XShapeCombineRectangles` with zero rectangles for `ShapeInput` — no part of the window accepts input.
-
-Window XID via `TryGetPlatformHandle()`. `Display*` obtained via `XOpenDisplay(null)`.
-
-### Wayland — Not Supported
-
-Setting the input region on Wayland requires `wl_compositor_create_region`, which needs the `wl_compositor*` pointer. Avalonia does not expose this handle, and runtime reflection is not available (the app uses AOT compilation with IL trimming). There is no reliable way to obtain the compositor pointer without Avalonia cooperation.
-
-**Fallback behaviour**: On Wayland sessions, the factory returns `NullClickThroughService`. The mode toggle still works in the UI and persists, but has no visible effect. Avalonia on Linux currently defaults to X11 via XWayland on most Wayland compositors when using `UsePlatformDetect()`, so most Linux users will get X11 support automatically.
-
-If Avalonia is running on native Wayland (no XWayland), click-through is unavailable.
-
-### Null fallback
-No-op. Used when platform is unrecognised or Wayland.
+The image is drawn with `Stretch="Uniform"` into a window of `Width × Height` DIPs, so its pixels don't always match the window's device pixels exactly (rounding, and the height that is adjusted after rendering). `AlphaMask` works in image pixels. Each platform scales the result to window coordinates with the window's size in device pixels (`ClientSize × RenderScaling`) divided by the image size, keeping the `Uniform` centring.
 
 ---
 
-## Platform Factory (`ClickThroughServiceFactory.cs`)
+## Shared native code
 
-```
-Windows                          → WindowsClickThroughService
-macOS                            → MacOSClickThroughService
-Linux + X11 handle available     → X11ClickThroughService
-other / fallback                 → NullClickThroughService
-```
+Each platform's layer service and click-through service need the same native setup. Move it out of the layer services into one place per platform, used by both:
 
-Detection: check `RuntimeInformation.IsOSPlatform(...)`. On Linux, attempt to get the platform handle — if it's an X11 handle (non-zero), use `X11ClickThroughService`; otherwise fall back to `NullClickThroughService`.
+- **Windows:** `Platform/Windows/User32.cs` with the `LibraryImport`s, and both services adding their own `Win32Properties.AddWndProcHookCallback`. Avalonia supports several hooks; never replace the window procedure with `SetWindowLongPtr(GWLP_WNDPROC)`.
+- **macOS:** `Platform/MacOS/ObjC.cs` with `objc_msgSend` overloads and selectors, plus getting the `NSWindow` from `IMacOSTopLevelPlatformHandle.NSWindow` (already in `MacOsWindowLayerService`).
+- **Linux:** `Platform/Linux/X11Display.cs` owning the `XOpenDisplay` connection, shared by both services.
 
 ---
 
-## Context Menu (`MainWindow.axaml`)
-
-Add a single item that shows and toggles Full mode:
-
-```xml
-<MenuItem Header="{Binding ClickThroughLabel}" Command="{Binding ToggleFullClickThrough}" />
-```
-
-`ClickThroughLabel` returns `"Full Click Through: On"` or `"Full Click Through: Off"`.
-
----
-
-## Tray Icon (replaces global hotkey as escape from Full mode)
-
-In Full mode the window's context menu is unreachable (all clicks pass through). A system tray / menu bar icon provides persistent access to all commands regardless of click-through state.
-
-Add to **`src/CodeMade.Clock.App/App.axaml`** using Avalonia's built-in `TrayIcon`:
-
-```xml
-<TrayIcon.Icons>
-  <TrayIcons>
-    <TrayIcon Icon="/Assets/logo.png" ToolTipText="CodeMade Clock">
-      <TrayIcon.Menu>
-        <NativeMenu>
-          <NativeMenuItem Header="Full Click Through: Off" />
-          <NativeMenuItemSeparator />
-          <NativeMenuItem Header="Always on Top" />
-          <NativeMenuItem Header="Bigger" />
-          <NativeMenuItem Header="Smaller" />
-          <NativeMenuItemSeparator />
-          <NativeMenuItem Header="Settings..." />
-          <NativeMenuItem Header="Exit" />
-        </NativeMenu>
-      </TrayIcon.Menu>
-    </TrayIcon>
-  </TrayIcons>
-</TrayIcon.Icons>
-```
-
-**Data binding on NativeMenu**: `NativeMenuItem` does not participate in the Avalonia visual tree, so `DataContext` is not inherited automatically. Wire commands and update headers in `App.axaml.cs` code-behind:
-- After the `MainWindow` is created, grab a reference to the `MainWindowViewModel`
-- Subscribe to the tray `NativeMenu.NeedsUpdate` event (or `Opening` event) to refresh `Header` text for the click-through item
-- Set `Command` on each `NativeMenuItem` programmatically (e.g., `clickThroughItem.Command = new RelayCommand(() => model.ToggleFullClickThrough())`, or use the `Clicked` event directly)
-
-> **Platform behaviour**: Windows → notification area; macOS → menu bar extra; Linux → depends on desktop environment (works on GNOME/KDE with appindicator support; may not appear on all Wayland compositors).
-
----
-
-## Alpha Mask to Region Computation (`AlphaMaskHelper.cs`)
-
-Static helper `AlphaMaskToRects(SKBitmap bmp, byte threshold = 10) → IReadOnlyList<(int x, int y, int w, int h)>`:
-1. Scans rows, identifies runs of non-transparent pixels (RLE per row)
-2. Merges vertically identical adjacent rows
-3. Returns a compact rectangle list reused by X11 Normal-mode implementation
-
-Also provide a direct pixel-alpha lookup for Windows and macOS (which do per-pixel hit-testing rather than region-based):
+## AlphaMask (`Platform/AlphaMask.cs`)
 
 ```csharp
-static bool IsOpaqueAt(SKBitmap bmp, int x, int y, byte threshold = 10)
-```
-
-This safely handles out-of-bounds coordinates (returns `false`).
-
----
-
-## Files to Create
-
-| File | Purpose |
-|------|---------|
-| `Platform/IClickThroughService.cs` | Interface |
-| `Platform/ClickThroughServiceFactory.cs` | Runtime platform detection |
-| `Platform/NullClickThroughService.cs` | No-op fallback |
-| `Platform/AlphaMaskHelper.cs` | Shared bitmap→rect utility + pixel lookup |
-| `Platform/Windows/WindowsClickThroughService.cs` | Win32 WndProc subclass |
-| `Platform/MacOS/MacOSClickThroughService.cs` | ObjC runtime P/Invoke |
-| `Platform/Linux/X11ClickThroughService.cs` | XShape P/Invoke |
-
-## Files to Modify
-
-| File | Change |
-|------|--------|
-| `src/CodeMade.ClockLib/ISettings.cs` | Add `ClickThroughMode` enum + `ClickThrough` property |
-| `src/CodeMade.ClockLib/Settings.cs` | Load/save `ClickThrough`, update `SettingsJsonContext` |
-| `src/CodeMade.ClockLib/MainWindowViewModel.cs` | Add `ClickThrough` property, `ToggleFullClickThrough()`, `ClickThroughLabel` |
-| `src/CodeMade.Clock.App/MainWindow.axaml.cs` | Instantiate service, subscribe to PropertyChanged, wire mode + bitmap changes |
-| `src/CodeMade.Clock.App/MainWindow.axaml` | Add Click Through menu item |
-| `src/CodeMade.Clock.App/App.axaml` | Add `TrayIcon` with NativeMenu |
-| `src/CodeMade.Clock.App/App.axaml.cs` | Wire tray menu commands/headers to ViewModel |
-
----
-
-## Verification
-
-1. **Normal mode (default)**: Left-click-drag on opaque clock face works. Clicking a transparent corner (of a round clock) passes through to the desktop or window behind. Right-click context menu works on opaque areas.
-2. **Full mode**: No interaction possible with the clock window — all clicks land on whatever is behind. Tray icon remains accessible and shows "Full Click Through: On". Clicking "Full Click Through: On" in tray menu returns to Normal.
-3. **Persistence**: Mode survives app restart.
-4. **Cross-platform**: Manually test on Windows, macOS, and at least one Linux X11 session.
-
----
-
-## Milestone 1 — Tray Icon
-
-### What changes
-Add a system tray / menu bar icon using Avalonia's built-in `TrayIcon` so the app is always reachable even when Full mode makes the window non-interactive.
-
-**`src/CodeMade.Clock.App/App.axaml`**: add `TrayIcon.Icons` to the `Application` element with a `NativeMenu` mirroring the existing context menu (Always on Top, Bigger, Smaller, Settings…, Exit).
-
-**`src/CodeMade.Clock.App/App.axaml.cs`**: after the MainWindow is created, grab the ViewModel reference. Wire each `NativeMenuItem`'s `Click` event or `Command` to the ViewModel/window methods. Use the `NativeMenu.Opening` event to refresh dynamic labels (like click-through state, if the item is present as a placeholder).
-
-The Click Through item is a placeholder at this stage (not yet functional — no service exists yet).
-
-### Testing strategy
-- Launch the app on each platform and confirm the tray/menu-bar icon appears
-- Confirm all existing menu items (Always on Top, Bigger, Smaller, Settings, Exit) work from the tray
-- Confirm the window's own right-click context menu still works
-
-### Done when
-- Tray icon visible and functional on Windows, macOS, and Linux (at least one of X11/Wayland)
-- No regression to existing context menu behaviour
-
----
-
-## Milestone 2 — Generic Infrastructure & Settings
-
-### What changes
-
-**New enum** in `src/CodeMade.ClockLib/ISettings.cs`:
-```csharp
-public enum ClickThroughMode { Normal, Full }
-```
-
-**`ISettings`**: add `ClickThroughMode ClickThrough { get; set; }`
-
-**`Settings.cs`**: load/save `ClickThrough` (default `Normal`), add `ClickThroughMode` to `SettingsJsonContext`.
-
-**`MainWindowViewModel`**:
-- Add `ClickThroughMode ClickThrough` property (backed by `_settings.ClickThrough`, using `RaiseAndSetIfChanged`)
-- Add `ToggleFullClickThrough()` command
-- Add `ClickThroughLabel` computed property (`"Full Click Through: On"` / `"Full Click Through: Off"`)
-- Wire `ClickThrough` into `UpdateSettings()` for persistence (add to the existing `WhenAnyChanges` that calls `UpdateSettings`, or add a new one)
-
-**New interface** `src/CodeMade.Clock.App/Platform/IClickThroughService.cs`:
-```csharp
-public interface IClickThroughService : IDisposable
+internal sealed record AlphaMask(int Width, int Height, IReadOnlyList<PixelRect> Rects)
 {
-    void Apply(ClickThroughMode mode, nint windowHandle, SKBitmap? bitmap = null);
+    public static AlphaMask From(SKBitmap bitmap, byte threshold = 10);
+    public bool IsOpaqueAt(int x, int y);
 }
 ```
 
-**`NullClickThroughService`**: no-op implementation.
+- `From` scans each row for runs of pixels with alpha ≥ `threshold`, then merges runs that repeat on consecutive rows into taller rectangles.
+- `IsOpaqueAt` looks the point up in the rectangles; out of bounds is `false`.
+- A record compares `Rects` by reference, so override `Equals` and `GetHashCode` to compare the rectangles themselves. The services use it to skip updates when the opaque area hasn't changed.
+- **Cost:** the image changes 4 times a second. A 300×300 scan is about 90,000 alpha reads, which is fine, but the platform calls (window region, input shape) should only happen when the mask actually changed, which for most skins is once a second, when the second hand moves.
 
-**`ClickThroughServiceFactory`**: always returns `NullClickThroughService` for now (extended in later milestones).
-
-**`AlphaMaskHelper`** (`Platform/AlphaMaskHelper.cs`):
-- `AlphaMaskToRects(SKBitmap, byte threshold=10) → IReadOnlyList<(int x, int y, int w, int h)>` — scans rows for non-transparent runs, merges vertically adjacent identical rows
-- `IsOpaqueAt(SKBitmap, int x, int y, byte threshold=10) → bool` — single pixel lookup with bounds check
-
-**`MainWindow.axaml.cs`** (`OnOpened`):
-1. Instantiate service via factory; store as field
-2. Get `nint handle = TryGetPlatformHandle()?.Handle ?? IntPtr.Zero`
-3. Apply initial mode immediately
-4. Subscribe to `_model.PropertyChanged`:
-   - `"ClickThrough"` → `_service.Apply(mode, handle, currentBitmap)`
-   - `"Image"` → if mode is Normal, call `_service.Apply(Normal, handle, newBitmap)`
-5. Dispose service in `OnClosed`
-
-**`MainWindow.axaml`**: add `<MenuItem Header="{Binding ClickThroughLabel}" Command="{Binding ToggleFullClickThrough}" />` to the context menu.
-
-**`App.axaml` + `App.axaml.cs`**: update the tray menu's Click Through item — wire the command and refresh the header via `NativeMenu.Opening`.
-
-### Testing strategy
-- Toggle Click Through from both the window context menu and the tray — label updates correctly
-- Restart the app — persisted mode is restored
-- Actual click-through behaviour is NOT expected yet (NullClickThroughService is a no-op)
-
-### Done when
-- Mode toggles and persists across restarts
-- `ClickThroughLabel` updates in both context menus
-- No regressions
+Unit tests live in `CodeMade.Clock.App.Tests` (row runs, merging, threshold, out of bounds, equality).
 
 ---
 
-## Milestone 3 — Windows Platform
+## Platform implementations
 
-### What changes
+Windows and Linux use a region: the operating system then decides exactly which clicks hit the clock, with no mouse tracking and no timer, and the region is only updated when the opaque area changes (about once a second). macOS has no per-pixel input region for a Metal-drawn window, so there the clock follows the mouse, driven by events rather than a timer.
 
-**`Platform/Windows/WindowsClickThroughService.cs`** — P/Invoke against `user32.dll`:
+Some of this rests on behaviour nobody has seen yet on a real machine. The [spikes](#spikes) settle those questions before the real implementation starts; the sections below say which spike each choice depends on.
 
-- **Initialization (`Apply` first call)**: Subclass the window by calling `SetWindowLongPtr(hwnd, GWLP_WNDPROC, Marshal.GetFunctionPointerForDelegate(newWndProc))`. Store the original `WndProc` pointer for call-through. The delegate must be prevented from GC (store as a field).
-- **Normal**: The subclassed `WndProc` intercepts `WM_NCHITTEST`. After calling the original `WndProc`, if the result is `HTCLIENT`, look up the bitmap pixel alpha at the hit point (convert screen→client via `ScreenToClient`, then scale by DPI). If alpha < threshold, return `HTTRANSPARENT` instead — the OS will forward the event to the window behind. Store a reference to the current `SKBitmap` for lookups (updated each time `Apply` is called with a new bitmap).
-- **Full**: Add `WS_EX_TRANSPARENT` to the extended window style via `GetWindowLong`/`SetWindowLong(hwnd, GWL_EXSTYLE, ...)`. The entire window becomes input-transparent at the OS level. `WM_NCHITTEST` never arrives.
-- **Normal ← Full**: Remove `WS_EX_TRANSPARENT` from extended style. `WM_NCHITTEST` resumes.
-- **Dispose**: Restore the original `WndProc` via `SetWindowLongPtr`.
+### What Avalonia 12.1.4 does (checked by decompiling it)
 
-> **Important**: Avalonia sets `WS_EX_LAYERED` on the window for transparency — do not add or remove it. Only touch `WS_EX_TRANSPARENT`.
+- **Windows:** the clock's window is created with `WS_EX_NOREDIRECTIONBITMAP` and drawn through WinUI or DirectComposition. It is **not** `WS_EX_LAYERED`, so the legacy clock's free click-through (a per-pixel-alpha layered window, `UpdateLayeredWindow`) doesn't apply. Avalonia's own popups pass clicks through by returning `HTTRANSPARENT` from `WM_NCHITTEST`, which only works because they share their owner's thread: it can't pass clicks to other apps.
+- **Linux:** Avalonia's own popups become click-through by setting an empty `ShapeInput` region (XFixes) on the window's outer XID, and on its child render window when one exists. The XID from `TryGetPlatformHandle()` is the outer one. `Avalonia.Desktop` has no Wayland backend, so Wayland sessions run through XWayland.
+- **macOS:** Avalonia's native code uses tracking areas and `setIgnoresMouseEvents:` itself.
+- **The app publishes with `PublishAot=true`:** all native calls must be `[LibraryImport]` or function pointers, and callbacks from native code must be `[UnmanagedCallersOnly]` (no `Marshal.GetFunctionPointerForDelegate`).
 
-**`ClickThroughServiceFactory`**: return `WindowsClickThroughService` when `RuntimeInformation.IsOSPlatform(OSPlatform.Windows)`.
+### Windows
 
-### P/Invoke declarations needed
-```
-SetWindowLongPtr(nint hWnd, int nIndex, nint dwNewLong)
-GetWindowLong(nint hWnd, int nIndex)
-SetWindowLong(nint hWnd, int nIndex, int dwNewLong)
-CallWindowProc(nint lpPrevWndFunc, nint hWnd, uint msg, nint wParam, nint lParam)
-ScreenToClient(nint hWnd, ref POINT lpPoint)
-GetDpiForWindow(nint hWnd)  // for DPI scaling
-```
+**Empty areas: window region.**
+- Build an `HRGN` from the mask rectangles scaled to physical window pixels (`ExtCreateRegion` with all rectangles at once) and call `SetWindowRgn(hwnd, region, redraw: false)`, only when the mask changed. Windows owns the region afterwards; don't delete it.
+- Pixels outside the region are neither drawn nor clickable. That is fine: they are the transparent ones. A newly opaque pixel can be clipped for one frame until the region catches up.
+- Rebuild the region on `ScalingChanged` (a new image follows anyway).
+- Depends on spike **W3** (no flicker, works with On Desktop).
 
-### Testing strategy
-- **Normal mode**: position a browser window under the clock corner; click the corner — click lands on browser, not clock. Drag and right-click still work on opaque areas.
-- **Full mode**: click anywhere on clock — click passes through. Toggle back via tray icon — normal interaction restored.
-- **Resize / skin change**: change clock size; confirm the hit region updates (corner still passes through after resize).
+**Everything: layered + `WS_EX_TRANSPARENT`.**
+- `WS_EX_TRANSPARENT` only makes a top-level window click-through when it is also `WS_EX_LAYERED`. The first time Everything is applied, add `WS_EX_LAYERED` and call `SetLayeredWindowAttributes(hwnd, 0, 255, LWA_ALPHA)`; then add or remove `WS_EX_TRANSPARENT` to switch the mode. An empty window region is not an option: it would hide the clock too.
+- Depends on spike **W2**: whether a DirectComposition window still draws correctly once layered. If it doesn't, the spike also tries `Win32PlatformOptions.CompositionMode = [RedirectionSurface]`. If neither works, stop and decide (the [legacy approach](#legacy-approach) is the last resort).
 
-### Done when
-Both modes work correctly on Windows 10+. Tray icon accessible in Full mode.
+**Not used:** `WM_NCHITTEST`/`HTTRANSPARENT` (same thread only), and following the mouse with `WS_EX_TRANSPARENT` (while clicks pass through, the window gets no mouse messages, so it would need a system-wide low-level mouse hook running on the UI thread, which lags everyone's cursor whenever the app stalls).
 
----
+### macOS
 
-## Milestone 4 — macOS Platform
+Depends on spike **M0** first: if clicks on transparent pixels already pass through today, Empty areas needs no code on macOS and only Everything is implemented.
 
-### What changes
+**Empty areas: follow the mouse, event-driven.** Call `setIgnoresMouseEvents:` with "is the pixel under the cursor transparent?", only when the answer changes. The answer is re-checked on:
 
-**`Platform/MacOS/MacOSClickThroughService.cs`** — P/Invoke against `libobjc.dylib`:
+- **Avalonia `PointerMoved`** while the window accepts mouse events (spike **M2**: does it fire when the clock isn't the key window, the app is inactive, or the clock is On Desktop?).
+- **NSEvent mouse monitors** while the window ignores mouse events, when Avalonia sees nothing: `addGlobalMonitorForEventsMatchingMask:` for mouse moved and dragged events (events going to other apps), paired with `addLocalMonitorForEventsMatchingMask:` (events going to this app's other windows). Apple documents that only key-event monitors need Accessibility permission; spike **M1** confirms there's no prompt for mouse-only monitors on macOS 14 and 15.
+  - The monitors take an Objective-C block. Under AOT, build a global block literal by hand: `isa` = `_NSConcreteGlobalBlock` (via `dlsym`), `flags` = `1 << 28`, `invoke` = an `[UnmanagedCallersOnly]` function. About 40 lines, no runtime marshalling.
+  - Keep the tokens they return and call `removeMonitor:` when switching to Everything and on Dispose.
+- **Each new clock image** (`UpdateImage`): the second hand can move under a still cursor, and this also repairs any missed event.
 
-- **Initialization**: Get the `NSWindow` from the platform handle. `TryGetPlatformHandle()` returns an `NSView` pointer on macOS. Get the window via `objc_msgSend(nsView, sel_registerName("window"))`. Walk the content view's subview hierarchy to find the Avalonia-created root NSView (the first subview of `contentView`). Cache its ObjC class pointer and the original `hitTest:` IMP.
+Conversion: `[NSEvent mouseLocation]` and the window frame are both global points with the origin at the bottom left; flip y and scale by the window's `backingScaleFactor` to get image pixels.
 
-- **Normal**: Use `class_getInstanceMethod` + `method_setImplementation` on the discovered NSView class to replace `hitTest:` with a C# `[UnmanagedCallersOnly(CallConvs = new[] { typeof(CallConvCdecl) })]` function pointer. The replacement:
-  1. Receives `(IntPtr self, IntPtr sel, NSPoint point)` where `point` is in the superview's coordinate system
-  2. Converts to the view's own coordinate system via `objc_msgSend(self, sel_registerName("convertPoint:fromView:"), point, IntPtr.Zero)`
-  3. Scales by `[window backingScaleFactor]` to get pixel coordinates
-  4. Checks `AlphaMaskHelper.IsOpaqueAt(currentBitmap, px, py)`
-  5. If transparent: returns `IntPtr.Zero` (nil — click passes through)
-  6. If opaque: calls the original IMP via the saved function pointer
+While a mouse button is held (`[NSEvent pressedMouseButtons] != 0`), don't change anything, so a drag that crosses a transparent pixel keeps going.
 
-- **Full**: Restore the original `hitTest:` implementation (call `method_setImplementation` with the cached original IMP). Then `objc_msgSend(nsWindow, sel_registerName("setIgnoresMouseEvents:"), 1)`.
+**Fallback if the monitors don't deliver events (M1 fails):** a 30 ms `DispatcherTimer`, running only while the window ignores mouse events and the cursor is inside the window frame. When it sees the cursor leave the frame, it sets `setIgnoresMouseEvents: NO` and stops; Avalonia's pointer events catch the cursor coming back.
 
-- **Normal ← Full**: `objc_msgSend(nsWindow, sel_registerName("setIgnoresMouseEvents:"), 0)`. Re-apply the custom `hitTest:`.
+**Everything:** remove the monitors and `setIgnoresMouseEvents: YES`.
 
-- **Dispose**: Restore original `hitTest:` if swizzled. Ensure `ignoresMouseEvents` is `NO`.
+**Dispose:** remove the monitors and `setIgnoresMouseEvents: NO`.
 
-> **Why `method_setImplementation` over `method_exchangeImplementations`**: `setImplementation` returns the previous IMP, giving us a clean pointer to call the original. `exchangeImplementations` requires calling via the swizzled selector, which is error-prone with `UnmanagedCallersOnly` callbacks.
+**Not used:** swizzling `hitTest:` (returning `nil` drops the click instead of passing it on, and it changes every Avalonia window), `CGEventTap` (permission prompt), and `setAcceptsMouseMovedEvents:` (reportedly stops working when the window isn't focused).
 
-### P/Invoke declarations needed
-```
-objc_msgSend(nint receiver, nint selector, ...)  // multiple overloads for different signatures
-sel_registerName(string name)
-objc_getClass(string name)
-class_getInstanceMethod(nint cls, nint sel)
-method_setImplementation(nint method, nint imp)  // returns previous IMP
-```
+### Linux (X11 and XWayland)
 
-**`ClickThroughServiceFactory`**: return `MacOSClickThroughService` on macOS.
+**Empty areas:** `XShapeCombineRectangles(display, xid, ShapeInput, 0, 0, rects, count, ShapeSet, Unsorted)` on the outer XID with the mask scaled to window pixels, only when the mask changed. Use `Unsorted` (0): the X server rejects rectangles that don't match a declared ordering such as `YXBanded`. The X server checks a parent's input shape before its children, so the outer window should be enough; spike **L1** confirms it, and if not, also shape the child render window found with `XQueryTree`, as Avalonia does for popups.
 
-> **Fallback (if swizzle proves too brittle)**: Use `[NSEvent addLocalMonitorForEventsMatchingMask:handler:]` to intercept mouse-down events. Check pixel alpha; if transparent, return `nil` from the monitor block (swallows the event) and synthesize the click behind via `CGEventCreateMouseEvent` + `CGEventPost(kCGHIDEventTap, ...)`. Requires one-time Accessibility permission prompt. Risk of infinite event loops — must filter out synthetic events by checking `CGEventGetIntegerValueField(event, kCGEventSourceStateID)`.
+**Everything:** the same call with zero rectangles, so no part of the window takes input.
 
-### Testing strategy
-Same as Windows milestone but on macOS. Confirm:
-- Corner clicks pass through in Normal mode; opaque-area drag and right-click work
-- Full mode: all clicks pass through; tray menu bar icon remains accessible
-- App does NOT appear in the Dock (`ShowInDock=false` must still hold)
+**Dispose:** `XShapeCombineMask(display, xid, ShapeInput, 0, 0, None, ShapeSet)` to give the window its full input area back.
 
-### Done when
-Both modes work on macOS 14+. Menu bar icon accessible in Full mode.
+Libraries: `libX11.so.6` (display, from `X11Display`) and `libXext.so.6` (shape). Constants: `ShapeInput = 2`, `ShapeSet = 0`, `Unsorted = 0`. `XRectangle` is `short x, y; ushort width, height`.
+
+**Not used:** following the mouse. Switching between an empty and a full input shape is the same call as setting the real shape, so it saves nothing; and under XWayland, once the window ignores input, the app stops getting pointer positions and could never switch back.
+
+### Other platforms
+
+`NullClickThroughService`: does nothing, so the clock catches every click, as today.
+
+### Legacy approach
+
+The legacy WinForms clock was a per-pixel-alpha layered window, drawn with `UpdateLayeredWindow(..., ULW_ALPHA)`, which gives click-through on transparent pixels for free on Windows. Doing the same here would mean hiding the Avalonia `Image` on Windows and pushing each frame to the window ourselves, against Avalonia's own renderer, and handling size, DPI and position by hand. Only consider it if spikes W2 and W3 both fail.
 
 ---
 
-## Milestone 5 — Linux X11
+## Spikes
 
-### What changes
+Throwaway experiments to run on real machines before building the feature. They live on a `spike/click-through` branch that is never merged.
 
-**`Platform/Linux/X11ClickThroughService.cs`** — P/Invoke against `libX11.so.6` and `libXext.so.6`:
+**Shape of every spike:**
+- A hidden command-line option, `--spike <name>`, read in `Program.cs` and passed to `MainWindow`, which runs the experiment after `OnOpened`. Without the option the app behaves as normal.
+- Each spike logs what it does and sees to the console (`Console.WriteLine`), prefixed `[spike]`.
+- Hard-coded and minimal: no settings, no menus, no tests. A spike that needs the mask computes it inline from the current image.
+- The result of each spike is written into this plan (replacing "depends on spike …") before the related milestone starts.
 
-- **Normal**: `AlphaMaskHelper.AlphaMaskToRects` → convert to `XRectangle[]` → `XShapeCombineRectangles(display, xid, ShapeInput, 0, 0, rects, nrects, ShapeSet, YXBanded)`. Refresh on bitmap change.
-- **Full**: `XShapeCombineRectangles` with zero rectangles for `ShapeInput`.
-- **Normal ← Full**: Re-apply the rectangle-based input shape.
-- **Dispose**: Reset the input shape to the full window (remove shape).
+| Spike | OS | Needs code | Decides |
+|---|---|---|---|
+| M0 | macOS | No (v0.2.0 build) | Whether Empty areas needs any macOS code |
+| M1 | macOS | `--spike mac-monitors` | Event-driven design or timer fallback |
+| M2 | macOS | `--spike mac-pointer` | Whether Avalonia's pointer events cover the "accepts events" half |
+| M3 | macOS | `--spike mac-toggle` | Whether the event-driven design is good enough to ship |
+| W1 | Windows | `--spike win-styles` | Confirms the window isn't layered |
+| W2 | Windows | `--spike win-everything` | How Everything works, and whether the composition mode must change |
+| W3 | Windows | `--spike win-region` | Whether the window region works without flicker |
+| L1 | Linux | `--spike x11-shape` | Whether shaping the outer window is enough |
 
-`Display*` obtained via `XOpenDisplay(null)`. XID from `TryGetPlatformHandle()?.Handle`.
+### macOS
 
-### P/Invoke declarations needed
-```
-XOpenDisplay(string? display)
-XCloseDisplay(nint display)
-XShapeCombineRectangles(nint display, nint window, int kind, int xOff, int yOff, XRectangle[] rects, int count, int op, int ordering)
-```
+**M0: does it already work?** No code: use the v0.2.0 build.
+- Put a round skin over a Finder window or a desktop icon, then click on a transparent corner of the clock, and on the clock face.
+- **Record:** which window gets each click, for each of the three window positions.
+- **Decides:** if transparent corners already pass clicks through, Empty areas needs no macOS code; skip M2 and M3.
 
-Plus the `XRectangle` struct (`short x, y, width, height`) and constants (`ShapeInput = 2`, `ShapeSet = 0`, `YXBanded = 3`).
+**M1: mouse monitors without permission.** `--spike mac-monitors`
+- Install a global and a local monitor for mouse moved and dragged events using the hand-built block, and log each event's location, plus a count every second.
+- Run it on macOS 14 and 15 from the AOT-published `.app` (not from a terminal, which may already have permissions).
+- **Record:**
+  - whether any permission prompt appears, or System Settings lists the app under Accessibility or Input Monitoring;
+  - whether events arrive while another app is active, while the clock's own app is active, and with the clock On Desktop;
+  - whether the block works after AOT publishing.
+- **Decides:** event-driven macOS design (pass) or the timer fallback (fail).
 
-**`ClickThroughServiceFactory`**: on Linux, attempt to get the platform handle. If non-zero, return `X11ClickThroughService`. Otherwise `NullClickThroughService`.
+**M2: Avalonia pointer events when inactive.** `--spike mac-pointer`
+- Log Avalonia `PointerMoved`, `PointerEntered` and `PointerExited` on the clock window.
+- Move the mouse over the clock while another app is active, after clicking another app's window, and with the clock On Desktop.
+- **Record:** which events arrive in each case.
+- **Decides:** whether `PointerMoved` covers the "window accepts events" half, or the monitors must cover both halves.
 
-### Wayland note
+**M3: full toggle prototype.** `--spike mac-toggle`
+- The whole Empty areas logic in one file: pointer events, monitors (or the timer, if M1 failed), re-check on each image, no change while a button is held.
+- Over a Finder window: move the mouse onto the clock face quickly and click straight away, 20 times; drag the clock across its transparent corner; right-click the face.
+- **Record:**
+  - how many of the 20 quick clicks went to the window behind instead of the clock;
+  - whether drags and the context menu always work;
+  - Activity Monitor's energy impact with the clock idle for a minute, compared with the v0.2.0 build.
+- **Decides:** whether the event-driven design is good enough to ship.
 
-Wayland is not supported for click-through (see Architecture section). Avalonia's `UsePlatformDetect()` typically falls back to X11 via XWayland on Wayland sessions. If the app is running on native Wayland (no X11 handle available), `NullClickThroughService` is used and click-through has no effect.
+### Windows
 
-### Testing strategy
-Test on an X11 session (GNOME/KDE on Xorg):
-- Normal mode: transparent corners click through to windows behind
-- Full mode: all clicks pass through; tray icon accessible
-- Resize / skin change: region refreshes correctly
+**W1: window styles.** `--spike win-styles`
+- Log `GetWindowLongPtr(GWL_EXSTYLE)` as hex, and the composition mode Avalonia picked.
+- **Record:** whether `WS_EX_LAYERED` (0x80000) and `WS_EX_NOREDIRECTIONBITMAP` (0x200000) are set. Decompiling says: not layered, no redirection bitmap.
+- **Decides:** confirms the starting point for W2.
 
-### Done when
-Both modes work on a Linux X11 session.
+**W2: layered and transparent.** `--spike win-everything`
+- After 5 seconds, add `WS_EX_LAYERED`, call `SetLayeredWindowAttributes(hwnd, 0, 255, LWA_ALPHA)`, then add `WS_EX_TRANSPARENT`. After 20 more seconds, remove `WS_EX_TRANSPARENT`.
+- Run it twice: with Avalonia's default composition, and with `Win32PlatformOptions.CompositionMode = [RedirectionSurface]` set in `Program.cs`.
+- **Record:**
+  - whether the clock keeps drawing correctly once layered (transparent background, smooth edges, no black or white box, second hand still moving);
+  - whether clicks pass through while transparent, and come back after.
+- **Decides:** how Everything works on Windows, and whether the composition mode has to change. That would affect the whole app, so check the Settings and Preview windows too.
+
+**W3: window region.** `--spike win-region`
+- On each new image, compute the mask; when it changed, call `SetWindowRgn` with it.
+- Use a round skin with a visible second hand. Run it with the clock in each window position, including On Desktop (its `WM_WINDOWPOSCHANGING` hook is active then).
+- **Record:**
+  - flicker or clipped hands as the second hand moves (screen-record at 60 fps and step through);
+  - whether a click on a transparent corner reaches the window behind, and whether dragging and the context menu still work on the face;
+  - whether the region stays right after dragging the clock between monitors with different scaling, and after Bigger and Smaller;
+  - CPU use in Task Manager compared with the v0.2.0 build.
+- **Decides:** the Empty areas design on Windows (pass), or a less frequent update / the [legacy approach](#legacy-approach) (fail).
+
+### Linux
+
+**L1: input shape.** `--spike x11-shape`
+- On each new image, compute the mask; when it changed, set it as the `ShapeInput` of the outer XID. After 30 seconds, set an empty shape (Everything); after 20 more seconds, set the mask again.
+- Run it under KWin on X11, KWin on Wayland (XWayland), GNOME on X11, and GNOME on Wayland.
+- **Record:**
+  - whether a click on a transparent corner reaches the window behind, and whether dragging and the context menu still work on the face;
+  - whether all clicks pass through during the empty-shape phase, and work again after it;
+  - `xwininfo -tree -id <xid>`: whether there is a child render window, and whether clicks over it follow the parent's shape.
+- **Decides:** whether shaping the outer window is enough, or the child window needs it too.
+
+### All platforms
+
+After the platform spikes pass, leave the clock idle for a minute in Empty areas mode and compare CPU and energy with the v0.2.0 build (Task Manager, Activity Monitor's energy impact, `powertop`). A difference you can see means the mask is being recomputed or applied too often.
 
 ---
 
-## Shared Utility
+## Milestones
 
-`AlphaMaskHelper` lives in `src/CodeMade.Clock.App/Platform/AlphaMaskHelper.cs`:
+0. **Spikes.** M0 first (it needs no code and can remove most of the macOS work), then W1–W3, M1–M3 and L1 on real machines. Write the results into this plan.
+1. **Shared native code.** Move the interop out of the layer services into `User32.cs`, `ObjC.cs` and `X11Display.cs`. No behaviour change; build, tests, and On Desktop still working on Linux.
+2. **Settings, view model, menus, AlphaMask.** Everything except native code, with `NullClickThroughService` on all platforms. Tests first:
+   - settings load and save, unknown values fall back to `EmptyAreas`;
+   - the view model toggle and check mark;
+   - `ClockTrayTests` for the new item;
+   - `AlphaMask` tests;
+   - Everything not applied when there's no tray.
+3. **Linux X11.** Following L1; testable here.
+4. **Windows.** Following W1–W3.
+5. **macOS.** Following M0–M3.
 
-**`AlphaMaskToRects(SKBitmap bmp, byte threshold = 10) → IReadOnlyList<(int x, int y, int w, int h)>`**
-1. Scans each row for contiguous runs of pixels with alpha ≥ threshold
-2. Merges vertically adjacent rows with identical run spans
-3. Returns a compact rectangle list (used by X11 service)
+## Manual test checklist
 
-**`IsOpaqueAt(SKBitmap bmp, int x, int y, byte threshold = 10) → bool`**
-- Returns `false` if out of bounds
-- Returns `true` if pixel alpha ≥ threshold
-- Used by Windows (`WM_NCHITTEST`) and macOS (`hitTest:`) for per-pixel checks
+For each platform:
+
+- [ ] Empty areas: clicking a transparent corner of a round skin reaches the window or desktop behind; dragging and the right-click menu work on the clock face
+- [ ] Empty areas: after resizing (Bigger, Smaller) and changing skin, the clickable area still matches the clock
+- [ ] Empty areas: no flicker as the second hand moves (Windows especially)
+- [ ] Empty areas (macOS): a drag that starts on the face and crosses a transparent pixel keeps going
+- [ ] Everything: no click reaches the clock; the tray item turns it off again
+- [ ] Everything with no tray (plain GNOME): the menu item isn't shown, and a saved Everything starts as Empty areas
+- [ ] Both modes combined with each window position (Always on Top, Normal, On Desktop)
+- [ ] The mode survives a restart
