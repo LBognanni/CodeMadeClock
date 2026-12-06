@@ -154,7 +154,7 @@ Some of this rests on behaviour nobody has seen yet on a real machine. The [spik
 
 ### macOS
 
-Depends on spike **M0** first: if clicks on transparent pixels already pass through today, Empty areas needs no code on macOS and only Everything is implemented.
+Spike **M0** showed that clicks on transparent pixels do **not** pass through today, so Empty areas needs the code below.
 
 **Empty areas: follow the mouse, event-driven.** Call `setIgnoresMouseEvents:` with "is the pixel under the cursor transparent?", only when the answer changes. The answer is re-checked on:
 
@@ -210,7 +210,7 @@ Throwaway experiments to run on real machines before building the feature. They 
 
 | Spike | OS | Needs code | Decides |
 |---|---|---|---|
-| M0 | macOS | No (v0.2.0 build) | Whether Empty areas needs any macOS code |
+| M0 | macOS | No (v0.2.0 build) | Whether Empty areas needs any macOS code. **Done: it does.** |
 | M1 | macOS | `--spike mac-monitors` | Event-driven design or timer fallback |
 | M2 | macOS | `--spike mac-pointer` | Whether Avalonia's pointer events cover the "accepts events" half |
 | M3 | macOS | `--spike mac-toggle` | Whether the event-driven design is good enough to ship |
@@ -225,6 +225,7 @@ Throwaway experiments to run on real machines before building the feature. They 
 - Put a round skin over a Finder window or a desktop icon, then click on a transparent corner of the clock, and on the clock face.
 - **Record:** which window gets each click, for each of the three window positions.
 - **Decides:** if transparent corners already pass clicks through, Empty areas needs no macOS code; skip M2 and M3.
+- **Result (2026-12-06):** the click does not pass through. Empty areas needs macOS code; M1–M3 go ahead.
 
 **M1: mouse monitors without permission.** `--spike mac-monitors`
 - Install a global and a local monitor for mouse moved and dragged events using the hand-built block, and log each event's location, plus a count every second.
@@ -294,7 +295,7 @@ After the platform spikes pass, leave the clock idle for a minute in Empty areas
 
 ## Milestones
 
-0. **Spikes.** M0 first (it needs no code and can remove most of the macOS work), then W1–W3, M1–M3 and L1 on real machines. Write the results into this plan.
+0. **Spikes.** M0 is done (clicks don't pass through on macOS). Next: W1–W3, M1–M3 and L1 on real machines. Write the results into this plan.
 1. **Shared native code.** Move the interop out of the layer services into `User32.cs`, `ObjC.cs` and `X11Display.cs`. No behaviour change; build, tests, and On Desktop still working on Linux.
 2. **Settings, view model, menus, AlphaMask.** Everything except native code, with `NullClickThroughService` on all platforms. Tests first:
    - settings load and save, unknown values fall back to `EmptyAreas`;
