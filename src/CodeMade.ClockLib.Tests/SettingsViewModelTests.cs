@@ -145,4 +145,81 @@ public class SettingsViewModelTests
         autoStart.DidNotReceive().Enable();
         autoStart.DidNotReceive().Disable();
     }
+
+    [Test]
+    public void IsMidnightExpressInstalled_WhenPackMissing_IsFalse()
+    {
+        using var viewModel = CreateViewModelWithPacks("Default");
+
+        Assert.That(viewModel.IsMidnightExpressInstalled, Is.False);
+    }
+
+    [TestCase("Midnight Express")]
+    [TestCase("midnight express")]
+    public void IsMidnightExpressInstalled_WhenPackInstalled_IsTrue(string packName)
+    {
+        using var viewModel = CreateViewModelWithPacks("Default", packName);
+
+        Assert.That(viewModel.IsMidnightExpressInstalled, Is.True);
+    }
+
+    [Test]
+    public async Task AddSkinPackAsync_WhenMidnightExpressImported_ReportsItInstalled()
+    {
+        var tempDir = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString());
+        Directory.CreateDirectory(tempDir);
+        try
+        {
+            var packPath = Path.Combine(tempDir, "midnight express.skinpack");
+            var pack = new SkinPack("Midnight Express", "", Version.Parse("1.2.0"), new Skin("skin.json", "Marine", ""));
+            using (var archive = System.IO.Compression.ZipFile.Open(packPath, System.IO.Compression.ZipArchiveMode.Create))
+            {
+                WriteEntry(archive, "skinpack.json", JsonSerializer.Serialize(pack, SkinPackJsonContext.Default.SkinPack));
+                WriteEntry(archive, "skin.json", SkinJson);
+            }
+
+            var dialogService = new TestDialogService { OpenFileResult = packPath };
+            using var viewModel = CreateViewModelWithPacks(dialogService, "Default");
+            var changed = new List<string?>();
+            viewModel.PropertyChanged += (_, e) => changed.Add(e.PropertyName);
+
+            await viewModel.AddSkinPackAsync();
+
+            Assert.That(viewModel.IsMidnightExpressInstalled, Is.True);
+            Assert.That(changed, Does.Contain(nameof(SettingsViewModel.IsMidnightExpressInstalled)));
+        }
+        finally
+        {
+            Directory.Delete(tempDir, true);
+        }
+    }
+
+    private static void WriteEntry(System.IO.Compression.ZipArchive archive, string name, string content)
+    {
+        using var writer = new StreamWriter(archive.CreateEntry(name).Open());
+        writer.Write(content);
+    }
+
+    private static SettingsViewModel CreateViewModelWithPacks(params string[] packNames) =>
+        CreateViewModelWithPacks(new TestDialogService(), packNames);
+
+    private static SettingsViewModel CreateViewModelWithPacks(TestDialogService dialogService, params string[] packNames)
+    {
+        var files = new Dictionary<string, string>
+        {
+            ["skinpacks.json"] = JsonSerializer.Serialize(packNames.Select((_, i) => $"pack_{i}").ToArray()),
+        };
+        for (var i = 0; i < packNames.Length; i++)
+        {
+            var pack = new SkinPack(packNames[i], "", Version.Parse("1.0.0"), new Skin("skin.json", "Skin", ""));
+            files[$"pack_{i}/skinpack.json"] = JsonSerializer.Serialize(pack, SkinPackJsonContext.Default.SkinPack);
+            files[$"pack_{i}/skin.json"] = SkinJson;
+        }
+
+        var skinPacks = new SkinPackCollection(new FakeFileReader(files), Substitute.For<IFileWriter>(), [typeof(object)]);
+        var settings = Substitute.For<ISettings>();
+        settings.SelectedSkinpack.Returns(packNames[0]);
+        settings.SelectedSkin.Returns("Skin");
+        return new SettingsViewModel(settings, skinPacks, dialogService);
+    }
 }

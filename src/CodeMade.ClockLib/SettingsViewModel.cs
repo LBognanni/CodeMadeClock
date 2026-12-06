@@ -262,7 +262,15 @@ public partial class SettingsViewModel : ViewModel<SettingsViewModel>, ITimeProv
         }
     }
     
-    public bool HasMidnightExpress => _skinsByPack.ContainsKey("MidnightExpress");
+    /// <summary>
+    /// Name of the paid skin pack advertised in the "Get More Skins!" tab, as its skinpack.json gives it.
+    /// </summary>
+    private const string MidnightExpressPackName = "Midnight Express";
+
+    /// <summary>
+    /// Whether the Midnight Express skin pack is installed. The settings window advertises it while it is not.
+    /// </summary>
+    public bool IsMidnightExpressInstalled => _skinPacks.Find(MidnightExpressPackName) != null;
 
     /// <summary>
     /// Renders a preview image for a skin.
@@ -305,6 +313,7 @@ public partial class SettingsViewModel : ViewModel<SettingsViewModel>, ITimeProv
                     
                     // Reload skin packs to include the new one
                     LoadSkinPacks();
+                    OnPropertyChanged(nameof(IsMidnightExpressInstalled));
                     
                     // Select the newly added pack
                     var newPackName = SkinPackList.LastOrDefault();

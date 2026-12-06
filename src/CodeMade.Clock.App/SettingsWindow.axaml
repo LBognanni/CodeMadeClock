@@ -235,7 +235,7 @@
                 </StackPanel>
             </TabItem>
 
-            <TabItem Header="Get More Skins!" IsVisible="{Binding HasMidnightExpress}">
+            <TabItem Header="Get More Skins!" IsVisible="{Binding !IsMidnightExpressInstalled}">
                 <Border 
                     Classes="Box"
                     >

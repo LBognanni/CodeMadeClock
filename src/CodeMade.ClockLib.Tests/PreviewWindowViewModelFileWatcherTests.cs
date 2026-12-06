@@ -238,9 +238,14 @@ public class TestTimeProvider : ITimeProvider, IDisposable
 /// </summary>
 public class TestDialogService : IDialogService
 {
+    /// <summary>
+    /// The path the open file dialog returns; empty means the user cancelled.
+    /// </summary>
+    public string OpenFileResult { get; set; } = string.Empty;
+
     public Task<string> ShowOpenFileDialogAsync(string title, string filter)
     {
-        return Task.FromResult(string.Empty);
+        return Task.FromResult(OpenFileResult);
     }
 
     public Task<bool> ShowConfirmationAsync(string message, string title)
