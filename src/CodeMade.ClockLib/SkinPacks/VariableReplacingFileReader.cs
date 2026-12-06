@@ -1,4 +1,5 @@
-﻿using System.Text.RegularExpressions;
+﻿using System.Globalization;
+using System.Text.RegularExpressions;
 using SkiaSharp;
 
 namespace CodeMade.ClockLib.SkinPacks;
@@ -29,7 +30,8 @@ public class VariableReplacingFileReader : IFileReader
         var json = _inner.GetString(fileName);
         foreach(var regex in regexes)
         {
-            json = regex.Regex.Replace(json, regex.Replace.ToString()!);
+            // Skin files always use '.' as the decimal separator, whatever the user's culture.
+            json = regex.Regex.Replace(json, Convert.ToString(regex.Replace, CultureInfo.InvariantCulture)!);
         }
 
         return json;

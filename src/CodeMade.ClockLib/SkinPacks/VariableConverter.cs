@@ -46,7 +46,7 @@ public class VariableConverter : JsonConverterFactory
             if (reader.TokenType == JsonTokenType.String)
             {
                 var s = reader.GetString();
-                if (s != null && s.StartsWith("$"))
+                if (s != null && s.StartsWith('$'))
                 {
                     if (_variables.TryGetValue(s, out var value))
                     {

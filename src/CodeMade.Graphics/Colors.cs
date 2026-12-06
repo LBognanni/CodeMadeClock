@@ -108,7 +108,7 @@ public static class Colors
             return SKColors.Transparent;
 
         // Handle hex colors
-        if (colorString.StartsWith("#"))
+        if (colorString.StartsWith('#'))
         {
             return ParseHexColor(colorString);
         }
@@ -176,7 +176,7 @@ public static class Colors
     private static bool IsRadialGradient(string colorString)
     {
         // Radial gradient format: (cx,cy[,sz])-color1-color2[...-colorN]
-        return colorString.StartsWith("(") && colorString.Contains(")-");
+        return colorString.StartsWith('(') && colorString.Contains(")-");
     }
 
     /// <summary>
@@ -188,7 +188,7 @@ public static class Colors
     private static SKShader CreateRadialGradient(string colorString, SKRect bounds)
     {
         // Split at the first occurrence of ")-"
-        var splitIndex = colorString.IndexOf(")-");
+        var splitIndex = colorString.IndexOf(")-", StringComparison.Ordinal);
         if (splitIndex == -1)
             throw new ArgumentException("Invalid radial gradient format");
 
@@ -240,7 +240,7 @@ public static class Colors
     private static bool IsConicalGradient(string colorString)
     {
         // Conical gradient format: c[-(cx,cy)][-angle]-color1-color2[...-colorN]
-        if (!colorString.StartsWith("c"))
+        if (!colorString.StartsWith('c'))
             return false;
             
         // Must have at least c-color1-color2 format
@@ -266,11 +266,11 @@ public static class Colors
         string colorsPart;
 
         // Parse the format: [-(cx,cy)][-angle]-color1-color2[...-colorN]
-        if (gradientString.StartsWith("-(") || gradientString.StartsWith("("))
+        if (gradientString.StartsWith("-(", StringComparison.Ordinal) || gradientString.StartsWith('('))
         {
             // Has coordinates specified
-            var startIndex = gradientString.StartsWith("-(") ? 2 : 1;
-            var endIndex = gradientString.IndexOf(")", startIndex);
+            var startIndex = gradientString.StartsWith("-(", StringComparison.Ordinal) ? 2 : 1;
+            var endIndex = gradientString.IndexOf(')', startIndex);
             if (endIndex == -1)
                 throw new ArgumentException("Invalid conical gradient coordinates format");
 
@@ -287,9 +287,9 @@ public static class Colors
         }
 
         // Check if there's an angle specified
-        if (gradientString.StartsWith("-") && gradientString.Length > 1)
+        if (gradientString.StartsWith('-') && gradientString.Length > 1)
         {
-            var nextDashIndex = gradientString.IndexOf("-", 1);
+            var nextDashIndex = gradientString.IndexOf('-', 1);
             if (nextDashIndex > 1)
             {
                 var angleString = gradientString.Substring(1, nextDashIndex - 1);
@@ -302,7 +302,7 @@ public static class Colors
         }
 
         // Remove leading dash if present
-        if (gradientString.StartsWith("-"))
+        if (gradientString.StartsWith('-'))
         {
             colorsPart = gradientString.Substring(1);
         }

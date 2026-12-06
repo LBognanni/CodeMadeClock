@@ -135,13 +135,13 @@ public class FontCache : IDisposable, IFontCache
     {
         var fontNameToLoad = fontName;
         var style = SKFontStyle.Normal;
-        if (fontNameToLoad.EndsWith(" Bold"))
+        if (fontNameToLoad.EndsWith(" Bold", StringComparison.Ordinal))
         {
             style = SKFontStyle.Bold;
             fontNameToLoad = fontNameToLoad.Substring(0, fontNameToLoad.Length - " Bold".Length);
         }
 
-        if (fontNameToLoad.EndsWith(" Italic"))
+        if (fontNameToLoad.EndsWith(" Italic", StringComparison.Ordinal))
         {
             style = SKFontStyle.Italic;
             fontNameToLoad = fontNameToLoad.Substring(0, fontNameToLoad.Length - " Italic".Length);

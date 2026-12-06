@@ -19,7 +19,7 @@ public class CombinedFileReader : IFileReader
 
     public IFileReader GetPack(string pack)
     {
-        if (pack.EndsWith(".skinpack"))
+        if (pack.EndsWith(".skinpack", StringComparison.Ordinal))
         {
             return new ZipFileReader(Resolve(pack));
         }
@@ -34,7 +34,7 @@ public class CombinedFileReader : IFileReader
 
     public bool PackExists(string pack)
     {
-        if (pack.EndsWith(".skinpack"))
+        if (pack.EndsWith(".skinpack", StringComparison.Ordinal))
         {
             return _inner.FileExists(pack);
         }
