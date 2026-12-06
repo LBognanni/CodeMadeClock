@@ -12,7 +12,9 @@ public static class TestInitialize
         Verifier.UseProjectRelativeDirectory("snapshots");
         VerifierSettings.DisableRequireUniquePrefix();
         VerifyImageMagick.Initialize();
-        VerifyImageMagick.RegisterComparer(0.05, ErrorMetric.Fuzz,  "png");
+        // RootMeanSquared matches what ErrorMetric.Fuzz returned before ImageMagick 7.1.2, which changed
+        // the Fuzz formula and roughly doubled its values.
+        VerifyImageMagick.RegisterComparer(0.05, ErrorMetric.RootMeanSquared, "png");
     }
 
     public static Task VerifySnapshot(this SKBitmap bitmap)

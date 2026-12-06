@@ -49,10 +49,22 @@ public class ManualTimeProvider : IDelayProvider, IDisposable
                 }
             }
 
-            foreach (var completed in completedDelays)
+            // Clear the synchronization context while completing delays: when one is set (NUnit 5 sets one
+            // for every test), .NET queues ConfigureAwait(false) continuations to the thread pool instead
+            // of running them inline, so code awaiting a delay would not have run when AdvanceTime returns.
+            var synchronizationContext = SynchronizationContext.Current;
+            SynchronizationContext.SetSynchronizationContext(null);
+            try
             {
-                _pendingDelays.Remove(completed);
-                completed.Complete();
+                foreach (var completed in completedDelays)
+                {
+                    _pendingDelays.Remove(completed);
+                    completed.Complete();
+                }
+            }
+            finally
+            {
+                SynchronizationContext.SetSynchronizationContext(synchronizationContext);
             }
         }
     }
