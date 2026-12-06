@@ -1,6 +1,6 @@
 <Project>
   <PropertyGroup>
     <!-- The version of the next or current release. Bump it in a "🔖 Release vX.Y.Z" commit, then tag. -->
-    <VersionPrefix>0.2.0</VersionPrefix>
+    <VersionPrefix>2.0.0</VersionPrefix>
   </PropertyGroup>
 </Project>
